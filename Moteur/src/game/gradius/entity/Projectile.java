@@ -1,15 +1,11 @@
 package game.gradius.entity;
 
-import java.io.File;
-import java.io.IOException;
-
 import engine.entity.Entity;
 import engine.gal.arguments.Category;
 import engine.geometry.ISU;
 import engine.shape.Circle;
 import engine.shape.Rect;
 import game.Game;
-import oop.utils.SoundPlayer;
 
 public class Projectile extends Entity {
 
@@ -20,11 +16,7 @@ public class Projectile extends Entity {
 	private static final double ORB_MIN_DIAMETER_IN_CELL = 0.7;
 	private static final double ORB_MAX_DIAMETER_IN_CELL = 2.2;
 	private static final double ORB_GROWTH_RATIO = 0.08;
-	
-	
-	
-	
-	
+
 //	private static SoundPlayer BlueOrbPlayer;
 //	static {
 //		try {
@@ -68,7 +60,7 @@ public class Projectile extends Entity {
 
 		place(center);
 		setLinearSpeed(speed);
-		
+
 //		if (type == Type.LASER && laserPlayer != null) {
 //			laserPlayer.play(1); // Déclenche le son en arrière-plan immédiatement
 //		}

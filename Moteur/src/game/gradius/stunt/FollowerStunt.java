@@ -68,6 +68,12 @@ public class FollowerStunt extends Stunt {
 		
 		// Mouvement suivant le leader
 		myHistory.addLast(new MovementState(entity.center().mkCopy(), entity.orientation()));
+		// Le dernier segment de la chaîne n'a aucun follower pour purger son
+		// myHistory : on le borne donc nous-mêmes. tickDelay+1 suffit (un follower
+		// éventuel ne lit jamais plus loin que tickDelay éléments en arrière).
+		while (myHistory.size() > tickDelay + 1) {
+		    myHistory.removeFirst();
+		}
 		
 		if(leaderHistory.size() > tickDelay) {
 			MovementState target = leaderHistory.getFirst();

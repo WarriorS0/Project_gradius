@@ -52,6 +52,8 @@ public class TestDemoDragon implements Runnable {
 		Game game = new Game(256, 32);
 		Model model = game.model;
 
+		logger.info("DEMO DRAGON STARTING");
+
 		Dragon dragon = new Dragon(6);
 		dragon.place(game.grid.new Position(20, 20));
 		View view = game.view;
@@ -71,7 +73,8 @@ public class TestDemoDragon implements Runnable {
 		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
 
-		Label labelDebug = new Label(() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode. 'K' to kill the Dragon.",
+		Label labelDebug = new Label(
+				() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode. 'K' to kill the Dragon.",
 				new PixelCoordinate(6, 12), Colors.white, false);
 		hud.add(labelDebug);
 		StringBuilder sb = new StringBuilder();

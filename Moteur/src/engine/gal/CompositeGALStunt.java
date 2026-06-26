@@ -9,36 +9,28 @@ import engine.gal.arguments.Category;
 import engine.gal.arguments.Direction;
 import engine.geometry.ISU.Vector;
 import engine.move.Model;
+import game.Game;
 
 public class CompositeGALStunt extends GALStunt {
+	
+	protected static Game game = Game.game();
 
-	private final List<Entity> subEntities;
-	private Vector baseLinearSpeed;
-	private double elapsed;
-	private double last_time;
-	private static double expected_time = 200;
-	
-	private static oop.utils.SoundPlayer laserPlayer;
-	static {
-	    try {
-	        // Ajustez le chemin vers votre fichier laser.wav
-	        laserPlayer = new oop.utils.SoundPlayer(new java.io.File("src/game/gradius/entity/laser.wav"));
-	        laserPlayer.volume(-10F);
-	    } catch (Exception e) {
-	        System.err.println("Erreur chargement son laser : " + e.getMessage());
-	    }
-	}
-	
+	protected final List<Entity> subEntities;
+	protected Vector baseLinearSpeed;
+	protected double elapsed;
+	protected double last_time;
+	protected static double expected_time;
 	
 	public CompositeGALStunt(Model model, Entity mainEntity, List<Entity> subEntities) {
 		super(model, mainEntity);
+		expected_time = 200;
 
 		if (subEntities == null) {
 			throw new IllegalArgumentException("subEntities cannot be null");
 		}
 
 		this.subEntities = new ArrayList<>();
-		this.baseLinearSpeed = game.Game.game().isu.new Vector(0.0, 0.0);
+		this.baseLinearSpeed = game.isu.new Vector(0.0, 0.0);
 
 		for (Entity subEntity : subEntities) {
 			addSubEntity(subEntity);
@@ -71,14 +63,14 @@ public class CompositeGALStunt extends GALStunt {
 	public void setLinearSpeed(Vector linearSpeed) {
 		this.targetDirection = linearSpeed;
 
-		Vector realSpeed = game.Game.game().isu.new Vector(baseLinearSpeed.x() + linearSpeed.x(),
+		Vector realSpeed = game.isu.new Vector(baseLinearSpeed.x() + linearSpeed.x(),
 				baseLinearSpeed.y() + linearSpeed.y());
 
 		entity.setLinearSpeed(realSpeed);
 
 		for (Entity subEntity : subEntities) {
 			if (!subEntity.dead()) {
-				subEntity.setLinearSpeed(game.Game.game().isu.new Vector(0.0, 0.0));
+				subEntity.setLinearSpeed(game.isu.new Vector(0.0, 0.0));
 			}
 		}
 	}
@@ -95,7 +87,7 @@ public class CompositeGALStunt extends GALStunt {
 	}
 
 	public void setBaseLinearSpeed(double x_cmPer_s, double y_cmPer_s) {
-		this.baseLinearSpeed = game.Game.game().isu.new Vector(x_cmPer_s, y_cmPer_s);
+		this.baseLinearSpeed = game.isu.new Vector(x_cmPer_s, y_cmPer_s);
 		setLinearSpeed(targetDirection);
 	}
 
@@ -116,10 +108,7 @@ public class CompositeGALStunt extends GALStunt {
 		double current_time = System.currentTimeMillis();
 		elapsed = current_time - last_time;
 		if (elapsed > expected_time) {
-			
-			if (laserPlayer != null) {
-	            laserPlayer.play(1);
-	        }
+
 			projectileSpawner().spawnFrom(entity, direction, intensity);
 			for (Entity subEntity : subEntities) {
 				if (!subEntity.dead()) {
