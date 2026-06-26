@@ -24,7 +24,7 @@ import game.gradius.stunt.LeaderStunt;
 public class Dragon extends Entity {
 	
 	private List<Entity> dragon_parts;
-	private final static int TICK_DELAY = 8;
+	private final static int TICK_DELAY = 10;
 	private final static Model model = Game.game().model;
 	
 	private Automaton loadAutomaton(String galFilePath, String automatonName) {
@@ -51,27 +51,30 @@ public class Dragon extends Entity {
 		DragonHead head = new DragonHead();
 		model.add(head);
 		GALBot dragonBot = new GALBot(head);
+		dragonBot.healthPercent(30);
 		head.bot(dragonBot);
 		LeaderStunt headStunt = new LeaderStunt(model, head);
 		model.add(head, headStunt);
 		headStunt.setMaxLinearSpeed(40);
 		headStunt.setMaxAngularSpeed(45);
 		
-		Automaton dragonAutomaton = loadAutomaton("src/engine/gal/passiveDragon.gal", "PassiveDragon");
+		Automaton dragonAutomaton = loadAutomaton("src/game/gradius/gal/passiveDragon.gal", "PassiveDragon");
 		dragonBot.set(dragonAutomaton);
 		
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
 		headAvatar.set_z_order(Avatar.MAX_ZORDER-1);
 		dragon_parts.add(head);
 		LinkedList<MovementState> leaderHistory = headStunt.getHistory();
+		Entity previousPart = head;
 		for(int i=0; i<nb_segments; i++) {
 			DragonBody body = new DragonBody();
-			FollowerStunt bodyStunt = new FollowerStunt(model, body, leaderHistory, TICK_DELAY);
+			FollowerStunt bodyStunt = new FollowerStunt(model, body, previousPart, leaderHistory, TICK_DELAY);
 			model.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
 			bodyAvatar.set_z_order(Avatar.MAX_ZORDER-i-2);
 			dragon_parts.add(body);
 			
+			previousPart = body;
 			leaderHistory = bodyStunt.getMyHistory();
 		}
 		//headStunt.setAngularSpeed(45);
@@ -99,6 +102,16 @@ public class Dragon extends Entity {
 		for(Entity part: dragon_parts) {
 			part.place(pos);
 		}
+	}
+	
+	@Override
+	public void forceOrientation(double orientation) {
+		dragon_parts.get(0).forceOrientation(orientation);
+	}
+	
+	@Override
+	public void kill() {
+	    dragon_parts.get(0).kill();
 	}
 
 	@Override
