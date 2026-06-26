@@ -37,6 +37,7 @@ import game.gradius.entity.Cannon;
 import game.gradius.entity.CannonSlot;
 import game.gradius.entity.Dragon;
 import game.gradius.entity.Enemy;
+import game.gradius.entity.JetEngine;
 import game.gradius.entity.Ship;
 import game.gradius.entity.Power;
 import game.gradius.entity.Obstacle;
@@ -44,6 +45,7 @@ import game.gradius.graphics.ObstacleAvatar;
 import game.gradius.graphics.PowerAvatar;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
+import game.gradius.graphics.JetEngineAvatar;
 import game.gradius.graphics.ShipAvatar;
 import game.gradius.graphics.TerrainGenerator;
 import game.gradius.spawn.ProjectileSpawner;
@@ -170,7 +172,9 @@ public class MainPaintTest implements Runnable {
 
 		Cannon topCannon = new Cannon(CannonSlot.TOP);
 		Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
+		JetEngine jetengine = new JetEngine();
 
+		ship.attachEngine(jetengine);
 		ship.attachCannon(topCannon);
 		ship.attachCannon(bottomCannon);
 
@@ -190,7 +194,7 @@ public class MainPaintTest implements Runnable {
 		model.add(bottomCannon);
 		model.add(power);
 		model.add(obstacle);
-
+		model.add(jetengine);
 		model.add(enemy);
 
 
@@ -219,7 +223,7 @@ public class MainPaintTest implements Runnable {
 		view.add(new PowerAvatar(power));
 		view.add(new ObstacleAvatar(obstacle));
 
-
+		view.add(new JetEngineAvatar(jetengine));
 		view.add(new EnemyAvatar(enemy));
 		
 
