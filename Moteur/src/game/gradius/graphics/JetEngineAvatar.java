@@ -7,16 +7,16 @@ import oop.graphics.Graphics;
 
 public class JetEngineAvatar extends AnimationAvatar {
 
-	protected JetEngineAvatar(Entity entity) {
+	public JetEngineAvatar(Entity entity) {
 		super(entity, "src/game/gradius/graphics/vic_viper.png", 1, 1);
 		
 	}
 	@Override
 	public void initImage(Graphics g) {
 		this.initImage(g, new ImageSpriteRect[] { 
-				new ImageSpriteRect(24, 19, 14, 5),
-				new ImageSpriteRect(42, 19, 14, 5), 
-				new ImageSpriteRect(60, 19, 14, 5) });
+				new ImageSpriteRect(5, 17, 12, 8),
+				new ImageSpriteRect(5, 29, 12, 8), 
+				new ImageSpriteRect(5, 43, 12, 8) });
 	}
 
 }

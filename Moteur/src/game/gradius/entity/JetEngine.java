@@ -13,12 +13,12 @@ import game.Game;
 public class JetEngine extends Entity{
 
 	private Ship owner;
-	protected JetEngine() {
+	public JetEngine() {
 		super("JetEngine");
 
 		double cell = Game.game().cmPerCell;
 
-		setSize(isu.new Dimension(0.9 * cell, 0.30 * cell));
+		setSize(isu.new Dimension(2 * cell, 1 * cell));
 		setStep(isu.new Dimension(cell, cell));
 		category(Category.Team);
 
@@ -47,7 +47,7 @@ public class JetEngine extends Entity{
 
 		double cell = Game.game().cmPerCell;
 
-		double dx = -0.65 * cell;
+		double dx = -1.9 * cell;
 		double dy =  0 * cell ;
 
 		place(isu.new Coord(anchor.center().x() + dx, anchor.center().y() + dy));

@@ -21,10 +21,11 @@ public class Ship extends Entity implements PowerReceiver {
 	public enum PowerType {
 		NONE, SHOOT, SPEED
 	}
-	
+
 	private static final Random RANDOM = new Random();
 
 	private final List<Cannon> cannons = new ArrayList<>();
+	private JetEngine jetengine;
 	private PowerType currentPower = PowerType.NONE;
 
 	private static final double POWER_DURATION_S = 5.0;
@@ -34,7 +35,7 @@ public class Ship extends Entity implements PowerReceiver {
 
 	private boolean deathAnimationPlaying;
 	private double deathAnimationElapsedS;
-	
+
 	private static SoundPlayer GameOver;
 	static {
 		try {
@@ -46,7 +47,7 @@ public class Ship extends Entity implements PowerReceiver {
 			e.printStackTrace();
 		}
 	}
-	
+
 	private static SoundPlayer Music;
 	static {
 		try {
@@ -67,7 +68,7 @@ public class Ship extends Entity implements PowerReceiver {
 		setSize(isu.new Dimension(4.0 * cell, 2.0 * cell));
 		setStep(isu.new Dimension(cell, cell));
 		category(Category.Team);
-		
+
 		place(grid.new Position(5, grid.height() / 2));
 		Music.play(1);
 	}
@@ -91,6 +92,18 @@ public class Ship extends Entity implements PowerReceiver {
 		}
 	}
 
+	public void attachEngine(JetEngine e) {
+		if (e == null) {
+			throw new IllegalArgumentException("cannon cannot be null");
+		}
+
+		if (e != jetengine) {
+			jetengine = e;
+			e.attachTo(this);
+			e.placeRelativeTo(this);
+		}
+	}
+
 	public List<Cannon> cannons() {
 		return Collections.unmodifiableList(cannons);
 	}
@@ -99,6 +112,7 @@ public class Ship extends Entity implements PowerReceiver {
 		for (Cannon cannon : cannons) {
 			if (!cannon.dead()) {
 				cannon.placeRelativeTo(this);
+				jetengine.placeRelativeTo(this);//
 			}
 		}
 	}
@@ -108,19 +122,20 @@ public class Ship extends Entity implements PowerReceiver {
 	@Override
 	public void kill() {
 		if (Music != null) {
-	        // 1. On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas encore null)
-	        Music.volume(-80F); 
-	        
-	        // 2. Ensuite, on demande l'arrêt du thread
-	        Music.stop();
-	    }
-	    
-	    // 3. On lance le son de défaite et l'animation
-	    if (GameOver != null) {
-	        GameOver.play(1);
-	    }
-	    
-	    startDeathAnimation();
+			// 1. On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas
+			// encore null)
+			Music.volume(-80F);
+
+			// 2. Ensuite, on demande l'arrêt du thread
+			Music.stop();
+		}
+
+		// 3. On lance le son de défaite et l'animation
+		if (GameOver != null) {
+			GameOver.play(1);
+		}
+
+		startDeathAnimation();
 	}
 
 	public boolean deathAnimationPlaying() {
@@ -157,6 +172,7 @@ public class Ship extends Entity implements PowerReceiver {
 				cannon.kill();
 			}
 		}
+		jetengine.kill();
 	}
 
 	public void tickDeathAnimation(double elapsed_s) {
