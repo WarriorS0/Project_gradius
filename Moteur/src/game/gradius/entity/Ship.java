@@ -217,6 +217,8 @@ public class Ship extends Entity implements PowerReceiver {
 
 	private void finishDashAnimation() {
 		dashAnimationPlaying = false;
+		category(Category.Void);
+		return;
 		
 	}
 	
