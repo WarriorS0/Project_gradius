@@ -32,7 +32,7 @@ public class Ship extends Entity implements PowerReceiver {
 	private double powerRemainingS;
 
 	private static final double DEATH_ANIMATION_DURATION_S = 0.6;
-	private static final double DASH_ANIMATION_DURATION_S = 0.2;
+	private static final double DASH_ANIMATION_DURATION_S = 0.3;
 
 	private boolean deathAnimationPlaying;
 	private double deathAnimationElapsedS;
