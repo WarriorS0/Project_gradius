@@ -166,6 +166,14 @@ public class GALStunt extends Stunt implements iAllGALActions {
 			return normalizeAngle(entity.orientation() + 180.0);
 		}
 
+		if (direction == Direction.L) {
+			return normalizeAngle(entity.orientation() - 22.5);
+		}
+
+		if (direction == Direction.R) {
+			return normalizeAngle(entity.orientation() + 22.5);
+		}
+
 		if (direction == Direction.H) {
 			return entity.orientation();
 		}
@@ -267,7 +275,7 @@ public class GALStunt extends Stunt implements iAllGALActions {
 	public boolean startThrowing(Direction direction, double intensity) {
 		return false;
 	}
-	
+
 	@Override
 	public boolean startDashing(Direction direction, double intensity) {
 		return false;
