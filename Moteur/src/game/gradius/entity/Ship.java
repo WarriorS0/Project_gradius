@@ -103,7 +103,6 @@ public class Ship extends Entity implements PowerReceiver {
 
 		if (e != jetengine) {
 			jetengine = e;
-			e.attachTo(this);
 			e.placeRelativeTo(this);
 		}
 	}

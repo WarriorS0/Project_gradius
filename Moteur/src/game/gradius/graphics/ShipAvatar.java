@@ -18,31 +18,21 @@ public class ShipAvatar extends AnimationAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
-		if (hasBeenInitialized) {
-			return;
-		}
+		// pas besoin de check if already init Image, this.initImage(g, ...) does it
+		// already
 
-		this.initImage(g,
-				new ImageSpriteRect[] {
-						
-						new ImageSpriteRect(88, 13, 34, 18),
-						
-				});
+		this.initImage(g, new ImageSpriteRect[] {
+
+				new ImageSpriteRect(88, 13, 34, 18),
+
+		});
 
 		aliveFrames = frames;
 
-		dashFrames = new BufferedImage[] {
-				image.getSubimage(53, 13, 34, 18),
-				image.getSubimage(18, 13, 34, 18),
-				image.getSubimage(158, 13, 34, 18),
-				image.getSubimage(123, 13, 34, 18)
-		};
-		
-		deathFrames = new BufferedImage[] {
-				image.getSubimage(143, 91, 16, 14),
-				image.getSubimage(161, 91, 18, 14)
-		};
-		hasBeenInitialized = true;
+		dashFrames = new BufferedImage[] { image.getSubimage(53, 13, 34, 18), image.getSubimage(18, 13, 34, 18),
+				image.getSubimage(158, 13, 34, 18), image.getSubimage(123, 13, 34, 18) };
+
+		deathFrames = new BufferedImage[] { image.getSubimage(143, 91, 16, 14), image.getSubimage(161, 91, 18, 14) };
 	}
 
 	@Override

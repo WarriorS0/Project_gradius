@@ -5,8 +5,8 @@ import engine.gal.arguments.Category;
 import engine.shape.Rect;
 
 /**
- * A terrain tile of the tunnel: a solid obstacle of a given {@link TerrainKind},
- * placed against the top or bottom edge of the world.
+ * A terrain tile of the tunnel: a solid obstacle of a given
+ * {@link TerrainKind}, placed against the top or bottom edge of the world.
  *
  * Its width and height come from the kind (height proportional to the sprite so
  * nothing is stretched). Every tile is a real obstacle, but the hitbox shape
@@ -14,10 +14,10 @@ import engine.shape.Rect;
  * boxes, so the player must fly around mountains while still being blocked from
  * leaving the tunnel.
  *
- * The collision boxes are declared from the anchored edge (the side glued to the
- * world border). For a bottom tile that edge is the bottom; for a top tile the
- * tile is mirrored, so the same declarations describe a peak pointing inward in
- * both rows.
+ * The collision boxes are declared from the anchored edge (the side glued to
+ * the world border). For a bottom tile that edge is the bottom; for a top tile
+ * the tile is mirrored, so the same declarations describe a peak pointing
+ * inward in both rows.
  */
 public class Tile extends Entity {
 

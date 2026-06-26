@@ -1,8 +1,6 @@
 package game.gradius.entity;
 
-import java.util.ArrayList;
 import java.util.LinkedList;
-import java.util.List;
 
 import engine.entity.Entity;
 import engine.gal.GALBot;
@@ -22,13 +20,21 @@ import game.gradius.stunt.FollowerStunt.MovementState;
 import game.gradius.stunt.LeaderStunt;
 
 public class Dragon extends Entity {
-	
-	private List<Entity> dragon_parts;
-	private final static int TICK_DELAY = 10;
-	private final static Model model = Game.game().model;
-	
+
+	private DragonPart[] dragon_parts;
+	private int dragon_parts_index;
+	private final static int TICK_DELAY;
+	private static final Game game;
+	private final static Model model;
+
+	static {
+		TICK_DELAY = 8;
+		game = Game.game();
+		model = game.model;
+	}
+
 	private class DragonBot extends GALBot {
-		
+
 		private Automaton automaton2;
 		private boolean isPhase2 = false;
 		private final int hpSwitch;
@@ -41,20 +47,20 @@ public class Dragon extends Entity {
 			healthPercent(30);
 			hpSwitch = 15;
 		}
-		
+
 		@Override
 		public void tick(double elapsed_ms) {
 			super.tick(elapsed_ms);
-			
-			if(!isPhase2 && this.life() <= hpSwitch) {
+
+			if (!isPhase2 && this.life() <= hpSwitch) {
 				this.isPhase2 = true;
-				
-				if(this.automaton2 != null) {
+
+				if (this.automaton2 != null) {
 					set(automaton2);
 				}
 			}
 		}
-		
+
 		private static Automaton loadAutomaton(String galFilePath, String automatonName) {
 			try {
 				AST ast = Parser.from_file(galFilePath);
@@ -76,68 +82,67 @@ public class Dragon extends Entity {
 
 	public Dragon(int nb_segments) {
 		super("Dragon");
-		dragon_parts = new ArrayList<Entity>();
+		dragon_parts_index = 0;
+		dragon_parts = new DragonPart[nb_segments + 1];
 		DragonHead head = new DragonHead();
 		model.add(head);
 		GALBot dragonBot = new DragonBot(head);
 		dragonBot.healthPercent(30);
 		head.bot(dragonBot);
+		dragon_parts[dragon_parts_index++] = head;
+
 		LeaderStunt headStunt = new LeaderStunt(model, head);
 		model.add(head, headStunt);
 		headStunt.setMaxLinearSpeed(40);
 		headStunt.setMaxAngularSpeed(45);
-		
+
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
-		headAvatar.set_z_order(Avatar.MAX_ZORDER-1);
-		dragon_parts.add(head);
+		headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
 		LinkedList<MovementState> leaderHistory = headStunt.getHistory();
 		Entity previousPart = head;
-		for(int i=0; i<nb_segments; i++) {
+		for (int i = 0; i < nb_segments; i++) {
 			DragonBody body = new DragonBody();
 			FollowerStunt bodyStunt = new FollowerStunt(model, body, previousPart, leaderHistory, TICK_DELAY);
 			model.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
-			bodyAvatar.set_z_order(Avatar.MAX_ZORDER-i-2);
-			dragon_parts.add(body);
-			
+			bodyAvatar.set_z_order(Avatar.MAX_ZORDER - i - 2);
+			dragon_parts[dragon_parts_index++] = body;
 			previousPart = body;
 			leaderHistory = bodyStunt.getMyHistory();
 		}
-		//headStunt.setAngularSpeed(45);
-		//headStunt.setLinearSpeed(isu.new Vector(0, 20));
-		place(isu.new Coord(0,0));
+		place(isu.new Coord(0, 0));
 	}
-	
-	public Entity getHead() {
-		return dragon_parts.get(0);
+
+	public DragonPart getHead() {
+		return dragon_parts[0];
 	}
-	
+
 	@Override
 	public void place(ISU.Coord center) {
-		super.place(center); 
-		
-		for(Entity part: dragon_parts) {
+		super.place(center);
+
+		for (Entity part : dragon_parts) {
 			part.place(center);
 		}
 	}
-	
+
 	@Override
 	public void place(Grid.Position pos) {
-		super.place(pos); 
-		
-		for(Entity part: dragon_parts) {
+		super.place(pos);
+
+		for (Entity part : dragon_parts) {
 			part.place(pos);
 		}
 	}
-	
+
 	@Override
 	public void forceOrientation(double orientation) {
-		dragon_parts.get(0).forceOrientation(orientation);
+		getHead().forceOrientation(orientation);
 	}
-	
+
 	@Override
 	public void kill() {
-	    dragon_parts.get(0).kill();
+		getHead().kill();
 	}
 
 	@Override
