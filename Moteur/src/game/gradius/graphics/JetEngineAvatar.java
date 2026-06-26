@@ -16,7 +16,7 @@ public class JetEngineAvatar extends AnimationAvatar {
 		this.initImage(g, new ImageSpriteRect[] { 
 				new ImageSpriteRect(5, 17, 12, 8),
 				new ImageSpriteRect(5, 29, 12, 8), 
-				new ImageSpriteRect(5, 43, 12, 8) });
+				new ImageSpriteRect(5, 42, 12, 8) });
 	}
 
 }
