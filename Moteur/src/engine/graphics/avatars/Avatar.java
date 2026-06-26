@@ -4,6 +4,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import engine.entity.Entity;
+import engine.graphics.View;
 import engine.logs.LoggerManager;
 import game.Game;
 import oop.graphics.Graphics;
@@ -28,6 +29,8 @@ public abstract class Avatar {
 	protected Entity entity;
 	private int z_order;
 
+	private View view;
+
 	protected boolean hasBeenInitialized;
 
 	int multX, multY;
@@ -41,7 +44,19 @@ public abstract class Avatar {
 			throw new IllegalArgumentException("The maximum Z_order is " + MAX_ZORDER);
 		if (z_order < MIN_ZORDER)
 			throw new IllegalArgumentException("The minimum Z_order is " + MIN_ZORDER);
+
+		if (this.z_order == z_order)
+			return;
+
+		int old = this.z_order;
 		this.z_order = z_order;
+
+		if (view != null)
+			view.onZOrderChanged(this, old);
+	}
+
+	public void setView(View view) {
+		this.view = view;
 	}
 
 	protected Avatar(Entity entity) {
@@ -81,6 +96,19 @@ public abstract class Avatar {
 
 	public abstract void updateAnimation(double delta_t);
 
+	/**
+	 * IMPORTANT !!!! SI vous override cette méthode sans jamais appeller
+	 * this.initImage(...) ou super.initImage(...) alors il FAUT ajouter les deux
+	 * lignes suivantes au début :
+	 * 
+	 * if (hasBeenInitialized) return; hasBeenInitialized=true;
+	 * 
+	 * Sinon le jeu EXPLOSE !
+	 * 
+	 * BOOOM
+	 * 
+	 * @param g el graphics objecto
+	 */
 	public abstract void initImage(Graphics g);
 
 	public boolean hasBeenInitialized() {

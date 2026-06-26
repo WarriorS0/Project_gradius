@@ -1,5 +1,7 @@
 package game.gradius.graphics;
 
+import java.util.EnumMap;
+
 import engine.geometry.ISU;
 import engine.graphics.avatars.SpriteAvatar;
 import engine.move.ViewPort;
@@ -11,19 +13,18 @@ import oop.graphics.Graphics;
  * per frame, and only when the tile is inside the view port.
  *
  * Bottom-row tiles are drawn as-is; top-row tiles are mirrored vertically (the
- * engine has no flip primitive, so the graphics are scaled by (1, -1) around the
- * tile). The shared sub-image is cut once at init and reused.
+ * engine has no flip primitive, so the graphics are scaled by (1, -1) around
+ * the tile). The shared sub-image is cut once at init and reused.
  */
 public class TileAvatar extends SpriteAvatar {
 
 	private static final String SPRITE_PATH = "src/game/gradius/graphics/background.png";
 
 	/**
-	 * Shared cut sprites, one per kind, built once and reused by every tile of
-	 * that kind. Avoids re-cutting (and the parent re-loading) the sheet per tile.
+	 * Shared cut sprites, one per kind, built once and reused by every tile of that
+	 * kind. Avoids re-cutting (and the parent re-loading) the sheet per tile.
 	 */
-	private static final java.util.EnumMap<TerrainKind, BufferedImage> SPRITES = new java.util.EnumMap<>(
-			TerrainKind.class);
+	private static final EnumMap<TerrainKind, BufferedImage> SPRITES = new EnumMap<>(TerrainKind.class);
 
 	private final Tile tile;
 	private final ViewPort vp;
@@ -37,7 +38,7 @@ public class TileAvatar extends SpriteAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
-		if (tileSprite != null) {
+		if (tileSprite != null || this.hasBeenInitialized) {
 			return; // already initialized for this avatar
 		}
 
