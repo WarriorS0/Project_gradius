@@ -41,7 +41,6 @@ public class ShipStunt extends CompositeGALStunt {
 		DASH_COOLDOWN_S = 0.7;
 		// SOUNDS
 		try {
-			// Ajustez le chemin vers votre fichier laser.wav
 			laserPlayer = new SoundPlayer(new File("src/game/gradius/entity/laser.wav"));
 			laserPlayer.volume(-10F);
 		} catch (Exception e) {
@@ -51,6 +50,7 @@ public class ShipStunt extends CompositeGALStunt {
 	}
 
 	private Ship ship; // on stocke direct le ship plutôt que Entity
+
 	private double dashCooldownRemainingS;
 
 	public ShipStunt(Model model, Ship ship, List<Entity> subEntities) {
@@ -66,14 +66,20 @@ public class ShipStunt extends CompositeGALStunt {
 
 		dashCooldownRemainingS = Math.max(0.0, dashCooldownRemainingS - elapsed_s);
 
-		ship.tickPower(elapsed_s);
-		updateSpeedPower(ship);
+		if (entity instanceof Ship ship) {
+			ship.tickPower(elapsed_s);
+			updateSpeedPower(ship);
 
-		if (ship.deathAnimationPlaying()) {
-			entity.setLinearSpeed(game.isu.new Vector(0.0, 0.0));
-			entity.setAngularSpeed(0.0);
-			ship.tickDeathAnimation(elapsed_s);
-			return;
+			if (ship.deathAnimationPlaying()) {
+				entity.setLinearSpeed(game.isu.new Vector(0.0, 0.0));
+				entity.setAngularSpeed(0.0);
+				ship.tickDeathAnimation(elapsed_s);
+				return;
+			}
+			if (ship.dashAnimationPlaying()) {
+				ship.tickDashAnimation(elapsed_s);
+				return;
+			}
 		}
 
 		super.tick(elapsed_s);
@@ -112,6 +118,7 @@ public class ShipStunt extends CompositeGALStunt {
 		updateSpeedPower(ship);
 
 		if (!started) {
+
 			return false;
 		}
 
