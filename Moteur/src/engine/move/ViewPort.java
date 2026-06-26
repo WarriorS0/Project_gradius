@@ -159,6 +159,14 @@ public class ViewPort {
 		return followed;
 	}
 
+	public double getRailSpeedX_cm() {
+		return railSpeedX_cm;
+	}
+
+	public double getRailSpeedY_cm() {
+		return railSpeedY_cm;
+	}
+
 	// =========================
 	// Tick
 	// =========================
@@ -425,4 +433,5 @@ public class ViewPort {
 	private static double worldHeight() {
 		return GAME.height_cm;
 	}
+
 }

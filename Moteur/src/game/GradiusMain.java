@@ -4,6 +4,7 @@ import java.awt.Dimension;
 import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Random;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import engine.controller.Controller;
@@ -12,6 +13,7 @@ import engine.controller.MouseManager;
 import engine.entity.Entity;
 import engine.gal.Bot;
 import engine.gal.GALBot;
+import engine.gal.GALStunt;
 import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
@@ -36,10 +38,12 @@ import game.gradius.entity.Cannon;
 import game.gradius.entity.CannonSlot;
 import game.gradius.entity.Dragon;
 import game.gradius.entity.Enemy;
+import game.gradius.entity.JetEngine;
 import game.gradius.entity.Ship;
 import game.gradius.entity.Power;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
+import game.gradius.graphics.JetEngineAvatar;
 import game.gradius.graphics.PowerAvatar;
 import game.gradius.graphics.ShipAvatar;
 import game.gradius.graphics.TerrainGenerator;
@@ -56,328 +60,459 @@ import oop.tasks.Task;
 
 public class GradiusMain implements Runnable {
 
-    // ── Fenêtre ──────────────────────────────────────────────────────────────
-    public static final int WIDTH  = 1920;
-    public static final int HEIGHT = 1080;
-    private static final int FPS           = 30;
-    private static final boolean FPS_LOGGING = true;
+	// ── Fenêtre ──────────────────────────────────────────────────────────────
+	public static final int WIDTH;
+	public static final int HEIGHT;
+	private static final int FPS;
+	// ── Monde ────────────────────────────────────────────────────────────────
+	private static final int WORLD_W_CELLS;
+	private static final int WORLD_H_CELLS;
 
-    // ── Monde ────────────────────────────────────────────────────────────────
-    private static final int WORLD_W_CELLS = 256;
-    private static final int WORLD_H_CELLS = 32;
+	// ── Spawn configuration ──────────────────────────────────────────────────
+	private static final int ENEMY_SPAWN_MAX_AHEAD;
+	private static final double ENEMY_SPAWN_MARGIN_Y;
+	private static final int DRAGON_SEGMENTS;
 
-    // ── Spawn configuration ──────────────────────────────────────────────────
-    private static final int  ENEMY_SPAWN_MAX_AHEAD = 90;
-    private static final double ENEMY_SPAWN_MARGIN_Y = 0.20;
-    private static final int    DRAGON_SEGMENTS     = 6;
+	// ── Profiling paint ──────────────────────────────────────────────────────
+	private static final int NB_PAINT_SAMPLES;
+	private static final boolean SHOULD_DO_PAINT_PROFILING;
+	private static final boolean SHOULD_DO_PAINT_PROFILING_LOGGING;
 
-    // ── Profiling paint ──────────────────────────────────────────────────────
-    private static final boolean PAINT_PROFILING = true;
-    private static final int     NB_PAINT_SAMPLES = 96;
-    private static final DecimalFormat DF_TIME  = new DecimalFormat("####00");
+	// ── Logging ──────────────────────────────────────────────────────
 
-    private static final Logger logger = LoggerManager.getLogger(GradiusMain.class.getName());
+	private static final Logger logger;
+	private static final boolean LOGGING;
+	private static final boolean FINER;
+	private static final boolean FPS_LOGGING;
+	private static final DecimalFormat dfIndex;
+	private static final DecimalFormat dfTime;
 
-    private boolean showDebugValues = false;
-    private final int[] paintSamples = new int[NB_PAINT_SAMPLES];
-    private int paintIdx = 0;
-    private int paintTime, minPaint, avgPaint, maxPaint;
+	// ── Other ──────────────────────────────────────────────────────
+	private static final double PLAYER_MAX_SPEED;
 
-    public static void main(String[] args) throws Exception {
-        Runtime.boot(new Dimension(WIDTH, HEIGHT), new GradiusMain());
-        Runtime.shutdown();
-    }
+	static {
+		// CONSTANTS
+		logger = LoggerManager.getLogger(GradiusMain.class.getName());
+		LOGGING = logger.getLevel() != Level.OFF;
+		FINER = logger.isLoggable(Level.FINER);
+		dfIndex = new DecimalFormat("00");
+		dfTime = new DecimalFormat("####00");
 
-    @Override
-    public void run() throws Exception {
-        logger.info("=== GradiusMain : démarrage ===");
+		FPS = 30;
+		FPS_LOGGING = false;
 
-        Task   task   = Runtime.task();
-        Canvas canvas = (Canvas) task.find("canvas");
+		NB_PAINT_SAMPLES = 96;
+		SHOULD_DO_PAINT_PROFILING = true;
+		// to log, you need to activate logging to at least finer in jul logging
+		// property file on top of this
+		SHOULD_DO_PAINT_PROFILING_LOGGING = false;
 
-        Game  game  = new Game(WORLD_W_CELLS, WORLD_H_CELLS);
-        Model model = game.model;
-        View view = game.view;
+		WIDTH = 1920;
+		HEIGHT = 1080;
+		WORLD_W_CELLS = 256;
+		WORLD_H_CELLS = 32;
 
-        // ── Interactions de catégories ────────────────────────────────────────
-        Category.setInteraction(Category.Team,       Category.Team,       false);
-        Category.setInteraction(Category.Team,       Category.Obstacle,   true);
-        Category.setInteraction(Category.Obstacle,   Category.Team,       true);
-        Category.setInteraction(Category.Team,       Category.Adversary,  true);
-        Category.setInteraction(Category.Adversary,  Category.Team,       true);
-        Category.setInteraction(Category.Team,       Category.Power,      true);
-        Category.setInteraction(Category.Power,      Category.Team,       true);
-        Category.setInteraction(Category.Projectile, Category.Obstacle,   true);
-        Category.setInteraction(Category.Obstacle,   Category.Projectile, true);
-        Category.setInteraction(Category.Projectile, Category.Adversary,  true);
-        Category.setInteraction(Category.Adversary,  Category.Projectile, true);
+		ENEMY_SPAWN_MAX_AHEAD = 90;
+		ENEMY_SPAWN_MARGIN_Y = 0.20;
+		DRAGON_SEGMENTS = 6;
 
-        // ── Ship ──────────────────────────────────────────────────────────────
-        Ship ship = new Ship();
-        ship.place(game.grid.new Position(5, game.grid.height() / 2));
+		PLAYER_MAX_SPEED = 80.0;
 
-        Cannon topCannon    = new Cannon(CannonSlot.TOP);
-        Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
-        ship.attachCannon(topCannon);
-        ship.attachCannon(bottomCannon);
+	}
 
-        model.add(ship);
-        model.add(topCannon);
-        model.add(bottomCannon);
+	public static void main(String[] args) throws Exception {
+		Runtime.boot(new Dimension(WIDTH, HEIGHT), new GradiusMain());
+		Runtime.shutdown();
+	}
 
-        GALBot   shipBot   = new GALBot(ship);
-        ship.bot(shipBot);
-        ShipStunt shipStunt = new ShipStunt(model, ship, List.of(topCannon, bottomCannon));
-        shipStunt.setMaxLinearSpeed(60.0);
-        shipStunt.setMaxAngularSpeed(0.0);
-        shipStunt.setBaseLinearSpeed(10.0, 0.0);
+	private boolean showDebugValues;
+	private final int[] paintSamples;
+	private int indexArrayTimePaint;
+	private int timePaint, minPaint, avgPaint, maxPaint, sumPaint;
 
-        Automaton shipAutomaton = loadAutomaton("src/game/gradius/gal/ship.gal", "Ship");
-        shipBot.set(shipAutomaton);
-        
-        view.add(new ShipAvatar(ship));
-        view.add(new CannonAvatar(topCannon));
-        view.add(new CannonAvatar(bottomCannon));
+	private GradiusMain() {
+		showDebugValues = false;
+		paintSamples = new int[NB_PAINT_SAMPLES];
+		indexArrayTimePaint = 0;
+		timePaint = -1;
+		sumPaint = -1;
+		minPaint = 214748367;// big numbuh
+		avgPaint = -1;
+		maxPaint = -1;
+	}
 
-        // ── Projectiles & Terrain ─────────────────────────────────────────────
-        ProjectileSpawner projectileSpawner = new ProjectileSpawner(model, view);
-        shipStunt.setProjectileSpawner(projectileSpawner);
+	@Override
+	public void run() throws Exception {
+		if (LOGGING)
+			logger.info("=== GradiusMain : démarrage ===");
 
-        TerrainGenerator terrain = new TerrainGenerator(model, view);
-        terrain.generate();
+		Task task = Runtime.task();
+		Canvas canvas = (Canvas) task.find("canvas");
 
-     // ── GAME DIRECTOR (Gestion des spawns en continu) ──────────────────────
-        Entity directorEntity = new Entity("Director") {
-            @Override protected void setBounding() { clearBounding(); }
-        };
-        directorEntity.place(game.grid.new Position(0,0));
-        
-        Bot directorBot = new Bot(directorEntity) {
-            private long lastEnemySpawnTime = System.currentTimeMillis();
-            private long nextEnemyDelay = 500; // Le premier ennemi arrive très vite (0.5s)
-            private long lastPowerSpawnTime = System.currentTimeMillis();
-            private int totalEnemiesSpawned = 0; // On part de 0 !
-            private boolean dragonSpawned = false;
+		Game game = new Game(WORLD_W_CELLS, WORLD_H_CELLS);
+		Model model = game.model;
 
-            @Override
-            public void tick(double elapsed_ms) {
-                super.tick(elapsed_ms);
-                long now = System.currentTimeMillis();
+		View view = game.view;
+		model.addTickSystem(view);
 
-                int aliveEnemies = 0;
-                for (Entity e : model.entities) {
-                    if (e instanceof Enemy && e.alive()) {
-                        int distBehind = (ship.position().x() - e.position().x() + WORLD_W_CELLS) % WORLD_W_CELLS;
-                        if (distBehind > 15 && distBehind < 128) {
-                            e.kill(); 
-                        } else {
-                            aliveEnemies++;
-                        }
-                    }
-                }
+		BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
+		view.setBackground(bgView::paint); // on doit utiliser un method reference operator sinon ça marche pas
 
-                // 1. Spawn d'ennemis espacé et organique
-                if (now - lastEnemySpawnTime > nextEnemyDelay) {
-                    if (aliveEnemies < 8) {
-                        spawnOneEnemy(model, game, view, ship);
-                        totalEnemiesSpawned++;
-                    }
-                    lastEnemySpawnTime = now;
-                    
-                    // Le prochain ennemi apparaîtra dans un délai aléatoire entre 0.8s et 2.5s
-                    nextEnemyDelay = 800 + (long)(Math.random() * 1700); 
-                }
+		// ── Interactions de catégories ────────────────────────────────────────
+		Category.setInteraction(Category.Team, Category.Team, false);
+		Category.setInteraction(Category.Team, Category.Obstacle, true);
+		Category.setInteraction(Category.Obstacle, Category.Team, true);
+		Category.setInteraction(Category.Team, Category.Adversary, true);
+		Category.setInteraction(Category.Adversary, Category.Team, true);
+		Category.setInteraction(Category.Team, Category.Power, true);
+		Category.setInteraction(Category.Power, Category.Team, true);
+		Category.setInteraction(Category.Projectile, Category.Obstacle, true);
+		Category.setInteraction(Category.Obstacle, Category.Projectile, true);
+		Category.setInteraction(Category.Projectile, Category.Adversary, true);
+		Category.setInteraction(Category.Adversary, Category.Projectile, true);
 
-                // 2. Spawn du Dragon (Garanti après 20 apparitions d'ennemis)
-                if (totalEnemiesSpawned >= 20 && !dragonSpawned) {
-                    spawnDragon(model, game, ship);
-                    dragonSpawned = true;
-                }
+		// ── Ship ──────────────────────────────────────────────────────────────
+		Ship ship = new Ship();
+		ship.place(game.grid.new Position(5, game.grid.height() / 2));
 
-                // 3. Spawn occasionnel de bonus Power (toutes les 15 secondes)
-                if (now - lastPowerSpawnTime > 15000) {
-                    spawnPower(model, game, view, ship);
-                    lastPowerSpawnTime = now;
-                }
-            }
-        };
-        directorEntity.bot(directorBot);
-        model.add(directorEntity);
-        new engine.gal.GALStunt(model, directorEntity);
-        
-        // ── Background & HUD ──────────────────────────────────────────────────
-        BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
-        view.setBackground(bgView::paint);
+		Cannon topCannon = new Cannon(CannonSlot.TOP);
+		ship.attachCannon(topCannon);
+		Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
+		ship.attachCannon(bottomCannon);
+		JetEngine jetengine = new JetEngine();
+		ship.attachEngine(jetengine);
 
-        FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
-        Hud hud = new Hud();
+		model.add(ship);
+		model.add(topCannon);
+		model.add(bottomCannon);
 
-        HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white, Colors.blue);
-        health.setVisibility(true);
-        hud.add(health);
+		GALBot shipBot = new GALBot(ship);
+		ship.bot(shipBot);
+		ShipStunt shipStunt = new ShipStunt(model, ship, List.of(topCannon, bottomCannon));
+		shipStunt.setMaxLinearSpeed(PLAYER_MAX_SPEED);
+		shipStunt.setMaxAngularSpeed(0.0);
+		shipStunt.setBaseLinearSpeed(model.viewPort().getRailSpeedX_cm(), 0.0);
 
-        FollowerLabel flShipBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship, new PixelCoordinate(0, -25), Colors.white);
-        flShipBehavior.setVisibility(false);
-        hud.add(flShipBehavior);
+		Automaton shipAutomaton = loadAutomaton("src/game/gradius/gal/ship.gal", "Ship");
+		shipBot.set(shipAutomaton);
 
-        FollowerLabel flShipMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20), Colors.white);
-        flShipMoves.setVisibility(false);
-        hud.add(flShipMoves);
+		view.add(new ShipAvatar(ship));
+		view.add(new CannonAvatar(topCannon));
+		view.add(new CannonAvatar(bottomCannon));
+		view.add(new JetEngineAvatar(jetengine));
 
-        Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause", new PixelCoordinate(6, 12), Colors.white, false);
-        hud.add(labelHelp);
+		// ── Projectiles & Terrain ─────────────────────────────────────────────
+		ProjectileSpawner projectileSpawner = new ProjectileSpawner(model, view);
+		shipStunt.setProjectileSpawner(projectileSpawner);
 
-        Label labelFPS = new Label(() -> String.format(" FPS %s { min: %s; avg: %s; max: %s (last %ds) }", fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(), fpsC.getFormattedMaxFps(), fpsC.NB_LAST_FPS_SAVED), new PixelCoordinate(12, 24), Colors.white, false);
-        labelFPS.setVisibility(false);
-        hud.add(labelFPS);
+		TerrainGenerator terrain = new TerrainGenerator(model, view);
+		terrain.generate();
 
-        Label labelTick = new Label(() -> String.format(" TickTime: %sms { min: %s; avg: %s; max: %s (last %d) }", model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(), model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED), new PixelCoordinate(12, 48), Colors.white, false);
-        labelTick.setVisibility(false);
-        hud.add(labelTick);
+		// ── GAME DIRECTOR (Gestion des spawns en continu) ──────────────────────
+		Entity directorEntity = new Entity("Director") {
+			@Override
+			protected void setBounding() {
+				clearBounding();
+			}
+		};
+		directorEntity.place(game.grid.new Position(0, 0));
 
-        AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER, new PixelCoordinate(0, 0), Colors.white, true);
-        labelPause.setVisibility(false);
-        hud.add(labelPause);
+		Bot directorBot = new Bot(directorEntity) {
+			private long lastEnemySpawnTime = System.currentTimeMillis();
+			private long nextEnemyDelay = 500; // Le premier ennemi arrive très vite (0.5s)
+			private long lastPowerSpawnTime = System.currentTimeMillis();
+			private int totalEnemiesSpawned = 0; // On part de 0 !
+			private boolean dragonSpawned = false;
 
-        view.setHUD(hud);
+			@Override
+			public void tick(double elapsed_ms) {
+				super.tick(elapsed_ms);
+				long now = System.currentTimeMillis();
 
-        // ── Canvas / rendu ────────────────────────────────────────────────────
-        canvas.set(new Canvas.PaintListener() {
-            @Override public void visible(Canvas canvas) { fpsC.start(canvas); }
-            @Override
-            public void paint(Canvas canvas, Graphics g) {
-                long t0 = System.currentTimeMillis();
-                g.setColor(Colors.black);
-                g.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-                view.paint(canvas, g);
-                fpsC.countFrame();
-                if (PAINT_PROFILING) recordPaintTime(t0, System.currentTimeMillis());
-            }
-            @Override public void revoked(Canvas canvas) { System.exit(0); }
-        });
+				int aliveEnemies = 0;
+				for (Entity e : model.entities) {
+					if (e instanceof Enemy && e.alive()) {
+						int distBehind = (ship.position().x() - e.position().x() + WORLD_W_CELLS) % WORLD_W_CELLS;
+						if (distBehind > 15 && distBehind < 128) {
+							e.kill();
+						} else {
+							aliveEnemies++;
+						}
+					}
+				}
 
-        // ── Toggle debug ──────────────────────────────────────────────────────
-        Runnable toggleDebug = () -> {
-            showDebugValues = !showDebugValues;
-            labelFPS.setVisibility(showDebugValues);
-            labelTick.setVisibility(showDebugValues);
-            flShipBehavior.setVisibility(showDebugValues);
-            flShipMoves.setVisibility(showDebugValues);
-            AnimationAvatar.debugCollision = showDebugValues;
-        };
+				// 1. Spawn d'ennemis espacé et organique
+				if (now - lastEnemySpawnTime > nextEnemyDelay) {
+					if (aliveEnemies < 8) {
+						spawnOneEnemy(model, game, view, ship);
+						totalEnemiesSpawned++;
+					}
+					lastEnemySpawnTime = now;
 
-        // ── Clavier & Souris ──────────────────────────────────────────────────
-        KeyManager km = new KeyManager();
-        km.bind(VirtualKeyCodes.VK_TAB, toggleDebug);
-        km.bind(VirtualKeyCodes.VK_V,   () -> view.toggleDebugViewPort());
-        km.addDelegate(new Controller(shipStunt));
-        canvas.set(km);
+					// Le prochain ennemi apparaîtra dans un délai aléatoire entre 0.8s et 2.5s
+					nextEnemyDelay = 800 + (long) (Math.random() * 1700);
+				}
 
-        MouseManager mm = new MouseManager();
-        mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
-            try {
-                toggleDebug.run();
-                view.setDebugViewPort(showDebugValues);
-            } catch (Exception ex) {
-                logger.severe(ex.getMessage());
-            }
-        });
-        canvas.set(mm);
+				// 2. Spawn du Dragon (Garanti après 20 apparitions d'ennemis)
+				if (totalEnemiesSpawned >= 20 && !dragonSpawned) {
+					spawnDragon(model, game, ship);
+					dragonSpawned = true;
+				}
 
-        // ── Ticker + pause ────────────────────────────────────────────────────
-        Ticker ticker = new Ticker(model);
-        ticker.start();
-        km.bind(VirtualKeyCodes.VK_P, () -> ticker.toggleRunning());
+				// 3. Spawn occasionnel de bonus Power (toutes les 15 secondes)
+				if (now - lastPowerSpawnTime > 15000) {
+					spawnPower(model, game, view, ship);
+					lastPowerSpawnTime = now;
+				}
+			}
+		};
+		directorEntity.bot(directorBot);
+		model.add(directorEntity);
+		new GALStunt(model, directorEntity);
 
-        ticker.addListener(new TickerListener() {
-            @Override public void starting() { labelPause.setVisibility(false); }
-            @Override public void stopping() { labelPause.setVisibility(true);  }
-        });
-    }
+		// ── HUD ──────────────────────────────────────────────────
 
-    // =========================================================================
-    // Helpers de spawn
-    // =========================================================================
+		FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
+		Hud hud = new Hud();
 
-    private static void spawnOneEnemy(Model model, Game game, View view, Ship ship) {
-        Enemy enemy = new Enemy();
-        Random rng = new Random();
-        
-        // Variation sur l'axe X (entre 70 et 90 cases devant) pour que les ennemis ne soient pas alignés
-        int spawnX = (ship.position().x() + 70 + rng.nextInt(21)) % WORLD_W_CELLS;
-        
-        int minY = (int) Math.ceil(WORLD_H_CELLS * ENEMY_SPAWN_MARGIN_Y);
-        int maxY = (int) Math.floor(WORLD_H_CELLS * (1.0 - ENEMY_SPAWN_MARGIN_Y));
-        int ey = minY + rng.nextInt(maxY - minY + 1);
+		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white,
+				Colors.blue);
+		health.setVisibility(true);
+		hud.add(health);
 
-        enemy.place(game.grid.new Position(spawnX, ey));
-        model.add(enemy);
+		FollowerLabel flShipBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
+				new PixelCoordinate(0, -25), Colors.white);
+		flShipBehavior.setVisibility(false);
+		hud.add(flShipBehavior);
 
-        double vx = -(10.0 + rng.nextDouble() * 10.0);
-        double vy = (rng.nextDouble() - 0.5) * 8.0;
-        EnemyStunt stunt = new EnemyStunt(model, enemy);
-        stunt.setLinearSpeed(game.isu.new Vector(vx, vy));
+		FollowerLabel flShipMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
+				Colors.white);
+		flShipMoves.setVisibility(false);
+		hud.add(flShipMoves);
 
-        view.add(new EnemyAvatar(enemy));
-    }
+		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause", new PixelCoordinate(6, 12),
+				Colors.white, false);
+		hud.add(labelHelp);
 
-    private static void spawnPower(Model model, Game game, View view, Ship ship) {
-        Power power = new Power();
-        Random rng = new Random();
-        
-        int spawnX = (ship.position().x() + ENEMY_SPAWN_MAX_AHEAD) % WORLD_W_CELLS;
-        int minY = (int) Math.ceil(WORLD_H_CELLS * ENEMY_SPAWN_MARGIN_Y);
-        int maxY = (int) Math.floor(WORLD_H_CELLS * (1.0 - ENEMY_SPAWN_MARGIN_Y));
-        int ey = minY + rng.nextInt(maxY - minY + 1);
+		Label labelFPS = new Label(() -> String.format(" FPS %s { min: %s; avg: %s; max: %s (last %ds) }",
+				fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(), fpsC.getFormattedMaxFps(),
+				fpsC.NB_LAST_FPS_SAVED), new PixelCoordinate(12, 24), Colors.white, false);
+		labelFPS.setVisibility(false);
+		hud.add(labelFPS);
+		Label labelPaintTime = new Label(
+				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
+						dfTime.format(timePaint), dfTime.format(minPaint), dfTime.format(avgPaint),
+						dfTime.format(maxPaint), NB_PAINT_SAMPLES),
+				new PixelCoordinate(12, 36), Colors.white, false);
+		labelPaintTime.setVisibility(false);
+		hud.add(labelPaintTime);
+		Label labelTick = new Label(
+				() -> String.format(" TickTime: %sms { min: %s; avg: %s; max: %s (last %d) }",
+						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
+						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
+				new PixelCoordinate(12, 48), Colors.white, false);
+		labelTick.setVisibility(false);
+		hud.add(labelTick);
 
-        power.place(game.grid.new Position(spawnX, ey));
-        model.add(power);
-        view.add(new PowerAvatar(power));
-    }
+		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
+				new PixelCoordinate(0, 0), Colors.white, true);
+		labelPause.setVisibility(false);
+		hud.add(labelPause);
 
-    private static void spawnDragon(Model model, Game game, Ship ship) {
-        Dragon dragon = new Dragon(DRAGON_SEGMENTS);
-        
-        // On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le temps de se déplier
-        int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
-        
-        // Placé sous la ligne de sol (WORLD_H_CELLS - 4)
-        dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
-        dragon.forceOrientation(270);
-        
-        // ATTENTION : On n'utilise PLUS model.add(dragon) ici ! 
-        // L'entité composée s'ajoute d'elle-même. Cela règle le bug de téléportation physique.
-        logger.info("Boss Dragon généré (20 kills atteints) à X=" + spawnX);
-    }
+		view.setHUD(hud);
 
-    // =========================================================================
-    // Helpers techniques
-    // =========================================================================
+		// ── Canvas / rendu ────────────────────────────────────────────────────
+		canvas.set(new Canvas.PaintListener() {
+			@Override
+			public void visible(Canvas canvas) {
+				fpsC.start(canvas);
+			}
 
-    private Automaton loadAutomaton(String path, String name) {
-        try {
-            AST ast = Parser.from_file(path);
-            AST2Aut converter = new AST2Aut(ast);
-            for (Automaton a : converter.getAutomata()) {
-                if (a.name().equals(name)) return a;
-            }
-            throw new IllegalArgumentException("Automate introuvable : " + name);
-        } catch (Exception e) {
-            throw new RuntimeException("Impossible de charger " + path, e);
-        }
-    }
+			@Override
+			public void paint(Canvas canvas, Graphics g) {
+				long t0 = System.currentTimeMillis();
+				g.setColor(Colors.black);
+				g.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+				view.paint(canvas, g);
+				fpsC.countFrame();
+				if (SHOULD_DO_PAINT_PROFILING)
+					recordPaintTime(t0, System.currentTimeMillis());
+			}
 
-    private void recordPaintTime(long t0, long t1) {
-        paintTime = (int) (t1 - t0);
-        paintSamples[paintIdx++ % NB_PAINT_SAMPLES] = paintTime;
-        int sum = 0;
-        minPaint = Integer.MAX_VALUE;
-        maxPaint = 0;
-        for (int v : paintSamples) {
-            sum += v;
-            if (v > 0 && v < minPaint) minPaint = v;
-            if (v > maxPaint)          maxPaint = v;
-        }
-        avgPaint = sum / NB_PAINT_SAMPLES;
-    }
+			@Override
+			public void revoked(Canvas canvas) {
+				System.exit(0);
+			}
+		});
+
+		// ── Toggle debug ──────────────────────────────────────────────────────
+		Runnable toggleDebug = () -> {
+			showDebugValues = !showDebugValues;
+			labelFPS.setVisibility(showDebugValues);
+			labelPaintTime.setVisibility(showDebugValues);
+			labelTick.setVisibility(showDebugValues);
+			flShipBehavior.setVisibility(showDebugValues);
+			flShipMoves.setVisibility(showDebugValues);
+			AnimationAvatar.debugCollision = showDebugValues;
+		};
+
+		// ── Clavier & Souris ──────────────────────────────────────────────────
+		KeyManager km = new KeyManager();
+		km.bind(VirtualKeyCodes.VK_TAB, toggleDebug);
+		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
+		km.addDelegate(new Controller(shipStunt));
+		canvas.set(km);
+
+		MouseManager mm = new MouseManager();
+		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
+			try {
+				toggleDebug.run();
+				view.setDebugViewPort(showDebugValues);
+			} catch (Exception ex) {
+				if (LOGGING)
+					logger.severe(ex.getMessage());
+			}
+		});
+		canvas.set(mm);
+
+		// ── Ticker + pause ────────────────────────────────────────────────────
+		Ticker ticker = new Ticker(model);
+		ticker.start();
+		km.bind(VirtualKeyCodes.VK_P, () -> ticker.toggleRunning());
+
+		ticker.addListener(new TickerListener() {
+			@Override
+			public void starting() {
+				labelPause.setVisibility(false);
+			}
+
+			@Override
+			public void stopping() {
+				labelPause.setVisibility(true);
+			}
+		});
+	}
+
+	// =========================================================================
+	// Helpers de spawn
+	// =========================================================================
+
+	private static void spawnOneEnemy(Model model, Game game, View view, Ship ship) {
+		Enemy enemy = new Enemy();
+		Random rng = new Random();
+
+		// Variation sur l'axe X (entre 70 et 90 cases devant) pour que les ennemis ne
+		// soient pas alignés
+		int spawnX = (ship.position().x() + 70 + rng.nextInt(21)) % WORLD_W_CELLS;
+
+		int minY = (int) Math.ceil(WORLD_H_CELLS * ENEMY_SPAWN_MARGIN_Y);
+		int maxY = (int) Math.floor(WORLD_H_CELLS * (1.0 - ENEMY_SPAWN_MARGIN_Y));
+		int ey = minY + rng.nextInt(maxY - minY + 1);
+
+		enemy.place(game.grid.new Position(spawnX, ey));
+		model.add(enemy);
+
+		double vx = -(10.0 + rng.nextDouble() * 10.0);
+		double vy = (rng.nextDouble() - 0.5) * 8.0;
+		EnemyStunt stunt = new EnemyStunt(model, enemy);
+		stunt.setLinearSpeed(game.isu.new Vector(vx, vy));
+
+		view.add(new EnemyAvatar(enemy));
+	}
+
+	private static void spawnPower(Model model, Game game, View view, Ship ship) {
+		Power power = new Power();
+		Random rng = new Random();
+
+		int spawnX = (ship.position().x() + ENEMY_SPAWN_MAX_AHEAD) % WORLD_W_CELLS;
+		int minY = (int) Math.ceil(WORLD_H_CELLS * ENEMY_SPAWN_MARGIN_Y);
+		int maxY = (int) Math.floor(WORLD_H_CELLS * (1.0 - ENEMY_SPAWN_MARGIN_Y));
+		int ey = minY + rng.nextInt(maxY - minY + 1);
+
+		power.place(game.grid.new Position(spawnX, ey));
+		model.add(power);
+		view.add(new PowerAvatar(power));
+	}
+
+	private static void spawnDragon(Model model, Game game, Ship ship) {
+		Dragon dragon = new Dragon(DRAGON_SEGMENTS);
+
+		// On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le
+		// temps de se déplier
+		int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
+
+		// Placé sous la ligne de sol (WORLD_H_CELLS - 4)
+		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
+		dragon.forceOrientation(270);
+
+		// ATTENTION : On n'utilise PLUS model.add(dragon) ici !
+		// L'entité composée s'ajoute d'elle-même. Cela règle le bug de téléportation
+		// physique.
+		if (LOGGING)
+			logger.info("Boss Dragon généré (20 kills atteints) à X=" + spawnX);
+	}
+
+	// =========================================================================
+	// Helpers techniques
+	// =========================================================================
+
+	private Automaton loadAutomaton(String path, String name) {
+		try {
+			AST ast = Parser.from_file(path);
+			AST2Aut converter = new AST2Aut(ast);
+			for (Automaton a : converter.getAutomata()) {
+				if (a.name().equals(name))
+					return a;
+			}
+			throw new IllegalArgumentException("Automate introuvable : " + name);
+		} catch (Exception e) {
+			throw new RuntimeException("Impossible de charger " + path, e);
+		}
+	}
+
+	private void recordPaintTime(long t0, long t1) {
+		timePaint = (int) (t1 - t0);
+		paintSamples[indexArrayTimePaint++ % NB_PAINT_SAMPLES] = timePaint;
+		sumPaint = 0;
+		minPaint = Integer.MAX_VALUE;
+		maxPaint = 0;
+		for (int v : paintSamples) {
+			sumPaint += v;
+			if (v > 0 && v < minPaint)
+				minPaint = v;
+			if (v > maxPaint)
+				maxPaint = v;
+		}
+		avgPaint = sumPaint / NB_PAINT_SAMPLES;
+		if (LOGGING && FINER && SHOULD_DO_PAINT_PROFILING_LOGGING) {
+			StringBuilder sb = new StringBuilder();
+			sb.append("Paiting profiling \n");
+			sb.append("   START: ");
+			sb.append(t0);
+			sb.append(" ; END: ");
+			sb.append(t1);
+			sb.append('\n');
+			sb.append("   time: ");
+			sb.append(timePaint);
+			sb.append(" ; min: ");
+			sb.append(minPaint);
+			sb.append(" ; avg: ");
+			sb.append(avgPaint);
+			sb.append(" ; max: ");
+			sb.append(maxPaint);
+			sb.append(" ; sum: ");
+			sb.append(sumPaint);
+			for (int i = 0; i < NB_PAINT_SAMPLES; i++) {
+				if (i % 8 == 0) {
+					sb.append("\n   ");
+				}
+				sb.append("[");
+				sb.append(dfIndex.format(i));
+				sb.append(":");
+				sb.append(dfTime.format(this.paintSamples[i]));
+				sb.append("]");
+			}
+			logger.log(Level.FINER, sb.toString());
+		}
+	}
 }
