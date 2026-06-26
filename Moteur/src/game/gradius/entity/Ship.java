@@ -32,7 +32,7 @@ public class Ship extends Entity implements PowerReceiver {
 	private double powerRemainingS;
 
 	private static final double DEATH_ANIMATION_DURATION_S = 0.6;
-	private static final double DASH_ANIMATION_DURATION_S = 0.14;
+	private static final double DASH_ANIMATION_DURATION_S = 0.2;
 
 	private boolean deathAnimationPlaying;
 	private double deathAnimationElapsedS;
@@ -217,8 +217,7 @@ public class Ship extends Entity implements PowerReceiver {
 
 	private void finishDashAnimation() {
 		dashAnimationPlaying = false;
-		category(Category.Void);
-		return;
+		category(Category.Team);
 		
 	}
 	
