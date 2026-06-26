@@ -20,7 +20,7 @@ import game.gradius.stunt.FollowerStunt.MovementState;
 import game.gradius.stunt.LeaderStunt;
 
 public class Dragon extends Entity {
-	
+
 	private DragonPart[] dragon_parts;
 	private int dragon_parts_index;
 	private final static int TICK_DELAY;
@@ -30,80 +30,119 @@ public class Dragon extends Entity {
 	static {
 		TICK_DELAY = 8;
 		game = Game.game();
-		model=game.model;
+		model = game.model;
 	}
-	
-	private Automaton loadAutomaton(String galFilePath, String automatonName) {
-		try {
-			AST ast = Parser.from_file(galFilePath);
-			AST2Aut converter = new AST2Aut(ast);
 
-			for (Automaton automaton : converter.getAutomata()) {
-				if (automaton.name().equals(automatonName)) {
-					return automaton;
+	private class DragonBot extends GALBot {
+
+		private Automaton automaton2;
+		private boolean isPhase2 = false;
+		private final int hpSwitch;
+
+		public DragonBot(Entity entity) {
+			super(entity);
+			Automaton automaton1 = loadAutomaton("src/game/gradius/gal/passiveDragon.gal", "PassiveDragon");
+			set(automaton1);
+			this.automaton2 = loadAutomaton("src/game/gradius/gal/agressiveDragon.gal", "AgressiveDragon");
+			healthPercent(30);
+			hpSwitch = 15;
+		}
+
+		@Override
+		public void tick(double elapsed_ms) {
+			super.tick(elapsed_ms);
+
+			if (!isPhase2 && this.life() <= hpSwitch) {
+				this.isPhase2 = true;
+
+				if (this.automaton2 != null) {
+					set(automaton2);
 				}
 			}
+		}
 
-			throw new IllegalArgumentException("Automaton not found: " + automatonName);
+		private static Automaton loadAutomaton(String galFilePath, String automatonName) {
+			try {
+				AST ast = Parser.from_file(galFilePath);
+				AST2Aut converter = new AST2Aut(ast);
 
-		} catch (Exception e) {
-			throw new RuntimeException("Cannot load GAL automaton from: " + galFilePath, e);
+				for (Automaton automaton : converter.getAutomata()) {
+					if (automaton.name().equals(automatonName)) {
+						return automaton;
+					}
+				}
+
+				throw new IllegalArgumentException("Automaton not found: " + automatonName);
+
+			} catch (Exception e) {
+				throw new RuntimeException("Cannot load GAL automaton from: " + galFilePath, e);
+			}
 		}
 	}
 
 	public Dragon(int nb_segments) {
 		super("Dragon");
-		dragon_parts_index=0;
-		dragon_parts = new DragonPart[nb_segments+1];
+		dragon_parts_index = 0;
+		dragon_parts = new DragonPart[nb_segments + 1];
 		DragonHead head = new DragonHead();
 		model.add(head);
-		GALBot dragonBot = new GALBot(head);
+		GALBot dragonBot = new DragonBot(head);
+		dragonBot.healthPercent(30);
 		head.bot(dragonBot);
-		dragon_parts[dragon_parts_index++]=head;
-		
+		dragon_parts[dragon_parts_index++] = head;
+
 		LeaderStunt headStunt = new LeaderStunt(model, head);
 		model.add(head, headStunt);
 		headStunt.setMaxLinearSpeed(40);
 		headStunt.setMaxAngularSpeed(45);
-		
-		Automaton dragonAutomaton = loadAutomaton("src/engine/gal/passiveDragon.gal", "PassiveDragon");
-		dragonBot.set(dragonAutomaton);
-		
+
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
-		headAvatar.set_z_order(Avatar.MAX_ZORDER-1);
+		headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
 		LinkedList<MovementState> leaderHistory = headStunt.getHistory();
-		for(int i=0; i<nb_segments; i++) {
+		Entity previousPart = head;
+		for (int i = 0; i < nb_segments; i++) {
 			DragonBody body = new DragonBody();
-			FollowerStunt bodyStunt = new FollowerStunt(model, body, leaderHistory, TICK_DELAY);
+			FollowerStunt bodyStunt = new FollowerStunt(model, body, previousPart, leaderHistory, TICK_DELAY);
 			model.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
-			bodyAvatar.set_z_order(Avatar.MAX_ZORDER-i-2);
-			dragon_parts[dragon_parts_index++]=body;
+			bodyAvatar.set_z_order(Avatar.MAX_ZORDER - i - 2);
+			dragon_parts[dragon_parts_index++] = body;
+			previousPart = body;
 			leaderHistory = bodyStunt.getMyHistory();
 		}
-		place(isu.new Coord(0,0));
+		place(isu.new Coord(0, 0));
 	}
-	
+
 	public DragonPart getHead() {
 		return dragon_parts[0];
 	}
-	
+
 	@Override
 	public void place(ISU.Coord center) {
-		super.place(center); 
-		
-		for(Entity part: dragon_parts) {
+		super.place(center);
+
+		for (Entity part : dragon_parts) {
 			part.place(center);
 		}
 	}
-	
+
 	@Override
 	public void place(Grid.Position pos) {
-		super.place(pos); 
-		
-		for(Entity part: dragon_parts) {
+		super.place(pos);
+
+		for (Entity part : dragon_parts) {
 			part.place(pos);
 		}
+	}
+
+	@Override
+	public void forceOrientation(double orientation) {
+		getHead().forceOrientation(orientation);
+	}
+
+	@Override
+	public void kill() {
+		getHead().kill();
 	}
 
 	@Override

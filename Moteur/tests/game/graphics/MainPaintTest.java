@@ -14,6 +14,7 @@ import engine.gal.GALBot;
 import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
+import engine.geometry.Grid.Position;
 import engine.graphics.FpsManager;
 import engine.graphics.BackgroundView;
 import engine.graphics.View;
@@ -86,8 +87,8 @@ public class MainPaintTest implements Runnable {
 		// property file on top of this
 		SHOULD_DO_PAINT_PROFILING_LOGGING = false;
 
-		WIDTH = 640;
-		HEIGHT = 640;
+		WIDTH = 1920;
+		HEIGHT = 1080;
 
 	}
 
@@ -161,6 +162,7 @@ public class MainPaintTest implements Runnable {
 
 		Ship ship = new Ship();
 		place(ship, 5, game.grid.height() / 2);
+		
 
 		Cannon topCannon = new Cannon(CannonSlot.TOP);
 		Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
@@ -174,8 +176,10 @@ public class MainPaintTest implements Runnable {
 //		BigTile tile=new BigTile(10,(int)model.viewPort().height_cm());
 //		TileAvatar tav=new TileAvatar(tile,model.viewPort());
 
+		// SPAWN DRAGON
 		Dragon dragon = new Dragon(6);
-		dragon.place(game.grid.new Position(200,20));
+		dragon.place(game.grid.new Position(ship.position().x()+150, ship.position().y()+10));
+		dragon.forceOrientation(270);
 
 		Enemy enemy = new Enemy();
 
@@ -252,6 +256,14 @@ public class MainPaintTest implements Runnable {
 				Colors.white);
 		flShipDebugMoves.setVisibility(false);
 		hud.add(flShipDebugMoves);
+		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
+				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white);
+		dragonDebugBehavior.setVisibility(false);
+		hud.add(dragonDebugBehavior);
+		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
+				new PixelCoordinate(0, 20), Colors.white);
+		dragonDebugMoves.setVisibility(false);
+		hud.add(dragonDebugMoves);
 
 //		FollowerLabel fbTopCannon = new FollowerLabel(() -> topCannon.debugInfo(), Colors.white, topCannon, 0, 10);
 //		fbTopCannon.setView(view);
@@ -336,6 +348,8 @@ public class MainPaintTest implements Runnable {
 				labelTickTime.setVisibility(showDebugValues);
 				flShipDebugMoves.setVisibility(showDebugValues);
 				flShipDebugBehavior.setVisibility(showDebugValues);
+				dragonDebugBehavior.setVisibility(showDebugValues);
+				dragonDebugMoves.setVisibility(showDebugValues);
 				AnimationAvatar.debugCollision = showDebugValues;
 			}
 

@@ -30,14 +30,12 @@ public class LeaderStunt extends GALStunt {
 
 	@Override
 	protected void collision(Entity entity) {
-		// do nothing on collision
-
+		super.collision(entity);
 	}
 
 	@Override
 	protected void collision(List<Entity> entities) {
-		// do nothing on collision
-
+		super.collision(entities);
 	}
 
 	@Override

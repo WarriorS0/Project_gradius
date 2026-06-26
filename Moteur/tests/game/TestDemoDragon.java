@@ -8,6 +8,8 @@ import engine.graphics.BackgroundView;
 import engine.graphics.FpsManager;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.hud.Anchor;
+import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.Label;
@@ -15,6 +17,7 @@ import engine.graphics.hud.PixelCoordinate;
 import engine.logs.LoggerManager;
 import engine.move.Model;
 import engine.move.Ticker;
+import engine.move.Ticker.TickerListener;
 import game.gradius.entity.Dragon;
 import game.graphics.MainPaintTest;
 import oop.graphics.Canvas;
@@ -30,8 +33,8 @@ public class TestDemoDragon implements Runnable {
 	private static final Logger logger = LoggerManager.getLogger(MainPaintTest.class.getName());
 	private static final int FPS = 30;
 	private static final boolean FPS_LOGGING = true;
-	public static final int WIDTH = 640;
-	public static final int HEIGHT = 640;
+	public static final int WIDTH = 1920;
+	public static final int HEIGHT = 1080;
 	private boolean showDebugValues = false;
 
 	public static void main(String[] args) throws Exception {
@@ -70,7 +73,8 @@ public class TestDemoDragon implements Runnable {
 		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
 
-		Label labelDebug = new Label(() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode.",
+		Label labelDebug = new Label(
+				() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode. 'K' to kill the Dragon.",
 				new PixelCoordinate(6, 12), Colors.white, false);
 		hud.add(labelDebug);
 		StringBuilder sb = new StringBuilder();
@@ -96,6 +100,11 @@ public class TestDemoDragon implements Runnable {
 				new PixelCoordinate(12, 48), Colors.white, false);
 		labelTickTime.setVisibility(false);
 		hud.add(labelTickTime);
+
+		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
+				new PixelCoordinate(0, 0), Colors.white, true);
+		labelPause.setVisibility(false);
+		hud.add(labelPause);
 
 		view.setHUD(hud);
 
@@ -135,9 +144,22 @@ public class TestDemoDragon implements Runnable {
 			AnimationAvatar.debugCollision = showDebugValues;
 		});
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
+		km.bind(VirtualKeyCodes.VK_K, () -> dragon.kill());
+		Ticker ticker = new Ticker(model);
+		km.bind(VirtualKeyCodes.VK_P, () -> ticker.toggleRunning());
 		canvas.set(km);
 
-		new Ticker(model);
+		ticker.addListener(new TickerListener() {
+			@Override
+			public void starting() {
+				labelPause.setVisibility(false);
+			}
+
+			@Override
+			public void stopping() {
+				labelPause.setVisibility(true);
+			}
+		});
 	}
 
 }
