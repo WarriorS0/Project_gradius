@@ -23,7 +23,7 @@ public class Boss extends Entity {
 		super("Boss");
 		cell = Game.game().cmPerCell;
 
-		setSize(isu.new Dimension(size * cell, 30.0 * cell));
+		setSize(isu.new Dimension(fsize * cell, 30.0 * cell));
 		setStep(isu.new Dimension(cell, cell));
 		category(Category.Adversary);
 
@@ -37,7 +37,7 @@ public class Boss extends Entity {
 		if(size>=fsize) {
 			size =fsize;
 		}
-		setSize(isu.new Dimension(size * cell, 30.0 * cell));
+		setSize(isu.new Dimension(fsize * cell, 30.0 * cell));
 		addBounding(new Rect(center(), size(), orientation()));
 		
 	}
