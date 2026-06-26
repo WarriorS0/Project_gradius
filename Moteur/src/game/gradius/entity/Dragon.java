@@ -27,21 +27,50 @@ public class Dragon extends Entity {
 	private final static int TICK_DELAY = 10;
 	private final static Model model = Game.game().model;
 	
-	private Automaton loadAutomaton(String galFilePath, String automatonName) {
-		try {
-			AST ast = Parser.from_file(galFilePath);
-			AST2Aut converter = new AST2Aut(ast);
+	private class DragonBot extends GALBot {
+		
+		private Automaton automaton2;
+		private boolean isPhase2 = false;
+		private final int hpSwitch;
 
-			for (Automaton automaton : converter.getAutomata()) {
-				if (automaton.name().equals(automatonName)) {
-					return automaton;
+		public DragonBot(Entity entity) {
+			super(entity);
+			Automaton automaton1 = loadAutomaton("src/game/gradius/gal/passiveDragon.gal", "PassiveDragon");
+			set(automaton1);
+			this.automaton2 = loadAutomaton("src/game/gradius/gal/agressiveDragon.gal", "AgressiveDragon");
+			healthPercent(30);
+			hpSwitch = 15;
+		}
+		
+		@Override
+		public void tick(double elapsed_ms) {
+			super.tick(elapsed_ms);
+			
+			if(!isPhase2 && this.life() <= hpSwitch) {
+				this.isPhase2 = true;
+				
+				if(this.automaton2 != null) {
+					set(automaton2);
 				}
 			}
+		}
+		
+		private static Automaton loadAutomaton(String galFilePath, String automatonName) {
+			try {
+				AST ast = Parser.from_file(galFilePath);
+				AST2Aut converter = new AST2Aut(ast);
 
-			throw new IllegalArgumentException("Automaton not found: " + automatonName);
+				for (Automaton automaton : converter.getAutomata()) {
+					if (automaton.name().equals(automatonName)) {
+						return automaton;
+					}
+				}
 
-		} catch (Exception e) {
-			throw new RuntimeException("Cannot load GAL automaton from: " + galFilePath, e);
+				throw new IllegalArgumentException("Automaton not found: " + automatonName);
+
+			} catch (Exception e) {
+				throw new RuntimeException("Cannot load GAL automaton from: " + galFilePath, e);
+			}
 		}
 	}
 
@@ -50,16 +79,13 @@ public class Dragon extends Entity {
 		dragon_parts = new ArrayList<Entity>();
 		DragonHead head = new DragonHead();
 		model.add(head);
-		GALBot dragonBot = new GALBot(head);
+		GALBot dragonBot = new DragonBot(head);
 		dragonBot.healthPercent(30);
 		head.bot(dragonBot);
 		LeaderStunt headStunt = new LeaderStunt(model, head);
 		model.add(head, headStunt);
 		headStunt.setMaxLinearSpeed(40);
 		headStunt.setMaxAngularSpeed(45);
-		
-		Automaton dragonAutomaton = loadAutomaton("src/game/gradius/gal/passiveDragon.gal", "PassiveDragon");
-		dragonBot.set(dragonAutomaton);
 		
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
 		headAvatar.set_z_order(Avatar.MAX_ZORDER-1);
