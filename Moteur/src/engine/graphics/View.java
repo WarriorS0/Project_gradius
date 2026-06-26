@@ -364,7 +364,7 @@ public class View implements TickSystem {
 		double wy = subWindowY ? game.isu.euclideanY(originY, worldPoint.y()) : worldPoint.y();
 
 		// Outside the rendered extent: not visible on the canvas. Returning null
-		// lets callers (e.g. FollowerLabel) hide rather than draw in the black band.
+		// lets callers hide rather than draw in the black band.
 		if (wx < originX || wx > originX + rw || wy < originY || wy > originY + rh) {
 			return null;
 		}
@@ -404,16 +404,13 @@ public class View implements TickSystem {
 
 		// Clip to the rectangle actually occupied by the view port, not the whole
 		// canvas. This is what enforces the camera: anything outside the view port
-		// (e.g. an entity that left it) falls in the black bands and is masked,
+		// falls in the black bands and is masked,
 		// instead of leaking because the canvas is larger than the view port.
 		int[] rect = renderRectPx();
 
 		Object savedTransform = g.getTransform();
 		g.setClip(rect[0], rect[1], rect[2], rect[3]);
 
-		// Dessine les avatars //OLD// Met à jour l'animation des Avatars à chaque
-		// frames
-		// Base pass.
 		paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, 0, 0);
 
 		// Toric wrap-around
@@ -492,7 +489,8 @@ public class View implements TickSystem {
 			List<Avatar> bucket = buckets.get(z);
 			for (int i = 0; i < bucket.size(); i++) {
 				Avatar avatar = bucket.get(i);
-				avatar.initImage(g); // idempotent, guarded per avatar
+				avatar.initImage(g); // each init image has the responsability to check to make sure it wasn't
+										// already initialized before (for performance)
 				avatar.paint(g);
 			}
 		}

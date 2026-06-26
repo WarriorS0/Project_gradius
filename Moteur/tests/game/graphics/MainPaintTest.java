@@ -174,9 +174,6 @@ public class MainPaintTest implements Runnable {
 		Power power = new Power();
 		Obstacle obstacle = new Obstacle(30, 20);
 
-//		BigTile tile=new BigTile(10,(int)model.viewPort().height_cm());
-//		TileAvatar tav=new TileAvatar(tile,model.viewPort());
-
 		// SPAWN DRAGON
 		Dragon dragon = new Dragon(6);
 		dragon.place(game.grid.new Position(ship.position().x() + 150, ship.position().y() + 10));
@@ -232,8 +229,6 @@ public class MainPaintTest implements Runnable {
 				game.isu.new Coord(ship.center().x() + 3 * game.cmPerCell, ship.center().y() - 2 * game.cmPerCell),
 				game.isu.new Vector(30.0, 0.0));
 
-		// MapView mapView = new MapView(canvas,model,tav,model.viewPort());
-		// view.setBackground(mapView::paint);
 		BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
 		view.setBackground(bgView::paint); // on doit utiliser un method reference operator sinon ça marche pas
 

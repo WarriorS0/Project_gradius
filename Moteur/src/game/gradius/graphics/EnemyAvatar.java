@@ -12,6 +12,8 @@ public class EnemyAvatar extends AnimationAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
+		// pas besoin de check if already init Image, this.initImage(g, ...) does it
+		// already
 		this.initImage(g, new ImageSpriteRect[] { new ImageSpriteRect(8, 21, 15, 15),
 				new ImageSpriteRect(24, 21, 15, 15), new ImageSpriteRect(41, 21, 15, 15) });
 	}

@@ -96,6 +96,19 @@ public abstract class Avatar {
 
 	public abstract void updateAnimation(double delta_t);
 
+	/**
+	 * IMPORTANT !!!! SI vous override cette méthode sans jamais appeller
+	 * this.initImage(...) ou super.initImage(...) alors il FAUT ajouter les deux
+	 * lignes suivantes au début :
+	 * 
+	 * if (hasBeenInitialized) return; hasBeenInitialized=true;
+	 * 
+	 * Sinon le jeu EXPLOSE !
+	 * 
+	 * BOOOM
+	 * 
+	 * @param g el graphics objecto
+	 */
 	public abstract void initImage(Graphics g);
 
 	public boolean hasBeenInitialized() {

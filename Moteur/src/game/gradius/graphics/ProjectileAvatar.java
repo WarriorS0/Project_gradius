@@ -15,6 +15,8 @@ public class ProjectileAvatar extends AnimationAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
+		// pas besoin de check if already init Image, this.initImage(g, ...) does it
+		// already
 		if (entity() instanceof Projectile projectile && projectile.isBlueOrb()) {
 			initBlueOrbImage(g);
 		} else {
@@ -23,6 +25,7 @@ public class ProjectileAvatar extends AnimationAvatar {
 	}
 
 	private void initLaserImage(Graphics g) {
+		
 		this.initImage(g,
 				new ImageSpriteRect[] { new ImageSpriteRect(126, 121, 10, 5), new ImageSpriteRect(137, 121, 10, 5) });
 	}

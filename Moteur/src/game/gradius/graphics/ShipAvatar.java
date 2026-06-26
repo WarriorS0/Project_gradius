@@ -17,42 +17,37 @@ public class ShipAvatar extends AnimationAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
-		if (hasBeenInitialized) {
-			return;
-		}
+		// pas besoin de check if already init Image, this.initImage(g, ...) does it
+		// already
 
-		this.initImage(g,
-				new ImageSpriteRect[] {
-						
-						new ImageSpriteRect(88, 13, 34, 18),
-						
-				});
+		this.initImage(g, new ImageSpriteRect[] {
+
+				new ImageSpriteRect(88, 13, 34, 18),
+
+		});
 
 		aliveFrames = frames;
 
-		deathFrames = new BufferedImage[] {
-				image.getSubimage(143, 91, 16, 14),
-				image.getSubimage(161, 91, 18, 14)
-		};
+		deathFrames = new BufferedImage[] { image.getSubimage(143, 91, 16, 14), image.getSubimage(161, 91, 18, 14) };
 	}
 
 	@Override
 	public void updateAnimation(double delta_t) {
-		if (entity() instanceof Ship ship && ship.deathAnimationPlaying()) {
-			frames = deathFrames;
-
-			int index = (int) (ship.deathAnimationProgress() * deathFrames.length);
-			frameIndex = Math.min(deathFrames.length - 1, index);
-
-			return;
-		}
-
-		if (frames != aliveFrames) {
-			frames = aliveFrames;
-			frameIndex = 0;
-			time = 0.0;
-		}
-
-		super.updateAnimation(delta_t);
+//		if (entity() instanceof Ship ship && ship.deathAnimationPlaying()) {
+//			frames = deathFrames;
+//
+//			int index = (int) (ship.deathAnimationProgress() * deathFrames.length);
+//			frameIndex = Math.min(deathFrames.length - 1, index);
+//
+//			return;
+//		}
+//
+//		if (frames != aliveFrames) {
+//			frames = aliveFrames;
+//			frameIndex = 0;
+//			time = 0.0;
+//		}
+//
+//		super.updateAnimation(delta_t);
 	}
 }

@@ -30,6 +30,8 @@ public class DragonHeadAvatar extends ShapeAvatar {
 	
 	@Override
 	public void initImage(Graphics g) {
+		if(hasBeenInitialized) return ;
+		hasBeenInitialized=true;
 		sprites = g.load(SPRITE_PATH);
 		orientations = new BufferedImage[16];
 		orientations[0] = sprites.getSubimage(1, 1, 49, 49);
