@@ -32,18 +32,25 @@ import engine.move.Ticker.TickerListener;
 import gal.ast.AST;
 import gal.parser.Parser;
 import game.Game;
+import game.gradius.entity.Boss;
 import game.gradius.entity.Cannon;
 import game.gradius.entity.CannonSlot;
 import game.gradius.entity.Enemy;
+import game.gradius.entity.Mandibule;
+import game.gradius.entity.MandibuleSlot;
 import game.gradius.entity.Ship;
 import game.gradius.entity.Power;
 import game.gradius.entity.Obstacle;
 import game.gradius.graphics.ObstacleAvatar;
 import game.gradius.graphics.PowerAvatar;
+import game.gradius.graphics.BossAvatar;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
+import game.gradius.graphics.MandibuleBotAvatar;
+import game.gradius.graphics.MandibuleTopAvatar;
 import game.gradius.graphics.ShipAvatar;
 import game.gradius.spawn.ProjectileSpawner;
+import game.gradius.stunt.BossStunt;
 import game.gradius.stunt.ShipStunt;
 import oop.graphics.Canvas;
 import oop.graphics.Graphics;
@@ -76,7 +83,7 @@ public class MainPaintTest implements Runnable {
 		dfIndex = new DecimalFormat("00");
 		dfTime = new DecimalFormat("####00");
 
-		FPS = 30;
+		FPS = 60;
 		FPS_LOGGING = true;
 
 		SHOULD_DO_PAINT_PROFILING = true;
@@ -158,6 +165,8 @@ public class MainPaintTest implements Runnable {
 
 		Ship ship = new Ship();
 		place(ship, 5, game.grid.height() / 2);
+		
+		
 
 		Cannon topCannon = new Cannon(CannonSlot.TOP);
 		Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
@@ -169,6 +178,16 @@ public class MainPaintTest implements Runnable {
 		Obstacle obstacle = new Obstacle(30, 20);
 		Enemy enemy = new Enemy();
 
+		//Boss
+		
+		Boss boss = new Boss() ;
+		place(boss,60, game.grid.height() / 2);
+		Mandibule m1 = new Mandibule(MandibuleSlot.TOP);
+		Mandibule m2 = new Mandibule(MandibuleSlot.BOTTOM);
+		
+		boss.attachMandibule(m1);
+		boss.attachMandibule(m2);
+		
 		// D'abord ajouter les entities au model
 		model.add(ship);
 		model.add(topCannon);
@@ -176,16 +195,22 @@ public class MainPaintTest implements Runnable {
 		model.add(power);
 		model.add(obstacle);
 		model.add(enemy);
-
+		model.add(boss);
+		model.add(m1);
+		model.add(m2);
 		// Ensuite seulement créer le bot / stunt GAL
 		GALBot shipBot = new GALBot(ship);
+		GALBot bossBot = new GALBot(boss);
 		ship.bot(shipBot);
+		boss.bot(bossBot);
 
+		BossStunt bossStunt = new BossStunt(model, boss, List.of(m1,m2));
 		ShipStunt shipStunt = new ShipStunt(model, ship, List.of(topCannon, bottomCannon));
 
 		shipStunt.setMaxLinearSpeed(70.0);
 		shipStunt.setMaxAngularSpeed(0.0);
 		shipStunt.setBaseLinearSpeed(10.0, 0.0);
+		bossStunt.setBaseLinearSpeed(10, 0);
 
 		Automaton shipAutomaton = loadAutomaton("src/game/gradius/gal/ship.gal", "Ship");
 		shipBot.set(shipAutomaton);
@@ -202,6 +227,10 @@ public class MainPaintTest implements Runnable {
 		view.add(new PowerAvatar(power));
 		view.add(new ObstacleAvatar(obstacle));
 		view.add(new EnemyAvatar(enemy));
+		view.add(new BossAvatar(boss));
+		view.add(new MandibuleTopAvatar(m1));
+		view.add(new MandibuleBotAvatar(m2));
+		
 
 		ProjectileSpawner projectileSpawner = new ProjectileSpawner(model, view);
 		shipStunt.setProjectileSpawner(projectileSpawner);
