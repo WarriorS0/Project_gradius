@@ -116,6 +116,7 @@ public class ShipStunt extends CompositeGALStunt {
 		boolean started = super.startMoving(direction, intensity, DASH_DURATION_MS);
 
 		updateSpeedPower(ship);
+		ship.startDashAnimation();
 
 		if (!started) {
 

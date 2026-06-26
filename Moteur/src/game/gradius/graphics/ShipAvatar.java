@@ -52,6 +52,10 @@ public class ShipAvatar extends AnimationAvatar {
 			frameIndex = Math.min(dashFrames.length - 1, index);
 
 			return;
+		}else {
+			frames = aliveFrames;
+			frameIndex = 0;
+			time = 0.0;
 		}
 
 		if (frames != aliveFrames) {
