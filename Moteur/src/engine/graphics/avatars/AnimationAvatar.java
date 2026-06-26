@@ -26,8 +26,6 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	}
 
 	protected void initImage(Graphics g, ImageSpriteRect[] framesArray) {
-		System.out.println("ANIMATION AVATAR INIT hasBeenInitialized:"+hasBeenInitialized);
-		System.out.println("entity "+entity);
 		if (hasBeenInitialized)
 			return;
 		hasBeenInitialized = true;
