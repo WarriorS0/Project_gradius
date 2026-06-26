@@ -4,15 +4,11 @@ package game.gradius.entity;
 
 import engine.entity.Entity;
 import engine.gal.arguments.Category;
-import engine.geometry.Grid.Position;
-import engine.geometry.ISU.Coord;
-import engine.geometry.ISU.Dimension;
 import engine.shape.Rect;
 import game.Game;
 
 public class JetEngine extends Entity{
 
-	private Ship owner;
 	public JetEngine() {
 		super("JetEngine");
 
@@ -32,14 +28,6 @@ public class JetEngine extends Entity{
 		addBounding(new Rect(center(), size(), orientation()));
 	}
 
-	public void attachTo(Ship owner) {
-		if (owner == null) {
-			throw new IllegalArgumentException("owner cannot be null");
-		}
-
-		this.owner = owner;
-
-	}
 	public void placeRelativeTo(Entity anchor) {
 		if (anchor == null || anchor.center() == null) {
 			throw new IllegalArgumentException("anchor must be placed before placing cannon");

@@ -8,6 +8,7 @@ import engine.geometry.ISU;
 import engine.graphics.avatars.Avatar;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.PixelCoordinate;
+import engine.move.Model.TickSystem;
 import engine.move.ViewPort;
 import game.Game;
 import oop.graphics.Canvas;
@@ -15,7 +16,7 @@ import oop.graphics.Color;
 import oop.graphics.Graphics;
 import oop.graphics.Graphics.Colors;
 
-public class View {
+public class View implements TickSystem {
 
 	private final List<List<Avatar>> buckets;
 
@@ -555,5 +556,13 @@ public class View {
 		int h = (int) Math.round(h_cm * sy);
 
 		g.drawRect(x, y, w, h);
+	}
+
+	@Override
+	public void tick(double delta_t) {
+		List<Avatar> avatars = this.avatars();
+		for (int i = 0; i < avatars.size(); i++) {
+			avatars.get(i).updateAnimation(delta_t);
+		}
 	}
 }

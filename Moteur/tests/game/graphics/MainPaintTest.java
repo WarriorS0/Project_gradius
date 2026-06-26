@@ -132,7 +132,6 @@ public class MainPaintTest implements Runnable {
 		Task task = Runtime.task();
 		Canvas canvas = (Canvas) task.find("canvas");
 
-
 		Game game = new Game(256, 32);
 		Model model = game.model;
 
@@ -163,7 +162,6 @@ public class MainPaintTest implements Runnable {
 
 		Ship ship = new Ship();
 		place(ship, 5, game.grid.height() / 2);
-		
 
 		Cannon topCannon = new Cannon(CannonSlot.TOP);
 		Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
@@ -175,17 +173,16 @@ public class MainPaintTest implements Runnable {
 
 		Power power = new Power();
 		Obstacle obstacle = new Obstacle(30, 20);
-		
+
 //		BigTile tile=new BigTile(10,(int)model.viewPort().height_cm());
 //		TileAvatar tav=new TileAvatar(tile,model.viewPort());
 
 		// SPAWN DRAGON
 		Dragon dragon = new Dragon(6);
-		dragon.place(game.grid.new Position(ship.position().x()+150, ship.position().y()+10));
+		dragon.place(game.grid.new Position(ship.position().x() + 150, ship.position().y() + 10));
 		dragon.forceOrientation(270);
 
 		Enemy enemy = new Enemy();
-
 
 		// D'abord ajouter les entities au model
 		model.add(ship);
@@ -195,7 +192,6 @@ public class MainPaintTest implements Runnable {
 		model.add(obstacle);
 		model.add(jetengine);
 		model.add(enemy);
-
 
 		// Ensuite seulement créer le bot / stunt GAL
 		GALBot shipBot = new GALBot(ship);
@@ -215,6 +211,7 @@ public class MainPaintTest implements Runnable {
 		// =========================
 
 		View view = game.view;
+		model.addTickSystem(view);
 
 		view.add(new ShipAvatar(ship));
 		view.add(new CannonAvatar(topCannon));
@@ -224,10 +221,9 @@ public class MainPaintTest implements Runnable {
 
 		view.add(new JetEngineAvatar(jetengine));
 		view.add(new EnemyAvatar(enemy));
-		
 
 		TerrainGenerator terrain = new TerrainGenerator(model, view);
-		terrain.generate();   // ou new TerrainGenerator(model, view, seedFixe) pour reproductible
+		terrain.generate(); // ou new TerrainGenerator(model, view, seedFixe) pour reproductible
 
 		ProjectileSpawner projectileSpawner = new ProjectileSpawner(model, view);
 		shipStunt.setProjectileSpawner(projectileSpawner);
@@ -236,14 +232,12 @@ public class MainPaintTest implements Runnable {
 				game.isu.new Coord(ship.center().x() + 3 * game.cmPerCell, ship.center().y() - 2 * game.cmPerCell),
 				game.isu.new Vector(30.0, 0.0));
 
-
-		//MapView mapView = new MapView(canvas,model,tav,model.viewPort());
-		//view.setBackground(mapView::paint);
+		// MapView mapView = new MapView(canvas,model,tav,model.viewPort());
+		// view.setBackground(mapView::paint);
 		BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
 		view.setBackground(bgView::paint); // on doit utiliser un method reference operator sinon ça marche pas
 
-
-		FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
+		FpsManager fpsC = new FpsManager(Runtime.newTask("FPS_Management"), FPS, FPS_LOGGING);
 
 		Hud hud = new Hud();
 		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white,
@@ -267,14 +261,6 @@ public class MainPaintTest implements Runnable {
 				new PixelCoordinate(0, 20), Colors.white);
 		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
-
-//		FollowerLabel fbTopCannon = new FollowerLabel(() -> topCannon.debugInfo(), Colors.white, topCannon, 0, 10);
-//		fbTopCannon.setView(view);
-//		hud.add(fbTopCannon);
-//		FollowerLabel fbBottomCannon = new FollowerLabel(() -> bottomCannon.debugInfo(), Colors.white, bottomCannon, 0,
-//				10);
-//		fbBottomCannon.setView(view);
-//		hud.add(fbBottomCannon);
 
 		Label labelDebug = new Label(
 				() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode. 'P' to pause the game.",
