@@ -14,6 +14,7 @@ import engine.gal.GALBot;
 import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
+import engine.geometry.ISU.Vector;
 import engine.graphics.FpsManager;
 import engine.graphics.BackgroundView;
 import engine.graphics.View;
@@ -50,6 +51,7 @@ import game.gradius.graphics.MandibuleBotAvatar;
 import game.gradius.graphics.MandibuleTopAvatar;
 import game.gradius.graphics.ShipAvatar;
 import game.gradius.spawn.ProjectileSpawner;
+import game.gradius.stunt.BasicStunt;
 import game.gradius.stunt.BossStunt;
 import game.gradius.stunt.ShipStunt;
 import oop.graphics.Canvas;
@@ -83,7 +85,7 @@ public class MainPaintTest implements Runnable {
 		dfIndex = new DecimalFormat("00");
 		dfTime = new DecimalFormat("####00");
 
-		FPS = 60;
+		FPS = 30;
 		FPS_LOGGING = true;
 
 		SHOULD_DO_PAINT_PROFILING = true;
@@ -114,7 +116,8 @@ public class MainPaintTest implements Runnable {
 	private int minTime;
 	private int avgTime;
 	private int maxTime;
-
+	int o1 = 1;
+	int o2 = 1;
 	private MainPaintTest() {
 		showDebugValues = false;
 		NB_LAST_TIME_PAINT_SAVED = 96;
@@ -144,6 +147,8 @@ public class MainPaintTest implements Runnable {
 
 		Category.setInteraction(Category.Team, Category.Team, false);
 
+		
+		
 		Category.setInteraction(Category.Team, Category.Obstacle, true);
 		Category.setInteraction(Category.Obstacle, Category.Team, true);
 
@@ -158,6 +163,7 @@ public class MainPaintTest implements Runnable {
 
 		Category.setInteraction(Category.Projectile, Category.Adversary, true);
 		Category.setInteraction(Category.Adversary, Category.Projectile, true);
+		Category.setInteraction(Category.Adversary, Category.Adversary, false);
 
 		// =========================
 		// Ship composite entity
@@ -207,6 +213,9 @@ public class MainPaintTest implements Runnable {
 		BossStunt bossStunt = new BossStunt(model, boss, List.of(m1,m2));
 		ShipStunt shipStunt = new ShipStunt(model, ship, List.of(topCannon, bottomCannon));
 
+		BasicStunt sm1 = new BasicStunt(model, m1);
+		BasicStunt sm2 = new BasicStunt(model, m2);
+		
 		shipStunt.setMaxLinearSpeed(70.0);
 		shipStunt.setMaxAngularSpeed(0.0);
 		shipStunt.setBaseLinearSpeed(10.0, 0.0);
@@ -318,6 +327,12 @@ public class MainPaintTest implements Runnable {
 
 				view.paint(canvas, g);
 
+				
+				//boss.openMandibules();
+				sm1.setLinearSpeed(Game.game().isu.new Vector(10, 0));
+				sm2.setLinearSpeed(Game.game().isu.new Vector(10, 0));
+				
+				
 				fpsC.countFrame();
 
 				long endTimePainting = System.currentTimeMillis();
