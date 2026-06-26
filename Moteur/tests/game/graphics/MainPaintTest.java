@@ -14,7 +14,6 @@ import engine.gal.GALBot;
 import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
-import engine.geometry.Grid.Position;
 import engine.graphics.FpsManager;
 import engine.graphics.BackgroundView;
 import engine.graphics.View;
