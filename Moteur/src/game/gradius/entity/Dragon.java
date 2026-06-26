@@ -28,7 +28,7 @@ public class Dragon extends Entity {
 	private final static Model model;
 
 	static {
-		TICK_DELAY = 8;
+		TICK_DELAY = 30;
 		game = Game.game();
 		model = game.model;
 	}
@@ -93,7 +93,7 @@ public class Dragon extends Entity {
 
 		LeaderStunt headStunt = new LeaderStunt(model, head);
 		model.add(head, headStunt);
-		headStunt.setMaxLinearSpeed(40);
+		headStunt.setMaxLinearSpeed(30);
 		headStunt.setMaxAngularSpeed(45);
 
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
