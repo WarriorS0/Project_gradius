@@ -22,6 +22,7 @@ import engine.gal.actions.Dash;
 import engine.gal.condition.GALCondition;
 import engine.gal.condition.iGALCondition;
 import engine.gal.condition.AtStep;
+import engine.gal.condition.Closest;
 import engine.gal.condition.Conjunction;
 import engine.gal.condition.KeyCondition;
 import engine.gal.condition.Struck;
@@ -161,6 +162,35 @@ public class AST2Aut {
 					return new MyDir(myDirParam);
 				}
 				throw new IllegalArgumentException("MyDir condition requires 1 parameter");
+			case "closest":
+				if (call.parameters.size() == 1) {
+					Category closestCat = Category.canonical(call.parameters.get(0).toString());
+					return new Closest(closestCat);
+				}
+				if (call.parameters.size() == 2) {
+					Category closestCat = Category.canonical(call.parameters.get(0).toString());
+					String p1 = call.parameters.get(1).toString();
+					try {
+						double radius = Double.parseDouble(p1);
+						return new Closest(closestCat, radius);
+					} catch (NumberFormatException e) {
+						Direction closestDir = Direction.canonical(p1);
+						return new Closest(closestCat, closestDir, -1);
+					}
+				}
+				if (call.parameters.size() >= 3) {
+					Category closestCat = Category.canonical(call.parameters.get(0).toString());
+					String p1 = call.parameters.get(1).toString();
+					String p21 = call.parameters.get(2).toString();
+					try {
+						Direction closestDir = Direction.canonical(p1);
+						double radius = Double.parseDouble(p21);
+						return new Closest(closestCat, closestDir, radius);
+					} catch (Exception e) {
+						throw new IllegalArgumentException("Closest(Cat, Dir, radius) : paramètres invalides");
+					}
+				}
+				throw new IllegalArgumentException("Closest requires at least 1 parameter");
 			default:
 				throw new IllegalArgumentException("Unsupported GAL condition: " + condName);
 			}
@@ -206,7 +236,7 @@ public class AST2Aut {
 			}
 			return actions.size() == 1 ? actions.get(0) : new SequenceAction(actions);
 		}
-		
+
 		int explicitTotal = 0;
 		int noPercentCount = 0;
 		for (gal.ast.FunCall call : calls) {

@@ -166,9 +166,9 @@ public class MainPaintTest implements Runnable {
 		place(ship, 5, game.grid.height() / 2);
 		
 		// SPAWN DRAGON
-		//Dragon dragon = new Dragon(6);
-		//dragon.place(game.grid.new Position(ship.position().x()+50, ship.position().y()+10));
-		//dragon.forceOrientation(270);
+		Dragon dragon = new Dragon(6);
+		dragon.place(game.grid.new Position(ship.position().x()+50, ship.position().y()+10));
+		dragon.forceOrientation(270);
 
 		Cannon topCannon = new Cannon(CannonSlot.TOP);
 		Cannon bottomCannon = new Cannon(CannonSlot.BOTTOM);
@@ -260,6 +260,14 @@ public class MainPaintTest implements Runnable {
 				Colors.white);
 		flShipDebugMoves.setVisibility(false);
 		hud.add(flShipDebugMoves);
+		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
+				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white);
+		dragonDebugBehavior.setVisibility(false);
+		hud.add(dragonDebugBehavior);
+		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
+				new PixelCoordinate(0, 20), Colors.white);
+		dragonDebugMoves.setVisibility(false);
+		hud.add(dragonDebugMoves);
 
 //		FollowerLabel fbTopCannon = new FollowerLabel(() -> topCannon.debugInfo(), Colors.white, topCannon, 0, 10);
 //		fbTopCannon.setView(view);
@@ -344,6 +352,8 @@ public class MainPaintTest implements Runnable {
 				labelTickTime.setVisibility(showDebugValues);
 				flShipDebugMoves.setVisibility(showDebugValues);
 				flShipDebugBehavior.setVisibility(showDebugValues);
+				dragonDebugBehavior.setVisibility(showDebugValues);
+				dragonDebugMoves.setVisibility(showDebugValues);
 				AnimationAvatar.debugCollision = showDebugValues;
 			}
 
