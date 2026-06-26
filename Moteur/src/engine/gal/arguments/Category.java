@@ -30,7 +30,9 @@ public class Category {
 		Team = new Category("Team", 3);
 		Power = new Category("Power", 4);
 		Projectile = new Category("Projectile", 5);
+		
 
+		
 		register(Void, "Void");
 		register(Adversary, "Adversary");
 		register(Obstacle, "Obstacle");

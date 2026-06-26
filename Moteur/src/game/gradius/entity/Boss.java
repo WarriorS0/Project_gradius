@@ -17,6 +17,7 @@ public class Boss extends Entity {
 	private double size;
 	private double cell;
 	private double fsize = 40;
+	private double tm = 500;
 
 	private final List<Mandibule> mandibules = new ArrayList<>();
 	public Boss() {
@@ -33,9 +34,11 @@ public class Boss extends Entity {
 	@Override
 	protected void setBounding() {
 		clearBounding();
-		size+=2;
-		if(size>=fsize) {
-			size =fsize;
+		
+		size+=1;
+		if(size>=tm) {
+			size =0;
+			//openMandibules();          
 		}
 		setSize(isu.new Dimension(fsize * cell, 30.0 * cell));
 		addBounding(new Rect(center(), size(), orientation()));
@@ -55,13 +58,28 @@ public class Boss extends Entity {
 		return Collections.unmodifiableList(mandibules);
 	}
 	
-	private void syncMandibules() {
-		for(Mandibule m : mandibules) {
-			if(!m.dead()) {
-				m.placeRelativeTo(this);
-			}
-		}
-	}
+//	public void openMandibules() {
+//		for(Mandibule m : mandibules) {
+//			if(m!=null) {
+//				m.openMandibule();
+//			}
+//		}
+//	}
+//	public void closeMandibules() {
+//		for(Mandibule m : mandibules) {
+//			if(m!=null) {
+//				m.closeMandibule();
+//			}
+//		}
+//	}
+	
+//	private void syncMandibules() {
+//		for(Mandibule m : mandibules) {
+//			if(!m.dead()) {
+//				m.placeRelativeTo(this);
+//			}
+//		}
+//	}
 	
 	// LIFE
 	@Override
@@ -84,25 +102,25 @@ public class Boss extends Entity {
 		@Override
 		public void place(Grid.Position position) {
 			super.place(position);
-			syncMandibules();
+			//syncMandibules();
 		}
 
 		@Override
 		public void place(ISU.Coord center) {
 			super.place(center);
-			syncMandibules();
+			//syncMandibules();
 		}
 
 		@Override
 		public void translate(ISU.Vector v) {
 			super.translate(v);
-			syncMandibules();
+			//syncMandibules();
 		}
 
 		@Override
 		public void translate(Grid.Vector v) {
 			super.translate(v);
-			syncMandibules();
+			//syncMandibules();
 		}
 
 

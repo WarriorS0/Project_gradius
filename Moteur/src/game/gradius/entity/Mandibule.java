@@ -20,7 +20,7 @@ public class Mandibule extends Entity{
 
 		setSize(isu.new Dimension(30 * cell, 10 * cell));
 		setStep(isu.new Dimension(cell, cell));
-		category(Category.Obstacle);
+		category(Category.Adversary);
 
 		place(grid.new Position(5, grid.height() / 2));
 	}
@@ -29,6 +29,7 @@ public class Mandibule extends Entity{
 	public MandibuleSlot slot() {
 		return slot;
 	}
+
 	
 	public void attachTo(Boss owner) {
 		if (owner == null) {
@@ -58,8 +59,9 @@ public class Mandibule extends Entity{
 	@Override
 	protected void setBounding() {
 		clearBounding();
-
+		
 		addBounding(new Rect(center(), size(), orientation()));
+		
 		
 	}
 
