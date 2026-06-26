@@ -23,11 +23,9 @@ public class ShipAvatar extends AnimationAvatar {
 
 		this.initImage(g,
 				new ImageSpriteRect[] {
-						new ImageSpriteRect(18, 13, 34, 18),
-						new ImageSpriteRect(53, 13, 34, 18),
+						
 						new ImageSpriteRect(88, 13, 34, 18),
-						new ImageSpriteRect(123, 13, 34, 18),
-						new ImageSpriteRect(158, 13, 34, 18)
+						
 				});
 
 		aliveFrames = frames;
