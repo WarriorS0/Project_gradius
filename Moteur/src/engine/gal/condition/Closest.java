@@ -15,7 +15,11 @@ public class Closest extends GALCondition {
 	public Closest(Category category, Direction direction, double radius) {
 		super(direction, category);
 		double cell = Game.game().cmPerCell;
-		this.radius_cm = (radius > 0) ? radius * cell : Double.MAX_VALUE;
+		if(radius > 0) {
+			this.radius_cm = radius * cell;
+		} else {
+			this.radius_cm = Double.MAX_VALUE;
+		}
 	}
 
 	public Closest(Category category) {
@@ -78,18 +82,20 @@ public class Closest extends GALCondition {
 	private boolean isInSector(Entity self, Entity target) {
 		double dx = target.center().x() - self.center().x();
 		double dy = target.center().y() - self.center().y();
+		double abs_dx = Math.abs(dx);
+		double abs_dy = Math.abs(dy);
 
 		if (direction == Direction.N) {
-			return dy < 0 && Math.abs(dy) >= Math.abs(dx);
+			return dy < 0 && abs_dy >= abs_dx;
 		}
 		if (direction == Direction.S) {
-			return dy > 0 && Math.abs(dy) >= Math.abs(dx);
+			return dy > 0 && abs_dy >= abs_dx;
 		}
 		if (direction == Direction.E) {
-			return dx > 0 && Math.abs(dx) >= Math.abs(dy);
+			return dx > 0 && abs_dx >= abs_dy;
 		}
 		if (direction == Direction.W) {
-			return dx < 0 && Math.abs(dx) >= Math.abs(dy);
+			return dx < 0 && abs_dx >= abs_dy;
 		}
 
 		if (direction.isRelative()) {
