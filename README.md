@@ -35,3 +35,22 @@ Si Eclipse ne le détecte pas automatiquement :
 4. Cliquer sur **Add JARs...** ou **Add External JARs...**.
 5. Sélectionner `given.jar`.
 6. Cliquer sur **Apply and Close**.
+
+## Contrôles du vaisseau
+- Maintenir *Flèche droite* pour aller à droite.
+- Maintenir *Flèche gauche* pour aller à gauche.
+- Maintenir *Flèche haut* pour aller en haut.
+- Maintenir *Flèche bas* pour aller en bas.
+- Combiner 2 flèches permet de se déplacer en diagonale.
+- Maintenir *Espace* pour tirer.
+- Appuyer sur *D* ainsi qu'une des flèches pour effectuer un dash dans la direction voulue.
+
+## Mode Debug
+- Appuyer sur *Tab* pour afficher les données telles que :
+	- Durée moyenne d'un tick
+	- FPS
+	- Etat courant de l'automate d'une entité
+	- Position/Vecteurs vitesse/Vitesse de rotation d'une entité
+	- BoundingBox d'une entité
+- Appuyer sur *V* pour afficher toute la map, et ainsi voir le déplacement du ViewPort.
+- Le *clic molette* combine les deux effets.
