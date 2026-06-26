@@ -1,22 +1,11 @@
 package game.gradius.entity;
 
-import engine.entity.Entity;
-import engine.gal.arguments.Category;
-import engine.shape.Rect;
+import game.Game;
 
-class DragonHead extends Entity {
+class DragonHead extends DragonPart {
 
 	public DragonHead() {
-		super("dragon_head");
-		setSize(isu.new Dimension(25,25));
-		category(Category.Adversary);
-	}
-
-	@Override
-	protected void setBounding() {
-		clearBounding();
-
-		addBounding(new Rect(center(), size(), orientation()));
+		super("dragon_head", Game.game().isu.new Dimension(25,25));
 	}
 
 }
