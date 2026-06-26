@@ -34,6 +34,7 @@ import gal.parser.Parser;
 import game.Game;
 import game.gradius.entity.Cannon;
 import game.gradius.entity.CannonSlot;
+import game.gradius.entity.Dragon;
 import game.gradius.entity.Enemy;
 import game.gradius.entity.Ship;
 import game.gradius.entity.Power;
@@ -172,7 +173,9 @@ public class MainPaintTest implements Runnable {
 		
 //		BigTile tile=new BigTile(10,(int)model.viewPort().height_cm());
 //		TileAvatar tav=new TileAvatar(tile,model.viewPort());
-		
+
+		Dragon dragon = new Dragon(6);
+		dragon.place(game.grid.new Position(200,20));
 
 		Enemy enemy = new Enemy();
 
