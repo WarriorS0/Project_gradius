@@ -60,16 +60,12 @@ public class View implements TickSystem {
 	}
 
 	/**
-	 * Color of the view-port rectangle drawn in debug mode, and of the view-port
-	 * border drawn in normal mode.
+	 * Couleur du ractangle du viewport
 	 */
 	private Color viewPortDebugColor = Colors.green;
 
 	/**
-	 * Minimum margin, in pixels, always kept between the view port and the canvas
-	 * edges. The view port is never stretched; this margin guarantees a black band
-	 * all around even when the view port would otherwise fill the canvas, leaving
-	 * room to draw a border and HUD elements.
+	 * Taille de la marge minimale entre le bord du canvas et le viewport
 	 */
 	public static final int VIEWPORT_MARGIN_PX = 12;
 
@@ -77,14 +73,14 @@ public class View implements TickSystem {
 	 * Optional background drawn in world space (cm), before the avatars, so it goes
 	 * through the same camera transform. May be null.
 	 */
-	private WorldBackground background;
+	private IBackground background;
 
 	/**
 	 * A drawing callback expressed in world coordinates (the same space avatars
 	 * paint in: cm times pixelPerCm). It is invoked with the camera transform
 	 * already installed.
 	 */
-	public interface WorldBackground {
+	public static interface IBackground {
 		void paint(Graphics g);
 	}
 
@@ -93,7 +89,7 @@ public class View implements TickSystem {
 	 *
 	 * @param background the background callback, or null for none
 	 */
-	public void setBackground(WorldBackground background) {
+	public void setBackground(IBackground background) {
 		this.background = background;
 	}
 

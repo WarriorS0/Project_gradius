@@ -4,7 +4,7 @@ import java.awt.Dimension;
 import java.util.logging.Logger;
 
 import engine.controller.KeyManager;
-import engine.graphics.BackgroundView;
+import engine.graphics.Background;
 import engine.graphics.FpsManager;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
@@ -58,8 +58,8 @@ public class TestDemoDragon implements Runnable {
 		dragon.place(game.grid.new Position(20, 20));
 		View view = game.view;
 
-		BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
-		view.setBackground(bgView::paint); // on doit utiliser un method reference operator sinon ça marche pas
+		Background bgView = new Background("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
+		view.setBackground(bgView); // on doit utiliser un method reference operator sinon ça marche pas
 
 		FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
 		Hud hud = new Hud();

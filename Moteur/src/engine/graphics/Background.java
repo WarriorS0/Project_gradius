@@ -1,11 +1,12 @@
 package engine.graphics;
 
 import game.Game;
+import engine.graphics.View.IBackground;
 import engine.move.ViewPort;
 import oop.graphics.BufferedImage;
 import oop.graphics.Graphics;
 
-public class BackgroundView {
+public class Background implements IBackground {
 
 	public enum Tiling {
 		FULL_HEIGHT, FULL_WIDTH
@@ -19,7 +20,7 @@ public class BackgroundView {
 	private BufferedImage mapImage;
 	private boolean initialized;
 
-	public BackgroundView(String path, int x, int y, int w, int h) {
+	public Background(String path, int x, int y, int w, int h) {
 		this.initialized = false;
 		imagePath = path;
 		this.x = x;
