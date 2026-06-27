@@ -105,8 +105,6 @@ public abstract class Avatar {
 	 * 
 	 * Sinon le jeu EXPLOSE !
 	 * 
-	 * BOOOM
-	 * 
 	 * @param g el graphics objecto
 	 */
 	public abstract void initImage(Graphics g);
