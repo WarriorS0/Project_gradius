@@ -15,7 +15,7 @@ import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
 import engine.graphics.FpsManager;
-import engine.graphics.BackgroundView;
+import engine.graphics.Background;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
 import engine.graphics.hud.Anchor;
@@ -229,8 +229,8 @@ public class MainPaintTest implements Runnable {
 				game.isu.new Coord(ship.center().x() + 3 * game.cmPerCell, ship.center().y() - 2 * game.cmPerCell),
 				game.isu.new Vector(30.0, 0.0));
 
-		BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
-		view.setBackground(bgView::paint); // on doit utiliser un method reference operator sinon ça marche pas
+		Background bgView = new Background("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
+		view.setBackground(bgView);
 
 		FpsManager fpsC = new FpsManager(Runtime.newTask("FPS_Management"), FPS, FPS_LOGGING);
 

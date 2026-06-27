@@ -17,7 +17,7 @@ import engine.gal.GALStunt;
 import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
-import engine.graphics.BackgroundView;
+import engine.graphics.Background;
 import engine.graphics.FpsManager;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
@@ -155,8 +155,8 @@ public class GradiusMain implements Runnable {
 		View view = game.view;
 		model.addTickSystem(view);
 
-		BackgroundView bgView = new BackgroundView("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
-		view.setBackground(bgView::paint); // on doit utiliser un method reference operator sinon ça marche pas
+		Background bgView = new Background("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
+		view.setBackground(bgView); // on doit utiliser un method reference operator sinon ça marche pas
 
 		// ── Interactions de catégories ────────────────────────────────────────
 		Category.setInteraction(Category.Team, Category.Team, false);

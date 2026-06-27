@@ -9,28 +9,7 @@ import game.Game;
  *
  * La fenêtre de vue est un rectangle sur la carte : elle est définie par une
  * origine (coin supérieur gauche, en cm) et des dimensions (largeur et hauteur,
- * en cm). La classe View l'utilise pour construire sa transformation
- * (translation puis mise à l'échelle) et pour délimiter la zone d'affichage
- * (clipping) de sorte que seul le contenu situé à l'intérieur de la fenêtre de
- * vue soit visible.
- *
- * Il y a trois modes:
- * <ul>
- * <li>FREE : l'origine est définie explicitement et ne se déplace pas
- * d'elle-même ;</li>
- * <li>FOLLOW : l'origine est recalculée à chaque tick à jour afin qu'une entité
- * cible reste au centre de la fenêtre de vue;</li>
- * <li>RAIL : l'origine défile à une vitesse constante (en cm par seconde).</li>
- * </ul>
- *
- * Les contraintes toriques dépendent de la géométrie du monde :
- * <ul>
- * <li>sur un axe torique, l'origine est libre (elle se « reboucle » avec le
- * monde), mais la fenêtre de vue doit rester strictement plus petite que le
- * monde (pas de mosaïque, "tiles") ;</li>
- * <li>sur un axe non torique, la fenêtre de vue est maintenue entièrement à
- * l'intérieur du monde.</li>
- * </ul>
+ * en cm). La classe View l'utilise pour l'affichage.
  */
 public class ViewPort {
 
@@ -47,6 +26,15 @@ public class ViewPort {
 
 	/**
 	 * Comportement du viewmport, cad de la caméra
+	 * 
+	 * >FREE : l'origine est définie explicitement et ne se déplace pas d'elle-même
+	 * 
+	 * 
+	 * FOLLOW : l'origine est recalculée à chaque tick à jour afin qu'une entité
+	 * cible reste au centre de la fenêtre de vue
+	 * 
+	 * 
+	 * RAIL : l'origine défile à une vitesse constante (en cm par seconde).
 	 */
 	public enum Mode {
 		FREE, FOLLOW, RAIL

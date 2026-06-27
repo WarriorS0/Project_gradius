@@ -13,6 +13,8 @@ package gal.parser;
  */
 public class ParseException extends Exception {
 
+  private static final long serialVersionUID = 1L;
+
   /**
    * This constructor is used by the method "generateParseException"
    * in the generated parser.  Calling this constructor generates
