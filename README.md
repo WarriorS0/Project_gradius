@@ -15,7 +15,7 @@
 Le jeu peut aussi être lancé sans Eclipse, directement depuis le dossier Moteur.
 
 ## Avec le fichier .jar
-- `java -jar gradius.jar`
+- Dans le dossier Moteur : `java -jar gradius.jar` 
 
 ## Avec le lanceur exécutable
 
