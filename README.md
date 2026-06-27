@@ -10,6 +10,23 @@
 6. Lancer le projet avec le bouton **Run**.
 7. Sélectionner `Main.java` comme classe principale si Eclipse le demande.
 
+## Lancer le jeu hors Eclipse
+
+Le jeu peut aussi être lancé sans Eclipse, directement depuis le dossier Moteur.
+
+## Avec le fichier .jar
+- `java -jar gradius.jar`
+
+## Avec le lanceur exécutable
+
+Un lanceur nommé Gradius est également fourni :
+
+- `./Gradius`
+
+Si le lanceur n’a pas encore les droits d’exécution, il faut d’abord lui donner les droits :
+
+- `chmod +x Gradius`
+
 ## Lancer les tests
 
 1. Faire clic droit sur le projet `Moteur`.
