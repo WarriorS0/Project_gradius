@@ -23,7 +23,6 @@ public class ISU {
 		this.xAxis = new Axis(game.torusOnXaxis, game.width_cm);
 		this.yAxis = new Axis(game.torusOnYaxis, game.height_cm);
 		this.isu = this;
-		// mettre à la fin du constructeur de grid set pour finir d'init isu
 	}
 
 	// SETTER
