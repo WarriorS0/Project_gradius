@@ -7,11 +7,13 @@ import oop.graphics.Graphics;
 
 public abstract class Avatar {
 
-	protected static final double pixelPerCm;
+	protected static final Game GAME;
+	protected static final double PIXEL_PER_CM;
 	public final static int MIN_ZORDER; // compris
 	public final static int MAX_ZORDER;// compris, donc de 0 à 9
 	static {
-		pixelPerCm = Game.game().pixelPerCm;
+		GAME = Game.game();
+		PIXEL_PER_CM = GAME.pixelPerCm;
 		MIN_ZORDER = 0;
 		MAX_ZORDER = 9;
 	}
@@ -60,6 +62,18 @@ public abstract class Avatar {
 		return entity != null && entity.dead();
 	}
 
+	/**
+	 * Indique si cet avatar peut être retiré de la vue. Par défaut, un avatar est
+	 * prêt dès que son entité est morte (de base il y a aucune animation de mort à
+	 * attendre). Les AnimationAvatar override ce comportement pour attendre la fin
+	 * de leur animation de mort.
+	 *
+	 * @return true si la vue peut supprimer cet avatar
+	 */
+	public boolean isReadyToRemove() {
+		return dead();
+	}
+
 	public void kill() {
 		if (entity != null) {
 			entity.kill();
@@ -73,42 +87,11 @@ public abstract class Avatar {
 	}
 
 	protected int cmToPixel(double value) {
-		return (int) Math.round(value * pixelPerCm);
+		return (int) Math.round(value * PIXEL_PER_CM);
 	}
-	
+
 	public abstract void paint(Graphics g);
+
 	public abstract void updateAnimation(double delta_t);
-
-	/**
-	 * Attention à bien optimiser les appels à initSPriteSheet car c'est ça qui pète
-	 * les perfs.
-	 * 
-	 * @param g el graphics objecto
-	 * 
-	 * @throws new an exception if already initialized, shoud never happened, check
-	 *             if already initialized before calling this function
-	 */
-//	public void initSpriteSheet(Graphics g) throws SpriteAlreadyInitializedException {
-//		if (hasBeenInitialized) {
-//			throw new SpriteAlreadyInitializedException(); // ne doit jamais arriver, les méthode qui override celle-ci
-//															// doivent appeller hasBeenInitialized() pour vérifier que
-//															// l'objet n'a pas déjà été initialisé avant d'appeller
-//															// celui-ci.
-//		} else {
-//			this.hasBeenInitialized = true;
-//		}
-//	}
-
-//	protected class SpriteAlreadyInitializedException extends IllegalStateException {
-//		private static final long serialVersionUID = -2352597748854686385L;
-//
-//		public SpriteAlreadyInitializedException() {
-//			super("Sprite has already been initialized !");
-//		}
-//
-//		public SpriteAlreadyInitializedException(String msg) {
-//			super(msg);
-//		}
-//	}
 
 }

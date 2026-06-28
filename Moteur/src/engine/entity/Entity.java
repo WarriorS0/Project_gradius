@@ -36,6 +36,9 @@ public abstract class Entity {
 	private Bounding hitbox;
 	private final Set<Cell> occupied;
 
+	private Set<Long> cellFootprint = new HashSet<>();
+	private Set<Long> scratchFootprint = new HashSet<>();
+
 	private ISU.Vector linearSpeed;
 	private double angularSpeed;
 
@@ -318,7 +321,34 @@ public abstract class Entity {
 	// =========================
 
 	public void deploy() {
+		// On calcule d'abord le footprint de la nouvelle cellule. Si elle correspond à celle du dernier
+		// déploiement, l'entité occupe toujours exactement les mêmes cellules : rien à faire. 
+		// Cela évite les opérations de retrait et d'occupation répétées dans le cas très courant des petits déplacements.
+		fillFootprint(scratchFootprint);
+
+		if (scratchFootprint.equals(cellFootprint)) {
+			return;
+		}
+
 		retract();
+
+		for (long packed : scratchFootprint) {
+			int x = (int) (packed >> 32);
+			int y = (int) packed;
+			occupy(grid.new Position(x, y));
+		}
+
+		Set<Long> tmp = cellFootprint;
+		cellFootprint = scratchFootprint;
+		scratchFootprint = tmp;
+	}
+
+	/**
+	 * Fills the given set with the packed (x,y) indices of every grid cell the
+	 * current hitbox covers, deduplicated across all bounding boxes.
+	 */
+	private void fillFootprint(Set<Long> out) {
+		out.clear();
 
 		for (iShape.Box box : this.hitbox.boundingBoxes()) {
 			int minX = toCellIndexMin(box.minX());
@@ -328,7 +358,7 @@ public abstract class Entity {
 
 			for (int x = minX; x <= maxX; x++) {
 				for (int y = minY; y <= maxY; y++) {
-					occupy(grid.new Position(x, y));
+					out.add(((long) x << 32) | (y & 0xffffffffL));
 				}
 			}
 		}
@@ -355,6 +385,7 @@ public abstract class Entity {
 		}
 
 		this.occupied.clear();
+		this.cellFootprint.clear();
 	}
 
 	// =========================

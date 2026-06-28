@@ -80,14 +80,14 @@ public class TerrainGenerator implements TickSystem {
 
 	/**
 	 * Sets up the terrain according to the MODE. In ALL_AT_ONCE it fills the world
-	 * immediately; in STREAMING it seeds the visible span and registers a per-frame
+	 * immediately; in CONTINUOUS it seeds the visible span and registers a per-frame
 	 * system on the model.
 	 */
 	public void generate() {
 		// Terrain ignores terrain for collisions.
 		Category.setInteraction(Category.Obstacle, Category.Obstacle, false);
 
-		if (MODE == Mode.ALL_AT_ONCE) {
+		if (MODE == Mode.CONTINUOUS) {
 			Game game = Game.game();
 			fillWholeRow(game.width_cm, game.height_cm, true);
 			fillWholeRow(game.width_cm, game.height_cm, false);
@@ -193,7 +193,7 @@ public class TerrainGenerator implements TickSystem {
 		Tile tile = new Tile(kind, topRow);
 		tile.place(Game.game().isu.new Coord(centerX, centerY));
 		model.add(tile);
-		view.add(new TileAvatar(tile, model.viewPort()));
+		view.add(new TileAvatar(tile));
 	}
 
 	/** Spawn for CONTINUOUS: place at wrapped X but track absolute span. */
@@ -208,7 +208,7 @@ public class TerrainGenerator implements TickSystem {
 		Tile tile = new Tile(kind, topRow);
 		tile.place(Game.game().isu.new Coord(centerXWrapped, centerY));
 		model.add(tile);
-		TileAvatar avatar = new TileAvatar(tile, model.viewPort());
+		TileAvatar avatar = new TileAvatar(tile);
 		view.add(avatar);
 
 		return new Live(tile, avatar, leftAbs, leftAbs + kind.width_cm);

@@ -1,6 +1,7 @@
 package engine.move;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -12,8 +13,8 @@ import java.util.Map;
 import java.util.Objects;
 
 import engine.entity.Entity;
-import engine.geometry.Grid;
 import engine.geometry.ISU;
+import engine.geometry.Grid.Cell;
 import engine.logs.LoggerManager;
 import game.Game;
 
@@ -56,6 +57,9 @@ public class Model {
 	private ViewPort viewPort;
 	private final Set<Entity> cullable = new HashSet<>();
 
+	private final ArrayList<Entity> tickBuffer = new ArrayList<>();
+	private final ArrayList<Entity> cullBuffer = new ArrayList<>();
+
 	private final Set<TickSystem> tickSystems = new HashSet<>();
 
 	// fields for tick time profiling
@@ -72,14 +76,11 @@ public class Model {
 	// Constructor
 	// =========================
 
-	public Model(Grid grid) {
-		Game game = Game.game();
-
+	public Model(Game game) {
 		if (game == null) {
 			throw new IllegalStateException("No current Game instance");
 		}
 
-		// this.grid = grid;
 		this.isu = game.isu;
 
 		this.entities = new LinkedList<>();
@@ -171,7 +172,12 @@ public class Model {
 
 		this.delta_t = delta_t;
 
-		for (Entity entity : new LinkedList<>(entities)) {
+		// On utilise la même liste au lieu d'en réallouer une à chaque tick
+		tickBuffer.clear();
+		tickBuffer.addAll(entities);
+
+		for (int i = 0; i < tickBuffer.size(); i++) {
+			Entity entity = tickBuffer.get(i);
 
 			if (entity.dead()) {
 				continue;
@@ -199,7 +205,10 @@ public class Model {
 			viewPort.tick(delta_t);
 
 			if (!cullable.isEmpty()) {
-				for (Entity entity : new LinkedList<>(cullable)) {
+				cullBuffer.clear();
+				cullBuffer.addAll(cullable);
+				for (int i = 0; i < cullBuffer.size(); i++) {
+					Entity entity = cullBuffer.get(i);
 					if (entity.dead()) {
 						cullable.remove(entity);
 						continue;
@@ -213,7 +222,7 @@ public class Model {
 			}
 		}
 
-		// Per-frame game systems (e.g. streaming terrain generation), ticked after
+		// Per-frame game systems (like View or the terrain generation), ticked after
 		// the camera has advanced so they can react to the new viewport position.
 		for (TickSystem system : tickSystems) {
 			system.tick(delta_t);
@@ -299,21 +308,37 @@ public class Model {
 		}
 
 		private Entity intersectedEntity(Entity entity) {
-			for (Entity other : entities) {
-				if (entity == other) {
-					continue;
-				}
+			/**
+			 * Phase large : seules les entités partageant au moins une cellule de la grille
+			 * avec celle-ci sont susceptibles de l'intersecter. On parcourt les cellules
+			 * occupées par cette entité plutôt que le monde entier, transformant ainsi un
+			 * balayage en O(N) par déplacement en une opération proportionnelle au nb
+			 * d'entités dans la case. Un ensemble des éléments visités permet d'éviter de
+			 * tester deux fois une même entité lorsqu'elle chevauche plusieurs cellules.
+			 */
+			Set<Entity> visited = new HashSet<>();
 
-				if (other.dead()) {
-					continue;
-				}
+			for (Cell cell : entity.occupied()) {
+				for (Entity other : cell.entities()) {
+					if (entity == other) {
+						continue;
+					}
 
-				if (!entity.category().interactsWith(other.category())) {
-					continue;
-				}
+					if (!visited.add(other)) {
+						continue; // already tested via another shared cell
+					}
 
-				if (entity.intersects(other)) {
-					return other;
+					if (other.dead()) {
+						continue;
+					}
+
+					if (!entity.category().interactsWith(other.category())) {
+						continue;
+					}
+
+					if (entity.intersects(other)) {
+						return other;
+					}
 				}
 			}
 
