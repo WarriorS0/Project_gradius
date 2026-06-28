@@ -3,7 +3,8 @@ package game.gradius.entity;
 import engine.entity.Entity;
 import engine.gal.arguments.Category;
 import engine.geometry.ISU;
-import engine.shape.Rect;
+import engine.shape.Circle;
+//import engine.shape.Rect;
 
 public abstract class DragonPart extends Entity{
 	public DragonPart(String name, ISU.Dimension size) {
@@ -16,6 +17,6 @@ public abstract class DragonPart extends Entity{
 	protected void setBounding() {
 		clearBounding();
 
-		addBounding(new Rect(center(), size(), orientation()));
+		addBounding(new Circle(center(),size().x()/2));//new Rect(center(), size(), orientation()));
 	}
 }
