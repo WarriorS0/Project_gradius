@@ -36,6 +36,14 @@ public abstract class Entity {
 	private Bounding hitbox;
 	private final Set<Cell> occupied;
 
+	/**
+	 * Packed (x,y) cell indices occupied at the last deploy. Used to skip the
+	 * costly retract/occupy work when a move keeps the entity in the same cells
+	 * (the common case: an entity travels a few cm and its cell footprint is
+	 * unchanged). Packing is {@code (long) x << 32 | (y & 0xffffffffL)}.
+	 */
+	private final Set<Long> cellFootprint = new HashSet<>();
+
 	private ISU.Vector linearSpeed;
 	private double angularSpeed;
 
@@ -318,7 +326,33 @@ public abstract class Entity {
 	// =========================
 
 	public void deploy() {
+		// On calcule d'abord le footprint de la nouvelle cellule. Si elle correspond à celle du dernier
+		// déploiement, l'entité occupe toujours exactement les mêmes cellules : rien à faire. 
+		// Cela évite les opérations de retrait et d'occupation répétées dans le cas très courant des petits déplacements.
+		Set<Long> next = computeFootprint();
+
+		if (next.equals(cellFootprint)) {
+			return;
+		}
+
 		retract();
+
+		for (long packed : next) {
+			int x = (int) (packed >> 32);
+			int y = (int) packed;
+			occupy(grid.new Position(x, y));
+		}
+
+		cellFootprint.clear();
+		cellFootprint.addAll(next);
+	}
+
+	/**
+	 * @return the packed (x,y) indices of every grid cell the current hitbox
+	 *         covers, deduplicated across all bounding boxes
+	 */
+	private Set<Long> computeFootprint() {
+		Set<Long> cells = new HashSet<>();
 
 		for (iShape.Box box : this.hitbox.boundingBoxes()) {
 			int minX = toCellIndexMin(box.minX());
@@ -328,10 +362,12 @@ public abstract class Entity {
 
 			for (int x = minX; x <= maxX; x++) {
 				for (int y = minY; y <= maxY; y++) {
-					occupy(grid.new Position(x, y));
+					cells.add(((long) x << 32) | (y & 0xffffffffL));
 				}
 			}
 		}
+
+		return cells;
 	}
 
 	private int toCellIndexMin(double coord_cm) {
@@ -355,6 +391,7 @@ public abstract class Entity {
 		}
 
 		this.occupied.clear();
+		this.cellFootprint.clear();
 	}
 
 	// =========================

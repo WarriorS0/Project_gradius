@@ -214,7 +214,7 @@ public class Model {
 			}
 		}
 
-		// Per-frame game systems (e.g. streaming terrain generation), ticked after
+		// Per-frame game systems (like View or the terrain generation), ticked after
 		// the camera has advanced so they can react to the new viewport position.
 		for (TickSystem system : tickSystems) {
 			system.tick(delta_t);
@@ -308,7 +308,7 @@ public class Model {
 			 * d'entités dans la case. Un ensemble des éléments visités permet d'éviter de
 			 * tester deux fois une même entité lorsqu'elle chevauche plusieurs cellules.
 			 */
-			Set<Entity> visited = new HashSet<>();
+			java.util.Set<Entity> visited = new java.util.HashSet<>();
 
 			for (Cell cell : entity.occupied()) {
 				for (Entity other : cell.entities()) {
