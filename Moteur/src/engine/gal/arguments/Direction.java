@@ -9,6 +9,8 @@ public class Direction {
 
 	public static final Direction B; // Backward
 	public static final Direction F; // Forward
+	public static final Direction L; // Left
+	public static final Direction R; // Right
 	public static final Direction H; // Here
 	public static final Direction N; // North
 	public static final Direction S; // South
@@ -43,6 +45,8 @@ public class Direction {
 		W = new Direction("West");
 		F = new Direction("Forward");
 		B = new Direction("Backward");
+		L = new Direction("Left");
+		R = new Direction("Right");
 		NE = new Direction("NorthEast");
 		NW = new Direction("NorthWest");
 		SE = new Direction("SouthEast");
@@ -63,6 +67,8 @@ public class Direction {
 		register(W, "W", "West");
 		register(F, "F", "Forward", "Front");
 		register(B, "B", "Backward", "Back");
+		register(L, "L", "Left");
+		register(R, "R", "Right");
 		register(NE, "NE", "NorthEast", "Northeast");
 		register(NW, "NW", "NorthWest", "Northwest");
 		register(SE, "SE", "SouthEast", "Southeast");
@@ -134,7 +140,7 @@ public class Direction {
 	}
 
 	public boolean isRelative() {
-		return this == F || this == B;
+		return this == F || this == B || this == L || this == R;
 	}
 
 	public boolean isHere() {

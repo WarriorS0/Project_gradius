@@ -1,10 +1,12 @@
 package engine.graphics;
 
 import game.Game;
+import engine.graphics.View.IBackground;
+import engine.move.ViewPort;
 import oop.graphics.BufferedImage;
 import oop.graphics.Graphics;
 
-public class BackgroundView {
+public class Background implements IBackground {
 
 	public enum Tiling {
 		FULL_HEIGHT, FULL_WIDTH
@@ -18,7 +20,7 @@ public class BackgroundView {
 	private BufferedImage mapImage;
 	private boolean initialized;
 
-	public BackgroundView(String path, int x, int y, int w, int h) {
+	public Background(String path, int x, int y, int w, int h) {
 		this.initialized = false;
 		imagePath = path;
 		this.x = x;
@@ -59,8 +61,30 @@ public class BackgroundView {
 		int worldWpx = (int) Math.round(worldW_cm * game.pixelPerCm);
 		int worldHpx = (int) Math.round(worldH_cm * game.pixelPerCm);
 
-		for (int x = 0; x < worldWpx; x += tilePx) {
-			for (int y = 0; y < worldHpx; y += tilePx) {
+		ViewPort vp = game.model.viewPort();
+
+		int visX0 = 0;
+		int visY0 = 0;
+		int visX1 = worldWpx;
+		int visY1 = worldHpx;
+
+		if (vp != null) {
+			int vpX0 = (int) Math.floor(vp.originX() * game.pixelPerCm);
+			int vpY0 = (int) Math.floor(vp.originY() * game.pixelPerCm);
+			int vpX1 = (int) Math.ceil((vp.originX() + vp.width_cm()) * game.pixelPerCm);
+			int vpY1 = (int) Math.ceil((vp.originY() + vp.height_cm()) * game.pixelPerCm);
+
+			visX0 = Math.max(0, vpX0);
+			visY0 = Math.max(0, vpY0);
+			visX1 = Math.min(worldWpx, vpX1);
+			visY1 = Math.min(worldHpx, vpY1);
+		}
+
+		int startX = (visX0 / tilePx) * tilePx;
+		int startY = (visY0 / tilePx) * tilePx;
+
+		for (int x = startX; x < visX1; x += tilePx) {
+			for (int y = startY; y < visY1; y += tilePx) {
 				g.drawImage(mapImage, x, y, tilePx, tilePx);
 			}
 		}

@@ -12,19 +12,34 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
 
 public class Ship extends Entity implements PowerReceiver {
 
+	public enum PowerType {
+		NONE, SHOOT, SPEED
+	}
+
+	private static final Random RANDOM = new Random();
+
 	private final List<Cannon> cannons = new ArrayList<>();
-	private boolean powered;
-	
+	private JetEngine jetengine;
+	private PowerType currentPower = PowerType.NONE;
+
+	private static final double POWER_DURATION_S = 5.0;
+	private double powerRemainingS;
+
 	private static final double DEATH_ANIMATION_DURATION_S = 0.6;
-	
+	private static final double DASH_ANIMATION_DURATION_S = 0.3;
+
 	private boolean deathAnimationPlaying;
 	private double deathAnimationElapsedS;
 	
+	public boolean dashAnimationPlaying;
+	private double dashAnimationElapsedS;
+
 	private static SoundPlayer GameOver;
 	static {
 		try {
@@ -36,7 +51,7 @@ public class Ship extends Entity implements PowerReceiver {
 			e.printStackTrace();
 		}
 	}
-	
+
 	private static SoundPlayer Music;
 	static {
 		try {
@@ -57,7 +72,7 @@ public class Ship extends Entity implements PowerReceiver {
 		setSize(isu.new Dimension(4.0 * cell, 2.0 * cell));
 		setStep(isu.new Dimension(cell, cell));
 		category(Category.Team);
-		
+
 		place(grid.new Position(5, grid.height() / 2));
 		Music.play(1);
 	}
@@ -81,6 +96,17 @@ public class Ship extends Entity implements PowerReceiver {
 		}
 	}
 
+	public void attachEngine(JetEngine e) {
+		if (e == null) {
+			throw new IllegalArgumentException("cannon cannot be null");
+		}
+
+		if (e != jetengine) {
+			jetengine = e;
+			e.placeRelativeTo(this);
+		}
+	}
+
 	public List<Cannon> cannons() {
 		return Collections.unmodifiableList(cannons);
 	}
@@ -89,6 +115,7 @@ public class Ship extends Entity implements PowerReceiver {
 		for (Cannon cannon : cannons) {
 			if (!cannon.dead()) {
 				cannon.placeRelativeTo(this);
+				jetengine.placeRelativeTo(this);//
 			}
 		}
 	}
@@ -98,19 +125,20 @@ public class Ship extends Entity implements PowerReceiver {
 	@Override
 	public void kill() {
 		if (Music != null) {
-	        // 1. On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas encore null)
-	        Music.volume(-80F); 
-	        
-	        // 2. Ensuite, on demande l'arrêt du thread
-	        Music.stop();
-	    }
-	    
-	    // 3. On lance le son de défaite et l'animation
-	    if (GameOver != null) {
-	        GameOver.play(1);
-	    }
-	    
-	    startDeathAnimation();
+			// 1. On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas
+			// encore null)
+			Music.volume(-80F);
+
+			// 2. Ensuite, on demande l'arrêt du thread
+			Music.stop();
+		}
+
+		// 3. On lance le son de défaite et l'animation
+		if (GameOver != null) {
+			GameOver.play(1);
+		}
+
+		startDeathAnimation();
 	}
 
 	public boolean deathAnimationPlaying() {
@@ -124,11 +152,25 @@ public class Ship extends Entity implements PowerReceiver {
 
 		return Math.min(1.0, deathAnimationElapsedS / DEATH_ANIMATION_DURATION_S);
 	}
+	
+	public boolean dashAnimationPlaying() {
+		return dashAnimationPlaying;
+	}
+
+	public double dashAnimationProgress() {
+		if (!dashAnimationPlaying) {
+			return 0.0;
+		}
+
+		return Math.min(1.0, dashAnimationElapsedS / DASH_ANIMATION_DURATION_S);
+	}
 
 	public void startDeathAnimation() {
 		if (dead() || deathAnimationPlaying) {
 			return;
 		}
+
+		clearPower();
 
 		deathAnimationPlaying = true;
 		deathAnimationElapsedS = 0.0;
@@ -145,6 +187,20 @@ public class Ship extends Entity implements PowerReceiver {
 				cannon.kill();
 			}
 		}
+		jetengine.kill();
+	}
+	
+	public void startDashAnimation() {
+
+
+		dashAnimationPlaying = true;
+		dashAnimationElapsedS = 0.0;
+
+		
+
+		
+		category(Category.Void);
+
 	}
 
 	public void tickDeathAnimation(double elapsed_s) {
@@ -156,6 +212,24 @@ public class Ship extends Entity implements PowerReceiver {
 
 		if (deathAnimationElapsedS >= DEATH_ANIMATION_DURATION_S) {
 			finishDeathAnimation();
+		}
+	}
+
+	private void finishDashAnimation() {
+		dashAnimationPlaying = false;
+		category(Category.Team);
+		
+	}
+	
+	public void tickDashAnimation(double elapsed_s) {
+		if (!dashAnimationPlaying) {
+			return;
+		}
+
+		dashAnimationElapsedS += elapsed_s;
+
+		if (dashAnimationElapsedS >= DASH_ANIMATION_DURATION_S) {
+			finishDashAnimation();
 		}
 	}
 
@@ -192,13 +266,50 @@ public class Ship extends Entity implements PowerReceiver {
 
 	@Override
 	public void activatePower() {
-		this.powered = true;
+		this.currentPower = randomPowerType();
+		this.powerRemainingS = POWER_DURATION_S;
+	}
+
+	public boolean hasShootPower() {
+		return currentPower == PowerType.SHOOT;
+	}
+
+	public boolean hasSpeedPower() {
+		return currentPower == PowerType.SPEED;
+	}
+
+	public PowerType currentPower() {
+		return currentPower;
+	}
+
+	public void tickPower(double elapsed_s) {
+		if (currentPower == PowerType.NONE) {
+			return;
+		}
+
+		powerRemainingS -= elapsed_s;
+
+		if (powerRemainingS <= 0.0) {
+			clearPower();
+		}
+	}
+
+	private PowerType randomPowerType() {
+		PowerType[] powers = PowerType.values();
+
+		int index = 1 + RANDOM.nextInt(powers.length - 1);
+
+		return powers[index];
+	}
+
+	private void clearPower() {
+		currentPower = PowerType.NONE;
+		powerRemainingS = 0.0;
 	}
 
 	@Override
 	public boolean hasPower() {
-		return powered;
+		return currentPower != PowerType.NONE;
 	}
-	
-	
+
 }

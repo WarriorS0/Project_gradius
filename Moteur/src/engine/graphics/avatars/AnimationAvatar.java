@@ -9,8 +9,15 @@ import oop.graphics.Graphics;
 
 public abstract class AnimationAvatar extends RessourceAvatar {
 
-	private static double DEFAULT_FRAME_DURATION_S; // attention c'est des secondes
-	protected double frameDurationS; // attention c'est des secondes
+	/**
+	 * // attention c'est des secondes
+	 */
+	private static double DEFAULT_FRAME_DURATION_S;
+
+	/**
+	 * // attention c'est des secondes
+	 */
+	protected double frameDurationS;
 
 	static {
 		DEFAULT_FRAME_DURATION_S = 0.1;
@@ -55,8 +62,6 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 		time += delta_t;
 
 		while (time >= frameDurationS) {
-			// System.out.println(String.format("updating animation time:%f,
-			// frameDurationS:%f", time, frameDurationS));
 			time -= frameDurationS;
 			frameIndex = (frameIndex + 1) % frames.length;
 		}

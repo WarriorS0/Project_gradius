@@ -8,6 +8,7 @@ import engine.geometry.ISU;
 import engine.graphics.avatars.Avatar;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.PixelCoordinate;
+import engine.move.Model.TickSystem;
 import engine.move.ViewPort;
 import game.Game;
 import oop.graphics.Canvas;
@@ -15,10 +16,12 @@ import oop.graphics.Color;
 import oop.graphics.Graphics;
 import oop.graphics.Graphics.Colors;
 
-public class View {
+public class View implements TickSystem {
 
-	private List<Avatar> avatars;
-	private long lastTime;
+	private final List<List<Avatar>> buckets;
+
+	/** Total number of avatars across all buckets, kept in sync for callers. */
+	private int avatarCount;
 
 	private final ViewPort vp;
 	private Canvas canvas;
@@ -57,16 +60,12 @@ public class View {
 	}
 
 	/**
-	 * Color of the view-port rectangle drawn in debug mode, and of the view-port
-	 * border drawn in normal mode.
+	 * Couleur du ractangle du viewport
 	 */
 	private Color viewPortDebugColor = Colors.green;
 
 	/**
-	 * Minimum margin, in pixels, always kept between the view port and the canvas
-	 * edges. The view port is never stretched; this margin guarantees a black band
-	 * all around even when the view port would otherwise fill the canvas, leaving
-	 * room to draw a border and HUD elements.
+	 * Taille de la marge minimale entre le bord du canvas et le viewport
 	 */
 	public static final int VIEWPORT_MARGIN_PX = 12;
 
@@ -74,14 +73,14 @@ public class View {
 	 * Optional background drawn in world space (cm), before the avatars, so it goes
 	 * through the same camera transform. May be null.
 	 */
-	private WorldBackground background;
+	private IBackground background;
 
 	/**
 	 * A drawing callback expressed in world coordinates (the same space avatars
 	 * paint in: cm times pixelPerCm). It is invoked with the camera transform
 	 * already installed.
 	 */
-	public interface WorldBackground {
+	public static interface IBackground {
 		void paint(Graphics g);
 	}
 
@@ -90,7 +89,7 @@ public class View {
 	 *
 	 * @param background the background callback, or null for none
 	 */
-	public void setBackground(WorldBackground background) {
+	public void setBackground(IBackground background) {
 		this.background = background;
 	}
 
@@ -105,8 +104,11 @@ public class View {
 
 	public View(ViewPort vp) {
 		this.vp = Objects.requireNonNull(vp, "view port cannot be null");
-		this.avatars = new ArrayList<>();
-		this.lastTime = System.currentTimeMillis();
+		this.buckets = new ArrayList<>(Avatar.MAX_ZORDER + 1);
+		for (int z = Avatar.MIN_ZORDER; z <= Avatar.MAX_ZORDER; z++) {
+			this.buckets.add(new ArrayList<>());
+		}
+		this.avatarCount = 0;
 	}
 
 	/**
@@ -116,16 +118,124 @@ public class View {
 		return vp;
 	}
 
+	/**
+	 * Returns a flat snapshot of all avatars in z-order (low to high), insertion
+	 * order within each layer. Beware this allocates a new list.
+	 *
+	 * @return a newly allocated, z-ordered list of the current avatars
+	 */
 	public List<Avatar> avatars() {
-		return avatars;
+		List<Avatar> flat = new ArrayList<>(avatarCount);
+		for (int z = 0; z < buckets.size(); z++) {
+			flat.addAll(buckets.get(z));
+		}
+		return flat;
 	}
 
+	/**
+	 * @return the number of avatars currently registered, across all layers
+	 */
+	public int avatarCount() {
+		return avatarCount;
+	}
+
+	/**
+	 * Registers an avatar for painting, filing it in the bucket matching its
+	 * current z-order. Safe to call before or after {@code set_z_order}: a later
+	 * z-order change re-files the avatar automatically (see set_z_order in Avatar).
+	 * Appending keeps insertion order within the layer (stable). Re-adding an
+	 * avatar already present is a no-op.
+	 *
+	 * @param avatar the avatar to add (must not be null)
+	 */
 	public void add(Avatar avatar) {
-		avatars.add(avatar);
+		Objects.requireNonNull(avatar, "avatar cannot be null");
+
+		List<Avatar> bucket = buckets.get(clampZ(avatar.z_order()));
+		if (bucket.contains(avatar)) {
+			return;
+		}
+		bucket.add(avatar);
+		avatar.setView(this);
+		avatarCount++;
 	}
 
+	/**
+	 * Unregisters an avatar. Searches its current bucket first (the common case),
+	 * then falls back to a full scan in case the z-order was mutated without going
+	 * through onZOrderChanged method.
+	 *
+	 * @param avatar the avatar to remove
+	 */
 	public void remove(Avatar avatar) {
-		avatars.remove(avatar);
+		if (avatar == null) {
+			return;
+		}
+
+		List<Avatar> bucket = buckets.get(clampZ(avatar.z_order()));
+		if (bucket.remove(avatar)) {
+			avatar.setView(null);
+			avatarCount--;
+			return;
+		}
+
+		// Fallback: avatar not where its z-order says it should be.
+		for (int z = 0; z < buckets.size(); z++) {
+			if (buckets.get(z).remove(avatar)) {
+				avatar.setView(null);
+				avatarCount--;
+				return;
+			}
+		}
+	}
+
+	/**
+	 * Moves an avatar from its old layer to the one matching its new z-order.
+	 * Called by set_z_order(int) method in avatar after the field has already been
+	 * updated. The avatar is appended to the destination bucket, so it becomes the
+	 * topmost within its new layer.
+	 *
+	 * @param avatar     the avatar whose z-order changed
+	 * @param oldZ_order the z-order it had before the change
+	 */
+	public void onZOrderChanged(Avatar avatar, int oldZ_order) {
+		List<Avatar> from = buckets.get(clampZ(oldZ_order));
+		if (!from.remove(avatar)) {
+			// Wasn't where expected; scan so we never duplicate it.
+			for (int z = 0; z < buckets.size(); z++) {
+				if (buckets.get(z).remove(avatar)) {
+					break;
+				}
+			}
+		}
+		buckets.get(clampZ(avatar.z_order())).add(avatar);
+	}
+
+	/**
+	 * Advances every avatar's animation by the given time step, in z-order.
+	 *
+	 * @param delta_t elapsed time since the previous tick, in seconds
+	 */
+	public void updateAnimations(double delta_t) {
+		for (int z = 0; z < buckets.size(); z++) {
+			List<Avatar> bucket = buckets.get(z);
+			for (int i = 0; i < bucket.size(); i++) {
+				bucket.get(i).updateAnimation(delta_t);
+			}
+		}
+	}
+
+	/**
+	 * Clamps a z-order to the valid bucket range. et_z_order(int) method in Avatar
+	 * already validates, so this is a defensive guard for any avatar whose z-order
+	 * was set through another path.
+	 */
+	private static int clampZ(int z) {
+		if (z < Avatar.MIN_ZORDER)
+			return Avatar.MIN_ZORDER;
+		if (z > Avatar.MAX_ZORDER)
+			return Avatar.MAX_ZORDER;
+		return z;
 	}
 
 	/**
@@ -216,22 +326,6 @@ public class View {
 	}
 
 	/**
-	 * @return an list of lists of Avatar objects, sorted by z_order
-	 */
-	private List<List<Avatar>> getByZorder() {
-		List<List<Avatar>> res = new ArrayList<>();
-
-		for (int i = 0; i < Avatar.MAX_ZORDER; i++) {
-			res.add(new ArrayList<>());
-		}
-
-		for (Avatar avatar : avatars) {
-			res.get(avatar.z_order()).add(avatar);
-		}
-		return res;
-	}
-
-	/**
 	 * Projette une coordonnée du monde (en cm) en pixels d'écran, en utilisant la
 	 * même étendue que celle de la scène actuellement rendue (la fenêtre
 	 * d'affichage réelle ou la carte entière dans la vue d'ensemble de débogage).
@@ -266,7 +360,7 @@ public class View {
 		double wy = subWindowY ? game.isu.euclideanY(originY, worldPoint.y()) : worldPoint.y();
 
 		// Outside the rendered extent: not visible on the canvas. Returning null
-		// lets callers (e.g. FollowerLabel) hide rather than draw in the black band.
+		// lets callers hide rather than draw in the black band.
 		if (wx < originX || wx > originX + rw || wy < originY || wy > originY + rh) {
 			return null;
 		}
@@ -306,16 +400,13 @@ public class View {
 
 		// Clip to the rectangle actually occupied by the view port, not the whole
 		// canvas. This is what enforces the camera: anything outside the view port
-		// (e.g. an entity that left it) falls in the black bands and is masked,
+		// falls in the black bands and is masked,
 		// instead of leaking because the canvas is larger than the view port.
 		int[] rect = renderRectPx();
 
 		Object savedTransform = g.getTransform();
 		g.setClip(rect[0], rect[1], rect[2], rect[3]);
 
-		// Dessine les avatars //OLD// Met à jour l'animation des Avatars à chaque
-		// frames
-		// Base pass.
 		paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, 0, 0);
 
 		// Toric wrap-around
@@ -386,14 +477,16 @@ public class View {
 			background.paint(g);
 		}
 
-		long currentTime = System.currentTimeMillis();
-		double delta_t = (currentTime - lastTime) / 1000.0;
-		lastTime = currentTime;
-		List<List<Avatar>> avatarsByZorder = this.getByZorder();
-		for (int i = 0; i < avatarsByZorder.size(); i++) {
-			for (Avatar avatar : avatarsByZorder.get(i)) {
-				avatar.initImage(g); // on init image
-				avatar.updateAnimation(delta_t);
+		// Avatars are kept bucketed by z-order (see add()/onZOrderChanged()), so we
+		// paint layer by layer, low to high, and in insertion order within a layer.
+		// No per-frame allocation or sorting. Animation is advanced in Model.tick(),
+		// not here, so a late frame no longer makes animations jump.
+		for (int z = 0; z < buckets.size(); z++) {
+			List<Avatar> bucket = buckets.get(z);
+			for (int i = 0; i < bucket.size(); i++) {
+				Avatar avatar = bucket.get(i);
+				avatar.initImage(g); // each init image has the responsability to check to make sure it wasn't
+										// already initialized before (for performance)
 				avatar.paint(g);
 			}
 		}
@@ -457,5 +550,13 @@ public class View {
 		int h = (int) Math.round(h_cm * sy);
 
 		g.drawRect(x, y, w, h);
+	}
+
+	@Override
+	public void tick(double delta_t) {
+		List<Avatar> avatars = this.avatars();
+		for (int i = 0; i < avatars.size(); i++) {
+			avatars.get(i).updateAnimation(delta_t);
+		}
 	}
 }

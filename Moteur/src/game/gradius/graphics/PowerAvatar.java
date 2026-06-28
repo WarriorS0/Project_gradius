@@ -14,6 +14,8 @@ public class PowerAvatar extends AnimationAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
+		// pas besoin de check if already init Image, this.initImage(g, ...) does it
+		// already
 		this.initImage(g,
 				new ImageSpriteRect[] { new ImageSpriteRect(28, 149, 16, 16), new ImageSpriteRect(47, 149, 16, 16),
 						new ImageSpriteRect(67, 150, 14, 14), new ImageSpriteRect(86, 150, 14, 14),

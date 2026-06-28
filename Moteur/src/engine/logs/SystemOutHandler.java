@@ -3,8 +3,12 @@ package engine.logs;
 import java.util.logging.ConsoleHandler;
 
 /**
- * UNUSED CLASS BECAUSE IT HIDES EXCEPTION - DO NOT USE FOR NOW UNTIL A FIX IS
- * FOUND
+ * UNUSED CLASS BECAUSE IT HIDES EXCEPTION
+ * 
+ * Le ConsoleHandler par défaut de java.util.logging et mon SystemOutHandler ont
+ * un défaut : ils peuvent cacher les uncaught/unhandled exceptions, ce qui peut
+ * être problématique pour le développement. À ne pas utiliser ou à utiliser
+ * avec précaution.
  * 
  * Override du SystemOutHandler du java.util.logging
  * 

@@ -9,6 +9,7 @@ import oop.graphics.Graphics;
 public class ShipAvatar extends AnimationAvatar {
 
 	private BufferedImage[] aliveFrames;
+	private BufferedImage[] dashFrames;
 	private BufferedImage[] deathFrames;
 
 	public ShipAvatar(Entity entity) {
@@ -17,25 +18,21 @@ public class ShipAvatar extends AnimationAvatar {
 
 	@Override
 	public void initImage(Graphics g) {
-		if (hasBeenInitialized) {
-			return;
-		}
+		// pas besoin de check if already init Image, this.initImage(g, ...) does it
+		// already
 
-		this.initImage(g,
-				new ImageSpriteRect[] {
-						new ImageSpriteRect(18, 13, 34, 18),
-						new ImageSpriteRect(53, 13, 34, 18),
-						new ImageSpriteRect(88, 13, 34, 18),
-						new ImageSpriteRect(123, 13, 34, 18),
-						new ImageSpriteRect(158, 13, 34, 18)
-				});
+		this.initImage(g, new ImageSpriteRect[] {
+
+				new ImageSpriteRect(88, 13, 34, 18),
+
+		});
 
 		aliveFrames = frames;
 
-		deathFrames = new BufferedImage[] {
-				image.getSubimage(143, 91, 16, 14),
-				image.getSubimage(161, 91, 18, 14)
-		};
+		dashFrames = new BufferedImage[] { image.getSubimage(53, 13, 34, 18), image.getSubimage(18, 13, 34, 18),
+				image.getSubimage(158, 13, 34, 18), image.getSubimage(123, 13, 34, 18) };
+
+		deathFrames = new BufferedImage[] { image.getSubimage(143, 91, 16, 14), image.getSubimage(161, 91, 18, 14) };
 	}
 
 	@Override
@@ -47,6 +44,18 @@ public class ShipAvatar extends AnimationAvatar {
 			frameIndex = Math.min(deathFrames.length - 1, index);
 
 			return;
+		}
+		if (entity() instanceof Ship ship && ship.dashAnimationPlaying()) {
+			frames = dashFrames;
+
+			int index = (int) (ship.dashAnimationProgress() * dashFrames.length);
+			frameIndex = Math.min(dashFrames.length - 1, index);
+
+			return;
+		}else {
+			frames = aliveFrames;
+			frameIndex = 0;
+			time = 0.0;
 		}
 
 		if (frames != aliveFrames) {
