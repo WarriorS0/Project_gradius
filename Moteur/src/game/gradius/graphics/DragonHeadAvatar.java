@@ -22,14 +22,14 @@ public class DragonHeadAvatar extends ShapeAvatar {
     private double  deathTimer            = 0.0;
     private int     deathFrameIndex       = 0;
 	private BufferedImage current;
+	boolean hasBeenInitialized= false;
 	
 	public DragonHeadAvatar(Entity entity) {
 		super(entity, 1, 1);
 		Game.game().view.add(this);
 	}
 	
-	@Override
-	public void initImage(Graphics g) {
+	public void init(Graphics g) {
 		if(hasBeenInitialized) return ;
 		hasBeenInitialized=true;
 		sprites = g.load(SPRITE_PATH);
@@ -124,8 +124,8 @@ public class DragonHeadAvatar extends ShapeAvatar {
 
 	@Override
 	public void paint(Graphics g) {
-		if (sprites == null || orientations == null) {
-			initImage(g);
+		if (!hasBeenInitialized || sprites == null || orientations == null) {
+			init(g);
 		}
 		if (entity().center() == null) {
 			return;
@@ -135,7 +135,7 @@ public class DragonHeadAvatar extends ShapeAvatar {
 			return;
 		}
 		
-		if(AnimationAvatar.debugCollision)
+		if(AnimationAvatar.showHitboxes)
 			super.paint(g);
 		
 		if (dead()) {

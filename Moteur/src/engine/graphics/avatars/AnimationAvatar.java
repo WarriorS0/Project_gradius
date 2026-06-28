@@ -1,9 +1,8 @@
 package engine.graphics.avatars;
 
-import java.util.logging.Level;
-
 import engine.entity.Entity;
 import engine.geometry.ISU;
+import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 import oop.graphics.BufferedImage;
 import oop.graphics.Graphics;
 
@@ -14,43 +13,40 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	 */
 	private static double DEFAULT_FRAME_DURATION_S;
 
-	/**
-	 * // attention c'est des secondes
-	 */
-	protected double frameDurationS;
-
 	static {
 		DEFAULT_FRAME_DURATION_S = 0.1;
 	}
 
-	protected BufferedImage[] frames;
+	/**
+	 * // attention c'est des secondes
+	 */
+	protected double frameDurationS;
 	protected double time;
 	protected int frameIndex;
 
-	protected AnimationAvatar(Entity entity, String imagePath, int multX, int multY) {
-		super(entity, imagePath, multX, multY);
+	private SpriteSheetCuttingDimension[] cuts;
+	private BufferedImage[] frames;
+
+	protected AnimationAvatar(Entity entity, SpriteSheet spriteSheet, SpriteSheetCuttingDimension[] cuts, int multX,
+			int multY) {
+		super(entity, spriteSheet, multX, multY);
 		this.frameDurationS = DEFAULT_FRAME_DURATION_S;
+		this.setCuts(cuts);
 	}
 
-	protected void initImage(Graphics g, ImageSpriteRect[] framesArray) {
-		if (hasBeenInitialized)
-			return;
-		hasBeenInitialized = true;
+	public SpriteSheetCuttingDimension[] getCuts() {
+		return cuts;
+	}
 
-		if (LOGGING && INFO) {
-			logger.log(Level.INFO, "Init animation avatar");
-		}
-		image = g.load(this.imagePath);
+	public void setCuts(SpriteSheetCuttingDimension[] cuts) {
+		this.cuts = cuts;
+		this.frames=null;
+		this.time = 0.0;
+		this.frameIndex = 0;
+	}
 
-		frames = new BufferedImage[framesArray.length];
-
-		for (int i = 0; i < framesArray.length; i++) {
-			ImageSpriteRect isr = framesArray[i];
-			frames[i] = image.getSubimage(isr.x, isr.y, isr.w, isr.h);
-		}
-
-		time = 0.0;
-		frameIndex = 0;
+	public BufferedImage[] getFrames() {
+		return frames;
 	}
 
 	@Override
@@ -69,16 +65,18 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 
 	@Override
 	public void paint(Graphics g) {
-		if (image == null || frames == null) {
-			throw new IllegalStateException("Tried to paint an animation avatar without initializing it before !");
+		if (frames == null) {
+			frames = spriteSheet.getSprites(g, cuts); // spriteSheet and cuts are not supposed to be null
 		}
 
 		if (dead() || entity().center() == null) {
 			return;
 		}
 
-		super.paint(g); // check if need to show debug collision boxes
+		// check if need to show debug collision boxes
+		super.paint(g);
 
+		// draw animation
 		BufferedImage frame = frames[frameIndex];
 
 		ISU.Coord coord = entity().center();

@@ -485,8 +485,6 @@ public class View implements TickSystem {
 			List<Avatar> bucket = buckets.get(z);
 			for (int i = 0; i < bucket.size(); i++) {
 				Avatar avatar = bucket.get(i);
-				avatar.initImage(g); // each init image has the responsability to check to make sure it wasn't
-										// already initialized before (for performance)
 				avatar.paint(g);
 			}
 		}

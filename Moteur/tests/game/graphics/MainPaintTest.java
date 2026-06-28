@@ -334,7 +334,7 @@ public class MainPaintTest implements Runnable {
 				flShipDebugBehavior.setVisibility(showDebugValues);
 				dragonDebugBehavior.setVisibility(showDebugValues);
 				dragonDebugMoves.setVisibility(showDebugValues);
-				AnimationAvatar.debugCollision = showDebugValues;
+				AnimationAvatar.showHitboxes = showDebugValues;
 			}
 
 		};

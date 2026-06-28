@@ -2,19 +2,17 @@ package game.gradius.graphics;
 
 import engine.entity.Entity;
 import engine.graphics.avatars.AnimationAvatar;
-import oop.graphics.Graphics;
+import engine.graphics.avatars.SpriteSheet;
+import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 
 public class EnemyAvatar extends AnimationAvatar {
+	private static final String SPRITE_SHEET = "src/game/gradius/graphics/small_enemies.png";
+	private static final SpriteSheetCuttingDimension[] CUTS = new SpriteSheetCuttingDimension[] {
+			new SpriteSheetCuttingDimension(8, 21, 15, 15), new SpriteSheetCuttingDimension(24, 21, 15, 15),
+			new SpriteSheetCuttingDimension(41, 21, 15, 15) };
 
 	public EnemyAvatar(Entity entity) {
-		super(entity, "src/game/gradius/graphics/small_enemies.png", 1, 1);
+		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1);
 	}
 
-	@Override
-	public void initImage(Graphics g) {
-		// pas besoin de check if already init Image, this.initImage(g, ...) does it
-		// already
-		this.initImage(g, new ImageSpriteRect[] { new ImageSpriteRect(8, 21, 15, 15),
-				new ImageSpriteRect(24, 21, 15, 15), new ImageSpriteRect(41, 21, 15, 15) });
-	}
 }

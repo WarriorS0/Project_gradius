@@ -1,69 +1,52 @@
 package game.gradius.graphics;
 
-import engine.entity.Entity;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.avatars.SpriteSheet;
+import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 import game.gradius.entity.Ship;
-import oop.graphics.BufferedImage;
 import oop.graphics.Graphics;
 
 public class ShipAvatar extends AnimationAvatar {
+	private static final String SPRITE_SHEET_PATH = "src/game/gradius/graphics/vic_viper.png";
 
-	private BufferedImage[] aliveFrames;
-	private BufferedImage[] dashFrames;
-	private BufferedImage[] deathFrames;
+	private enum State {
+		LIVE(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(88, 13, 34, 18) }),
+		DASH(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(53, 13, 34, 18),
+				new SpriteSheetCuttingDimension(18, 13, 34, 18), new SpriteSheetCuttingDimension(158, 13, 34, 18),
+				new SpriteSheetCuttingDimension(123, 13, 34, 18) }),
+		DEAD(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14) });
 
-	public ShipAvatar(Entity entity) {
-		super(entity, "src/game/gradius/graphics/vic_viper.png", 1, 1);
+		SpriteSheetCuttingDimension[] cuts;
+
+		State(SpriteSheetCuttingDimension[] frames) {
+			this.cuts = frames;
+		}
+	}
+
+	private final Ship ship;
+	private State state;
+
+	public ShipAvatar(Ship ship) {
+		super(ship, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), State.LIVE.cuts, 1, 1);
+		this.ship = ship;
+		this.state = State.LIVE;
 	}
 
 	@Override
-	public void initImage(Graphics g) {
-		// pas besoin de check if already init Image, this.initImage(g, ...) does it
-		// already
-
-		this.initImage(g, new ImageSpriteRect[] {
-
-				new ImageSpriteRect(88, 13, 34, 18),
-
-		});
-
-		aliveFrames = frames;
-
-		dashFrames = new BufferedImage[] { image.getSubimage(53, 13, 34, 18), image.getSubimage(18, 13, 34, 18),
-				image.getSubimage(158, 13, 34, 18), image.getSubimage(123, 13, 34, 18) };
-
-		deathFrames = new BufferedImage[] { image.getSubimage(143, 91, 16, 14), image.getSubimage(161, 91, 18, 14) };
-	}
-
-	@Override
-	public void updateAnimation(double delta_t) {
-		if (entity() instanceof Ship ship && ship.deathAnimationPlaying()) {
-			frames = deathFrames;
-
-			int index = (int) (ship.deathAnimationProgress() * deathFrames.length);
-			frameIndex = Math.min(deathFrames.length - 1, index);
-
-			return;
+	public void paint(Graphics g) {
+		boolean dashing = this.ship.dashAnimationPlaying();
+		boolean dying = this.ship.deathAnimationPlaying();
+		if (dashing && this.state != State.DASH) {
+			this.setCuts(State.DASH.cuts);
+			this.state = State.DASH;
+		} else if (dying && this.state != State.DEAD) {
+			this.setCuts(State.DEAD.cuts);
+			this.state = State.DEAD;
+		} else if (!dashing && !dying && this.state != State.LIVE) {
+			this.setCuts(State.LIVE.cuts);
+			this.state = State.LIVE;
 		}
-		if (entity() instanceof Ship ship && ship.dashAnimationPlaying()) {
-			frames = dashFrames;
-
-			int index = (int) (ship.dashAnimationProgress() * dashFrames.length);
-			frameIndex = Math.min(dashFrames.length - 1, index);
-
-			return;
-		}else {
-			frames = aliveFrames;
-			frameIndex = 0;
-			time = 0.0;
-		}
-
-		if (frames != aliveFrames) {
-			frames = aliveFrames;
-			frameIndex = 0;
-			time = 0.0;
-		}
-
-		super.updateAnimation(delta_t);
+		super.paint(g);
 	}
 }

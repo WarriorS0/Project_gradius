@@ -1,37 +1,38 @@
 package game.gradius.graphics;
 
-import engine.entity.Entity;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.avatars.SpriteSheet;
+import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 import game.gradius.entity.Projectile;
 import oop.graphics.Graphics;
 
 public class ProjectileAvatar extends AnimationAvatar {
 
-	private static final String SPRITE_SHEET = "src/game/gradius/graphics/vic_viper.png";
+	private static final String SPRITE_SHEET_PATH = "src/game/gradius/graphics/vic_viper.png";
+	private static final SpriteSheetCuttingDimension[] CUTS_LASER = new SpriteSheetCuttingDimension[] {
+			new SpriteSheetCuttingDimension(126, 121, 10, 5), new SpriteSheetCuttingDimension(137, 121, 10, 5) };
+	private static final SpriteSheetCuttingDimension[] CUTS_BLUE_ORB = new SpriteSheetCuttingDimension[] {
+			new SpriteSheetCuttingDimension(89, 93, 10, 8), new SpriteSheetCuttingDimension(105, 92, 14, 10),
+			new SpriteSheetCuttingDimension(124, 91, 16, 12) };
 
-	public ProjectileAvatar(Entity entity) {
-		super(entity, SPRITE_SHEET, 1, 1);
+	private final Projectile projectile;
+	private boolean isBlueOrb;
+
+	public ProjectileAvatar(Projectile projectile) {
+		super(projectile, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS_LASER, 1, 1);
+		this.projectile = projectile;
+		this.isBlueOrb = false;
 	}
 
 	@Override
-	public void initImage(Graphics g) {
-		// pas besoin de check if already init Image, this.initImage(g, ...) does it
-		// already
-		if (entity() instanceof Projectile projectile && projectile.isBlueOrb()) {
-			initBlueOrbImage(g);
-		} else {
-			initLaserImage(g);
+	public void paint(Graphics g) {
+		if (this.projectile.isBlueOrb() && !this.isBlueOrb) {
+			this.setCuts(CUTS_BLUE_ORB);
+			this.isBlueOrb = true;
+		} else if (!this.projectile.isBlueOrb() && this.isBlueOrb) {
+			this.setCuts(CUTS_LASER);
+			this.isBlueOrb = false;
 		}
-	}
-
-	private void initLaserImage(Graphics g) {
-		
-		this.initImage(g,
-				new ImageSpriteRect[] { new ImageSpriteRect(126, 121, 10, 5), new ImageSpriteRect(137, 121, 10, 5) });
-	}
-
-	private void initBlueOrbImage(Graphics g) {
-		this.initImage(g, new ImageSpriteRect[] { new ImageSpriteRect(89, 93, 10, 8),
-				new ImageSpriteRect(105, 92, 14, 10), new ImageSpriteRect(124, 91, 16, 12), });
+		super.paint(g);
 	}
 }

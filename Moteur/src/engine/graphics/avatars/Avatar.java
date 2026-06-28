@@ -1,26 +1,16 @@
 package engine.graphics.avatars;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import engine.entity.Entity;
 import engine.graphics.View;
-import engine.logs.LoggerManager;
 import game.Game;
 import oop.graphics.Graphics;
 
 public abstract class Avatar {
 
-	protected static final boolean LOGGING;
-	protected static final boolean INFO;
-	protected static Logger logger;
 	protected static final double pixelPerCm;
 	public final static int MIN_ZORDER; // compris
 	public final static int MAX_ZORDER;// compris, donc de 0 à 9
 	static {
-		logger = LoggerManager.getLogger(Avatar.class.getName());
-		LOGGING = logger.getLevel() != Level.OFF;
-		INFO = logger.isLoggable(Level.INFO);
 		pixelPerCm = Game.game().pixelPerCm;
 		MIN_ZORDER = 0;
 		MAX_ZORDER = 9;
@@ -30,8 +20,6 @@ public abstract class Avatar {
 	private int z_order;
 
 	private View view;
-
-	protected boolean hasBeenInitialized;
 
 	int multX, multY;
 
@@ -61,10 +49,6 @@ public abstract class Avatar {
 
 	protected Avatar(Entity entity) {
 		this.entity = entity;
-		this.hasBeenInitialized = false;
-		if (LOGGING && INFO) {
-			logger.log(Level.INFO, "Created new Avatar");
-		}
 		z_order = 0;
 	}
 
@@ -88,28 +72,43 @@ public abstract class Avatar {
 		}
 	}
 
-	public abstract void paint(Graphics g);
-
 	protected int cmToPixel(double value) {
 		return (int) Math.round(value * pixelPerCm);
 	}
-
+	
+	public abstract void paint(Graphics g);
 	public abstract void updateAnimation(double delta_t);
 
 	/**
-	 * IMPORTANT !!!! SI vous override cette méthode sans jamais appeller
-	 * this.initImage(...) ou super.initImage(...) alors il FAUT ajouter les deux
-	 * lignes suivantes au début :
-	 * 
-	 * if (hasBeenInitialized) return; hasBeenInitialized=true;
-	 * 
-	 * Sinon le jeu EXPLOSE !
+	 * Attention à bien optimiser les appels à initSPriteSheet car c'est ça qui pète
+	 * les perfs.
 	 * 
 	 * @param g el graphics objecto
+	 * 
+	 * @throws new an exception if already initialized, shoud never happened, check
+	 *             if already initialized before calling this function
 	 */
-	public abstract void initImage(Graphics g);
+//	public void initSpriteSheet(Graphics g) throws SpriteAlreadyInitializedException {
+//		if (hasBeenInitialized) {
+//			throw new SpriteAlreadyInitializedException(); // ne doit jamais arriver, les méthode qui override celle-ci
+//															// doivent appeller hasBeenInitialized() pour vérifier que
+//															// l'objet n'a pas déjà été initialisé avant d'appeller
+//															// celui-ci.
+//		} else {
+//			this.hasBeenInitialized = true;
+//		}
+//	}
 
-	public boolean hasBeenInitialized() {
-		return this.hasBeenInitialized;
-	}
+//	protected class SpriteAlreadyInitializedException extends IllegalStateException {
+//		private static final long serialVersionUID = -2352597748854686385L;
+//
+//		public SpriteAlreadyInitializedException() {
+//			super("Sprite has already been initialized !");
+//		}
+//
+//		public SpriteAlreadyInitializedException(String msg) {
+//			super(msg);
+//		}
+//	}
+
 }

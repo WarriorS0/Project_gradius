@@ -22,16 +22,17 @@ public class DragonBodyAvatar extends ShapeAvatar {
 	private double deathTimer = 0.0;
 	private int deathFrameIndex = 0;
 	private BufferedImage current;
+	boolean hasBeenInitialized = false;
 
 	public DragonBodyAvatar(Entity entity) {
 		super(entity, 1, 1);
 		Game.game().view.add(this);
 	}
 
-	@Override
-	public void initImage(Graphics g) {
-		if(hasBeenInitialized) return ;
-		hasBeenInitialized=true;
+	public void init(Graphics g) {
+		if (hasBeenInitialized)
+			return;
+		hasBeenInitialized = true;
 		sprites = g.load(SPRITE_PATH);
 		orientations = new BufferedImage[16];
 		orientations[0] = sprites.getSubimage(1, 101, 33, 33);
@@ -126,8 +127,8 @@ public class DragonBodyAvatar extends ShapeAvatar {
 
 	@Override
 	public void paint(Graphics g) {
-		if (sprites == null || orientations == null) {
-			initImage(g);
+		if (!hasBeenInitialized || sprites == null || orientations == null) {
+			init(g);
 		}
 		if (entity().center() == null) {
 			return;
@@ -137,7 +138,7 @@ public class DragonBodyAvatar extends ShapeAvatar {
 			return;
 		}
 
-		if (AnimationAvatar.debugCollision)
+		if (AnimationAvatar.showHitboxes)
 			super.paint(g);
 
 		if (dead()) {

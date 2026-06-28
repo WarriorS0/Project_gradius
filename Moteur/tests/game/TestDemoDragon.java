@@ -141,7 +141,7 @@ public class TestDemoDragon implements Runnable {
 			labelTickTime.setVisibility(showDebugValues);
 			dragonDebugBehavior.setVisibility(showDebugValues);
 			dragonDebugMoves.setVisibility(showDebugValues);
-			AnimationAvatar.debugCollision = showDebugValues;
+			AnimationAvatar.showHitboxes = showDebugValues;
 		});
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
 		km.bind(VirtualKeyCodes.VK_K, () -> dragon.kill());
