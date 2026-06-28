@@ -554,7 +554,8 @@ public class View implements TickSystem {
 	public void tick(double delta_t) {
 		List<Avatar> avatars = this.avatars();
 		for (int i = 0; i < avatars.size(); i++) {
-			avatars.get(i).updateAnimation(delta_t);
+			Avatar a = avatars.get(i);
+			a.updateAnimation(delta_t);
 		}
 	}
 }

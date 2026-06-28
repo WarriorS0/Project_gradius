@@ -81,6 +81,10 @@ public class SpriteSheet {
 	 */
 	protected BufferedImage getSprite(Graphics g, SpriteSheetCuttingDimension cutting) {
 		this.init(g);
+		return this.getSprite(cutting);
+	}
+	
+	private BufferedImage getSprite(SpriteSheetCuttingDimension cutting) {
 		BufferedImage sprite = SPRITES.get(cutting);
 		if (sprite == null)
 			sprite = img.getSubimage(cutting.x, cutting.y, cutting.w, cutting.h);
@@ -96,10 +100,15 @@ public class SpriteSheet {
 	 * @return the sprites corresponding to the cuts in the spritesheet
 	 */
 	protected BufferedImage[] getSprites(Graphics g, SpriteSheetCuttingDimension[] spriteCuts) {
+		this.init(g);
+		return this.getSprites(spriteCuts);
+	}
+	
+	private BufferedImage[] getSprites(SpriteSheetCuttingDimension[] spriteCuts) {
 		int nbSprites = spriteCuts.length;
 		BufferedImage[] sprites = new BufferedImage[nbSprites];
 		for (int i = 0; i < nbSprites; i++) {
-			sprites[i] = this.getSprite(g, spriteCuts[i]);
+			sprites[i] = this.getSprite(spriteCuts[i]);
 		}
 		return sprites;
 	}

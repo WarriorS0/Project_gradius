@@ -36,6 +36,7 @@ public abstract class DragonPartAvatar extends AnimationAvatar {
 			if (!this.deathAnimationStarted) {
 				this.deathAnimationStarted = true;
 				this.setCuts(DEATH_CUTS);
+				this.setPlayOnce(true); // on joue la mort qu'une fosi et on reste sur la dernière frame
 			}
 			super.updateAnimation(delta_t);
 		} else {

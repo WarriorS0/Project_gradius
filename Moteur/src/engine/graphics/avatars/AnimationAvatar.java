@@ -27,6 +27,9 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	private SpriteSheetCuttingDimension[] cuts;
 	private BufferedImage[] frames;
 
+	private boolean playOnce;
+	private boolean animationFinished;
+
 	protected AnimationAvatar(Entity entity, SpriteSheet spriteSheet, SpriteSheetCuttingDimension[] cuts, int multX,
 			int multY) {
 		super(entity, spriteSheet, multX, multY);
@@ -40,9 +43,25 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 
 	public void setCuts(SpriteSheetCuttingDimension[] cuts) {
 		this.cuts = cuts;
-		this.frames=null;
+		this.frames = null;
 		this.time = 0.0;
 		this.frameIndex = 0;
+		this.animationFinished = false;
+	}
+
+	/**
+	 *
+	 * @param playOnce true to play the current cuts once
+	 */
+	public void setPlayOnce(boolean playOnce) {
+		this.playOnce = playOnce;
+	}
+
+	/**
+	 * @return true once a one-shot animation has reached its last frame
+	 */
+	public boolean isAnimationFinished() {
+		return animationFinished;
 	}
 
 	public BufferedImage[] getFrames() {
@@ -52,14 +71,25 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	@Override
 	public void updateAnimation(double delta_t) {
 		if (frames == null || frames.length == 0) {
-			return;
+			return ;
 		}
 
 		time += delta_t;
 
 		while (time >= frameDurationS) {
 			time -= frameDurationS;
-			frameIndex = (frameIndex + 1) % frames.length;
+
+			if (playOnce) {
+				// Advance until the last frame, then hold and mark finished.
+				if (frameIndex >= frames.length - 1) {
+					frameIndex = frames.length - 1;
+					animationFinished = true;
+					break;
+				}
+				frameIndex++;
+			} else {
+				frameIndex = (frameIndex + 1) % frames.length;
+			}
 		}
 	}
 
@@ -69,7 +99,16 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 			frames = spriteSheet.getSprites(g, cuts); // spriteSheet and cuts are not supposed to be null
 		}
 
-		if (dead() || entity().center() == null) {
+		// Keep painting while alive, and while a one-shot (death) animation is
+		// still playing; stop only when there is no position, or once a one-shot
+		// animation has finished.
+		if (entity().center() == null) {
+			return;
+		}
+		if (dead() && !playOnce) {
+			return;
+		}
+		if (animationFinished) {
 			return;
 		}
 
