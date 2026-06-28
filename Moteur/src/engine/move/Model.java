@@ -14,6 +14,7 @@ import java.util.Objects;
 import engine.entity.Entity;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
+import engine.geometry.Grid.Cell;
 import engine.logs.LoggerManager;
 import game.Game;
 
@@ -173,11 +174,7 @@ public class Model {
 
 		for (Entity entity : new LinkedList<>(entities)) {
 
-			// A dead entity is no longer simulated and is dropped from the model.
-			// Its avatar is removed separately by the view, after any death
-			// animation has finished, so the visual is not cut short.
 			if (entity.dead()) {
-				remove(entity);
 				continue;
 			}
 
@@ -188,7 +185,6 @@ public class Model {
 			}
 
 			if (entity.dead()) {
-				remove(entity);
 				continue;
 			}
 
@@ -218,8 +214,8 @@ public class Model {
 			}
 		}
 
-		// Per-frame game systems (like the View or the terrain generation), ticked
-		// after the camera has advanced so they can react to the new viewport position.
+		// Per-frame game systems (e.g. streaming terrain generation), ticked after
+		// the camera has advanced so they can react to the new viewport position.
 		for (TickSystem system : tickSystems) {
 			system.tick(delta_t);
 		}
@@ -304,21 +300,37 @@ public class Model {
 		}
 
 		private Entity intersectedEntity(Entity entity) {
-			for (Entity other : entities) {
-				if (entity == other) {
-					continue;
-				}
+			/**
+			 * Phase large : seules les entités partageant au moins une cellule de la grille
+			 * avec celle-ci sont susceptibles de l'intersecter. On parcourt les cellules
+			 * occupées par cette entité plutôt que le monde entier, transformant ainsi un
+			 * balayage en O(N) par déplacement en une opération proportionnelle au nb
+			 * d'entités dans la case. Un ensemble des éléments visités permet d'éviter de
+			 * tester deux fois une même entité lorsqu'elle chevauche plusieurs cellules.
+			 */
+			Set<Entity> visited = new HashSet<>();
 
-				if (other.dead()) {
-					continue;
-				}
+			for (Cell cell : entity.occupied()) {
+				for (Entity other : cell.entities()) {
+					if (entity == other) {
+						continue;
+					}
 
-				if (!entity.category().interactsWith(other.category())) {
-					continue;
-				}
+					if (!visited.add(other)) {
+						continue; // already tested via another shared cell
+					}
 
-				if (entity.intersects(other)) {
-					return other;
+					if (other.dead()) {
+						continue;
+					}
+
+					if (!entity.category().interactsWith(other.category())) {
+						continue;
+					}
+
+					if (entity.intersects(other)) {
+						return other;
+					}
 				}
 			}
 
