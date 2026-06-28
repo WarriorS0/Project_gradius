@@ -18,6 +18,11 @@ import oop.graphics.Graphics.Colors;
 
 public class View implements TickSystem {
 
+	private static final Game GAME;
+	static {
+		GAME = Game.game();
+	}
+
 	private final List<List<Avatar>> buckets;
 
 	/** Total number of avatars across all buckets, kept in sync for callers. */
@@ -382,8 +387,6 @@ public class View implements TickSystem {
 			throw new RuntimeException("canvas.getWidth() <= 0 || canvas.getHeight() <= 0");
 		}
 
-		Game game = Game.game();
-
 		// Source unique de vérité pour l'étendue rendue partagée avec
 
 		// worldToScreen afin que les Labels se projettent exactement sur ce qui est
@@ -410,11 +413,11 @@ public class View implements TickSystem {
 		paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, 0, 0);
 
 		// Toric wrap-around
-		double worldW = game.width_cm;
-		double worldH = game.height_cm;
+		double worldW = GAME.width_cm;
+		double worldH = GAME.height_cm;
 
-		boolean wrapX = game.torusOnXaxis && renderOriginX + renderWidth > worldW;
-		boolean wrapY = game.torusOnYaxis && renderOriginY + renderHeight > worldH;
+		boolean wrapX = GAME.torusOnXaxis && renderOriginX + renderWidth > worldW;
+		boolean wrapY = GAME.torusOnYaxis && renderOriginY + renderHeight > worldH;
 
 		if (wrapX) {
 			paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, worldW, 0);
@@ -471,7 +474,7 @@ public class View implements TickSystem {
 		double tyPix = offsetY() - (renderOriginY - worldShiftY_cm) * sy;
 
 		g.translate((int) Math.round(txPix), (int) Math.round(tyPix));
-		g.scale(sx / Game.game().pixelPerCm, sy / Game.game().pixelPerCm);
+		g.scale(sx / Game.game().pixelPerCm, sy / GAME.pixelPerCm);
 
 		if (background != null) {
 			background.paint(g);
@@ -506,7 +509,6 @@ public class View implements TickSystem {
 			double sx, double sy) {
 		g.setTransform(baseTransform);
 
-		Game game = Game.game();
 		Color previous = g.getColor();
 		g.setColor(viewPortDebugColor);
 
@@ -515,11 +517,11 @@ public class View implements TickSystem {
 
 		drawRectCm(g, renderOriginX, renderOriginY, vp.originX(), vp.originY(), vw, vh, sx, sy);
 
-		if (game.torusOnXaxis && vp.originX() + vw > game.width_cm) {
-			drawRectCm(g, renderOriginX, renderOriginY, vp.originX() - game.width_cm, vp.originY(), vw, vh, sx, sy);
+		if (GAME.torusOnXaxis && vp.originX() + vw > GAME.width_cm) {
+			drawRectCm(g, renderOriginX, renderOriginY, vp.originX() - GAME.width_cm, vp.originY(), vw, vh, sx, sy);
 		}
-		if (game.torusOnYaxis && vp.originY() + vh > game.height_cm) {
-			drawRectCm(g, renderOriginX, renderOriginY, vp.originX(), vp.originY() - game.height_cm, vw, vh, sx, sy);
+		if (GAME.torusOnYaxis && vp.originY() + vh > GAME.height_cm) {
+			drawRectCm(g, renderOriginX, renderOriginY, vp.originX(), vp.originY() - GAME.height_cm, vw, vh, sx, sy);
 		}
 
 		g.setColor(previous);

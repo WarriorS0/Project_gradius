@@ -36,13 +36,8 @@ public abstract class Entity {
 	private Bounding hitbox;
 	private final Set<Cell> occupied;
 
-	/**
-	 * Packed (x,y) cell indices occupied at the last deploy. Used to skip the
-	 * costly retract/occupy work when a move keeps the entity in the same cells
-	 * (the common case: an entity travels a few cm and its cell footprint is
-	 * unchanged). Packing is {@code (long) x << 32 | (y & 0xffffffffL)}.
-	 */
-	private final Set<Long> cellFootprint = new HashSet<>();
+	private Set<Long> cellFootprint = new HashSet<>();
+	private Set<Long> scratchFootprint = new HashSet<>();
 
 	private ISU.Vector linearSpeed;
 	private double angularSpeed;
@@ -329,30 +324,31 @@ public abstract class Entity {
 		// On calcule d'abord le footprint de la nouvelle cellule. Si elle correspond à celle du dernier
 		// déploiement, l'entité occupe toujours exactement les mêmes cellules : rien à faire. 
 		// Cela évite les opérations de retrait et d'occupation répétées dans le cas très courant des petits déplacements.
-		Set<Long> next = computeFootprint();
+		fillFootprint(scratchFootprint);
 
-		if (next.equals(cellFootprint)) {
+		if (scratchFootprint.equals(cellFootprint)) {
 			return;
 		}
 
 		retract();
 
-		for (long packed : next) {
+		for (long packed : scratchFootprint) {
 			int x = (int) (packed >> 32);
 			int y = (int) packed;
 			occupy(grid.new Position(x, y));
 		}
 
-		cellFootprint.clear();
-		cellFootprint.addAll(next);
+		Set<Long> tmp = cellFootprint;
+		cellFootprint = scratchFootprint;
+		scratchFootprint = tmp;
 	}
 
 	/**
-	 * @return the packed (x,y) indices of every grid cell the current hitbox
-	 *         covers, deduplicated across all bounding boxes
+	 * Fills the given set with the packed (x,y) indices of every grid cell the
+	 * current hitbox covers, deduplicated across all bounding boxes.
 	 */
-	private Set<Long> computeFootprint() {
-		Set<Long> cells = new HashSet<>();
+	private void fillFootprint(Set<Long> out) {
+		out.clear();
 
 		for (iShape.Box box : this.hitbox.boundingBoxes()) {
 			int minX = toCellIndexMin(box.minX());
@@ -362,12 +358,10 @@ public abstract class Entity {
 
 			for (int x = minX; x <= maxX; x++) {
 				for (int y = minY; y <= maxY; y++) {
-					cells.add(((long) x << 32) | (y & 0xffffffffL));
+					out.add(((long) x << 32) | (y & 0xffffffffL));
 				}
 			}
 		}
-
-		return cells;
 	}
 
 	private int toCellIndexMin(double coord_cm) {

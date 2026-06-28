@@ -29,7 +29,7 @@ class GALIntegrationTest {
 	@BeforeEach
 	void setup() {
 		game = new Game(30, 30);
-		model = new Model(game.grid);
+		model = new Model(game);
 
 		ship = new Ship();
 		model.add(ship);
