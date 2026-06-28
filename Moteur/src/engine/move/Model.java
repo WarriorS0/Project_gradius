@@ -173,7 +173,11 @@ public class Model {
 
 		for (Entity entity : new LinkedList<>(entities)) {
 
+			// A dead entity is no longer simulated and is dropped from the model.
+			// Its avatar is removed separately by the view, after any death
+			// animation has finished, so the visual is not cut short.
 			if (entity.dead()) {
+				remove(entity);
 				continue;
 			}
 
@@ -184,6 +188,7 @@ public class Model {
 			}
 
 			if (entity.dead()) {
+				remove(entity);
 				continue;
 			}
 
@@ -213,8 +218,8 @@ public class Model {
 			}
 		}
 
-		// Per-frame game systems (e.g. streaming terrain generation), ticked after
-		// the camera has advanced so they can react to the new viewport position.
+		// Per-frame game systems (like the View or the terrain generation), ticked
+		// after the camera has advanced so they can react to the new viewport position.
 		for (TickSystem system : tickSystems) {
 			system.tick(delta_t);
 		}

@@ -556,6 +556,14 @@ public class View implements TickSystem {
 		for (int i = 0; i < avatars.size(); i++) {
 			Avatar a = avatars.get(i);
 			a.updateAnimation(delta_t);
+
+			// Supprimer les avatars dont l'entité est morte et dont l'animation de mort est
+			// terminée (si il y en a une). L'entité lié à cette Avatar est retirée du
+			// modèle séparément. Cela permet d'avoir des Avatars qui terminent leur
+			// animation dont l'entité est déjà retirée du modèle.
+			if (a.isReadyToRemove()) {
+				remove(a);
+			}
 		}
 	}
 }

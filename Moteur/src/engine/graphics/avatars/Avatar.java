@@ -62,6 +62,18 @@ public abstract class Avatar {
 		return entity != null && entity.dead();
 	}
 
+	/**
+	 * Indique si cet avatar peut être retiré de la vue. Par défaut, un avatar est
+	 * prêt dès que son entité est morte (de base il y a aucune animation de mort à
+	 * attendre). Les AnimationAvatar override ce comportement pour attendre la fin
+	 * de leur animation de mort.
+	 *
+	 * @return true si la vue peut supprimer cet avatar
+	 */
+	public boolean isReadyToRemove() {
+		return dead();
+	}
+
 	public void kill() {
 		if (entity != null) {
 			entity.kill();

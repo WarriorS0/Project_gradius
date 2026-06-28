@@ -64,6 +64,19 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 		return animationFinished;
 	}
 
+	/**
+	 * Ready to remove when the entity is dead and either there is no one-shot death
+	 * animation to play, or it has finished. This lets a death animation play fully
+	 * before the avatar is dropped.
+	 */
+	@Override
+	public boolean isReadyToRemove() {
+		if (!dead()) {
+			return false;
+		}
+		return !playOnce || animationFinished;
+	}
+
 	public BufferedImage[] getFrames() {
 		return frames;
 	}
@@ -71,7 +84,7 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	@Override
 	public void updateAnimation(double delta_t) {
 		if (frames == null || frames.length == 0) {
-			return ;
+			return; // cannot init frames without a Graphics so skip until paint loads them
 		}
 
 		time += delta_t;
