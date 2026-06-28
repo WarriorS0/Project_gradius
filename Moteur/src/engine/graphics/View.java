@@ -1,14 +1,20 @@
 package engine.graphics;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import engine.geometry.ISU;
 import engine.graphics.avatars.Avatar;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.PixelCoordinate;
 import engine.move.Model.TickSystem;
+import engine.entity.Entity;
+import engine.geometry.Grid;
 import engine.move.ViewPort;
 import game.Game;
 import oop.graphics.Canvas;
@@ -24,6 +30,26 @@ public class View implements TickSystem {
 	}
 
 	private final List<List<Avatar>> buckets;
+
+	/**
+	 * Index from an entity to its avatar, so the grid (which tracks entities by
+	 * cell) can be used to find which avatars are near the view port without
+	 * scanning every avatar each frame. Avatars with no entity are not indexed and
+	 * are always painted (they are few: backgrounds, HUD-like world overlays).
+	 */
+	private final Map<Entity, Avatar> byEntity = new HashMap<>();
+
+	/**
+	 * Avatars not backed by a grid entity (entity == null): always painted, since
+	 * the grid cannot locate them. Kept z-bucketed for correct layering.
+	 */
+	private final List<List<Avatar>> entitylessBuckets;
+
+	/** Reusable per-pass scratch: visible avatars gathered z-bucketed. */
+	private final List<List<Avatar>> visibleBuckets;
+
+	/** Reusable per-pass scratch: entities already gathered this pass (dedupe). */
+	private final Set<Entity> gathered = new HashSet<>();
 
 	/** Total number of avatars across all buckets, kept in sync for callers. */
 	private int avatarCount;
@@ -110,8 +136,12 @@ public class View implements TickSystem {
 	public View(ViewPort vp) {
 		this.vp = Objects.requireNonNull(vp, "view port cannot be null");
 		this.buckets = new ArrayList<>(Avatar.MAX_ZORDER + 1);
+		this.entitylessBuckets = new ArrayList<>(Avatar.MAX_ZORDER + 1);
+		this.visibleBuckets = new ArrayList<>(Avatar.MAX_ZORDER + 1);
 		for (int z = Avatar.MIN_ZORDER; z <= Avatar.MAX_ZORDER; z++) {
 			this.buckets.add(new ArrayList<>());
+			this.entitylessBuckets.add(new ArrayList<>());
+			this.visibleBuckets.add(new ArrayList<>());
 		}
 		this.avatarCount = 0;
 	}
@@ -163,6 +193,15 @@ public class View implements TickSystem {
 		bucket.add(avatar);
 		avatar.setView(this);
 		avatarCount++;
+
+		// Index by entity for grid-based render culling; entityless avatars go to a
+		// side list that is always painted.
+		Entity e = avatar.entity();
+		if (e != null) {
+			byEntity.put(e, avatar);
+		} else {
+			entitylessBuckets.get(clampZ(avatar.z_order())).add(avatar);
+		}
 	}
 
 	/**
@@ -175,6 +214,13 @@ public class View implements TickSystem {
 	public void remove(Avatar avatar) {
 		if (avatar == null) {
 			return;
+		}
+
+		Entity e = avatar.entity();
+		if (e != null) {
+			byEntity.remove(e);
+		} else {
+			entitylessBuckets.get(clampZ(avatar.z_order())).remove(avatar);
 		}
 
 		List<Avatar> bucket = buckets.get(clampZ(avatar.z_order()));
@@ -214,6 +260,12 @@ public class View implements TickSystem {
 			}
 		}
 		buckets.get(clampZ(avatar.z_order())).add(avatar);
+
+		// Mirror the move in the entityless side list if applicable.
+		if (avatar.entity() == null) {
+			entitylessBuckets.get(clampZ(oldZ_order)).remove(avatar);
+			entitylessBuckets.get(clampZ(avatar.z_order())).add(avatar);
+		}
 	}
 
 	/**
@@ -364,8 +416,9 @@ public class View implements TickSystem {
 		double wx = subWindowX ? game.isu.euclideanX(originX, worldPoint.x()) : worldPoint.x();
 		double wy = subWindowY ? game.isu.euclideanY(originY, worldPoint.y()) : worldPoint.y();
 
-		// Outside the rendered extent: not visible on the canvas. Returning null
-		// lets callers hide rather than draw in the black band.
+		// En dehors du viewport, ça doit pas être visisble sur le canvas.
+		// On renvoit null pour permettre à ceux qu'appelle cette méthode de savoir
+		// qu'ils ne doivent rien afficher
 		if (wx < originX || wx > originX + rw || wy < originY || wy > originY + rh) {
 			return null;
 		}
@@ -387,28 +440,25 @@ public class View implements TickSystem {
 			throw new RuntimeException("canvas.getWidth() <= 0 || canvas.getHeight() <= 0");
 		}
 
-		// Source unique de vérité pour l'étendue rendue partagée avec
-
-		// worldToScreen afin que les Labels se projettent exactement sur ce qui est
-		// affiché.
+		// Source unique de vérité pour l'étendue rendue partagée avec worldToScreen
+		// afin que les Labels se projettent exactement sur ce qui est affiché.
 		double renderOriginX = renderOriginX();
 		double renderOriginY = renderOriginY();
 		double renderWidth = renderWidth();
 		double renderHeight = renderHeight();
 
-		// Uniform scale (no stretching); centering offsets handle letterbox.
 		double s = scale();
 		double sx = s;
 		double sy = s;
 
-		// Clip to the rectangle actually occupied by the view port, not the whole
-		// canvas. This is what enforces the camera: anything outside the view port
-		// falls in the black bands and is masked,
-		// instead of leaking because the canvas is larger than the view port.
+		// On restreint l'affichage au rectangle réellement occupé par el viewport, et
+		// non à l'ensemble du canvas.
 		int[] rect = renderRectPx();
 
 		Object savedTransform = g.getTransform();
 		g.setClip(rect[0], rect[1], rect[2], rect[3]);
+
+		gatherVisible();
 
 		paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, 0, 0);
 
@@ -480,15 +530,62 @@ public class View implements TickSystem {
 			background.paint(g);
 		}
 
-		// Avatars are kept bucketed by z-order (see add()/onZOrderChanged()), so we
-		// paint layer by layer, low to high, and in insertion order within a layer.
-		// No per-frame allocation or sorting. Animation is advanced in Model.tick(),
-		// not here, so a late frame no longer makes animations jump.
+		// on n'essaye de peindre que les avatars actuellement présent dans le viewport
+		// pour éviter les paints inutile
 		for (int z = 0; z < buckets.size(); z++) {
-			List<Avatar> bucket = buckets.get(z);
-			for (int i = 0; i < bucket.size(); i++) {
-				Avatar avatar = bucket.get(i);
-				avatar.paint(g);
+			List<Avatar> vis = visibleBuckets.get(z);
+			for (int i = 0; i < vis.size(); i++) {
+				vis.get(i).paint(g);
+			}
+			List<Avatar> none = entitylessBuckets.get(z);
+			for (int i = 0; i < none.size(); i++) {
+				none.get(i).paint(g);
+			}
+		}
+	}
+
+	private void gatherVisible() {
+		for (int z = 0; z < visibleBuckets.size(); z++) {
+			visibleBuckets.get(z).clear();
+		}
+		gathered.clear();
+
+		Grid grid = GAME.grid;
+		double cmPerCell = GAME.cmPerCell;
+
+		// Always cull to the REAL view port, even in debug overview, so debug mode
+		// shows only what the camera actually frames.
+		double originX = vp.originX();
+		double originY = vp.originY();
+		double rw = vp.width_cm();
+		double rh = vp.height_cm();
+
+		// On garde une marge d'une cell pour éviter que les avatars poppent au bord de
+		// l'écran
+		// TODO on pourrait en faire une constante de combien de cell de marge on veut
+		int minX = (int) Math.floor(originX / cmPerCell) - 1;
+		int maxX = (int) Math.floor((originX + rw) / cmPerCell) + 1;
+		int minY = (int) Math.floor(originY / cmPerCell) - 1;
+		int maxY = (int) Math.floor((originY + rh) / cmPerCell) + 1;
+
+		int gw = grid.width();
+		int gh = grid.height();
+
+		for (int cx = minX; cx <= maxX; cx++) {
+			// Wrap on the toric X axis so cells past the seam are still found.
+			int wx = ((cx % gw) + gw) % gw;
+			for (int cy = minY; cy <= maxY; cy++) {
+				int wy = ((cy % gh) + gh) % gh;
+
+				for (Entity e : grid.cellAt(wx, wy).entities()) {
+					if (!gathered.add(e)) {
+						continue; // entity spans several visible cells; gather once
+					}
+					Avatar a = byEntity.get(e);
+					if (a != null) {
+						visibleBuckets.get(clampZ(a.z_order())).add(a);
+					}
+				}
 			}
 		}
 	}
