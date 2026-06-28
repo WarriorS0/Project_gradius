@@ -134,7 +134,7 @@ public class ShipStunt extends CompositeGALStunt {
 		elapsed = current_time - last_time;
 		if (elapsed > expected_time) {
 			if (laserPlayer != null) {
-				//laserPlayer.play(1); // TODO cause de perte de fps somehow, sans ça lag bcp moins
+				laserPlayer.play(1); // TODO cause de perte de fps somehow, sans ça lag bcp moins
 			}
 			projectileSpawner().spawnFrom(entity, direction, intensity);
 			for (Entity subEntity : subEntities) {
