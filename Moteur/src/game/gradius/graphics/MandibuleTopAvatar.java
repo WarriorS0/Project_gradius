@@ -2,17 +2,15 @@ package game.gradius.graphics;
 
 import engine.entity.Entity;
 import engine.graphics.avatars.SpriteAvatar;
-import oop.graphics.Graphics;
+import engine.graphics.avatars.SpriteSheet;
+import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 
-public class MandibuleTopAvatar extends  SpriteAvatar{
+public class MandibuleTopAvatar extends SpriteAvatar {
+
+	private static final SpriteSheetCuttingDimension CUT = new SpriteSheetCuttingDimension(21, 51, 112, 80);
+
 	public MandibuleTopAvatar(Entity entity) {
-		super(entity, "src/game/gradius/graphics/Boss.png", 1, 1);
-	
-	}
-	
-	@Override
-	public void initImage(Graphics g) {
-		super.initImage(g, 21, 51, 112, 80);
-	}
+		super(entity, SpriteSheet.getSpriteSheet("src/game/gradius/graphics/Boss.png"), CUT, 1, 1);
 
+	}
 }
