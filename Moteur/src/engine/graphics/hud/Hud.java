@@ -87,9 +87,11 @@ public class Hud {
 			if (e.mustBeDeleted()) {
 				e.setVisibility(false);
 				this.toRemoveNext.add(e);
-			} else if (e.isVisible()) {
+			} else {
 				e.update(canvasWidth, canvasHeigh);
-				e.draw(graphics);
+				if (e.isVisible()) {
+					e.draw(graphics);
+				}
 			}
 		}
 		for (IHudElement e : toRemoveNext) {

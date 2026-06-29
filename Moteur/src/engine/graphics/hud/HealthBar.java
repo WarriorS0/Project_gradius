@@ -39,7 +39,7 @@ public class HealthBar extends FollowerLabel implements IHealthBar, IAnchored {
 
 	public HealthBar(int sizeOfOneHp, boolean visible, PixelCoordinate position, PixelCoordinate offset, Entity entity,
 			Anchor anchor, TYPE type, Color colorText, Color colorPts, boolean drawText) {
-		super("", entity, offset, colorText);
+		super("", entity, offset, colorText,false);
 		this.position = position;
 		this.anchor = anchor;
 		this.type = type;

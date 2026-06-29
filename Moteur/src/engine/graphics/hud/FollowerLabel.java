@@ -10,27 +10,35 @@ import oop.graphics.Color;
 
 public class FollowerLabel extends Label implements IFollower {
 
-	protected static final double cmPerCell;
-	protected static final View view;
-	protected static final ISU isu;
+	protected static final double CM_PER_CELL;
+	protected static final View VIEW;
+	protected static final ISU ISU;
+	public static boolean debugMode;
 	static {
 		Game game = Game.game();
-		cmPerCell = game.cmPerCell;
-		view = game.view;
-		isu = game.isu;
+		CM_PER_CELL = game.cmPerCell;
+		VIEW = game.view;
+		ISU = game.isu;
+		debugMode = false;
+	}
+
+	public static void toggleDebugMode() {
+		debugMode = !debugMode;
 	}
 
 	protected Entity target;
 	protected boolean mustBeDeleted;
 	protected PixelCoordinate lastPos;
+	protected boolean isDebug;
 
-	public FollowerLabel(String text, Entity target, PixelCoordinate offset, Color color) {
-		this(() -> text, target, offset, color);
+	public FollowerLabel(String text, Entity target, PixelCoordinate offset, Color color, boolean isDebug) {
+		this(() -> text, target, offset, color, isDebug);
 	}
 
-	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, Color color) {
+	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, Color color, boolean isDebug) {
 		this(text, target, offset, true, Label.DEFAULT_FONT_NAME, Label.DEFAULT_FONT_SIZE, Label.DEFAULT_FONT_STYLE,
 				color, true);
+		this.isDebug = isDebug;
 	}
 
 	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, boolean visible, String fontName,
@@ -44,7 +52,7 @@ public class FollowerLabel extends Label implements IFollower {
 	}
 
 	public static ISU.Coord center(ISU.Coord c) {
-		return isu.new Coord(c.x() + cmPerCell / 2.0, c.y() + cmPerCell / 2.0);
+		return ISU.new Coord(c.x() + CM_PER_CELL / 2.0, c.y() + CM_PER_CELL / 2.0);
 	}
 
 	@Override
@@ -56,19 +64,23 @@ public class FollowerLabel extends Label implements IFollower {
 			return;
 		}
 
+		if (isDebug) {
+			this.setVisibility(debugMode);
+		}
+
 		// On vise le centre de l'entité (entities are placed by their top-left
 		// corner, so add half a cell to reach the middle).
 		ISU.Coord eCenter = target.center();
 		ISU.Coord center = center(eCenter);
 
-		PixelCoordinate screen = view.worldToScreen(center);
+		PixelCoordinate screen = VIEW.worldToScreen(center);
 
 		if (screen == null) {
 			if (!FOLLOWING_LABEL_SHOULD_STAY) {
 				// Target is outside the view port: do not draw.
 				// TODO DUE TO THE BUG WITH THE GAME SIZE, LABEL DON'T SHOW CORRECTLY
 				// NOT A LABEL BUG, it's a viewport bug
-				setVisibility(false);
+				// setVisibility(false);
 			}
 			return;
 		} else {
