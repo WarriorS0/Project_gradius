@@ -223,9 +223,9 @@ public class GradiusMain implements Runnable {
 			private long nextEnemyDelay = 500; // Le premier ennemi arrive très vite (0.5s)
 			private long lastPowerSpawnTime = System.currentTimeMillis();
 			private int totalEnemiesSpawned = 0; // On part de 0 !
-			
+
 			/**
-			 * On fait en sorte que le dragon puisse spawn plusieurs fois dans la game 
+			 * On fait en sorte que le dragon puisse spawn plusieurs fois dans la game
 			 */
 			private Dragon currentDragon = null;
 			private long lastDragonTime = System.currentTimeMillis();
@@ -263,13 +263,13 @@ public class GradiusMain implements Runnable {
 
 				// Spawn du Dragon
 				boolean dragonAlive = currentDragon != null && currentDragon.getHead() != null
-				        && currentDragon.getHead().alive();
+						&& currentDragon.getHead().alive();
 				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= 20;
 				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
 				if (!dragonAlive && (firstReady || cooldownReady)) {
-				    currentDragon = spawnDragon(model, game, ship);
-				    lastDragonTime = now;
-				    firstDragonDone = true;
+					currentDragon = spawnDragon(model, game, ship);
+					lastDragonTime = now;
+					firstDragonDone = true;
 				}
 
 				// Spawn occasionnel de bonus Power (toutes les 15 secondes)
@@ -303,8 +303,8 @@ public class GradiusMain implements Runnable {
 		flShipMoves.setVisibility(false);
 		hud.add(flShipMoves);
 
-		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause", new PixelCoordinate(6, 12),
-				Colors.white, false);
+		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
+				new PixelCoordinate(6, 12), Colors.white, false);
 		hud.add(labelHelp);
 
 		Label labelFPS = new Label(() -> String.format(" FPS %s { min: %s; avg: %s; max: %s (last %ds) }",
@@ -451,21 +451,21 @@ public class GradiusMain implements Runnable {
 
 	private static Dragon spawnDragon(Model model, Game game, Ship ship) {
 		Dragon dragon = new Dragon(DRAGON_SEGMENTS);
- 
+
 		// On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le
 		// temps de se déplier
 		int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
- 
+
 		// Placé sous la ligne de sol (WORLD_H_CELLS - 4)
 		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
 		dragon.forceOrientation(270);
- 
+
 		// ATTENTION : On n'utilise PLUS model.add(dragon) ici !
 		// L'entité composée s'ajoute d'elle-même. Cela règle le bug de téléportation
 		// physique.
 		if (LOGGING)
 			logger.info("Boss Dragon généré (20 kills atteints) à X=" + spawnX);
- 
+
 		return dragon;
 	}
 
