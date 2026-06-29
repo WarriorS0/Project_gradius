@@ -13,7 +13,29 @@ public class ShipAvatar extends AnimationAvatar {
 		DASH(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(53, 13, 34, 18),
 				new SpriteSheetCuttingDimension(18, 13, 34, 18), new SpriteSheetCuttingDimension(158, 13, 34, 18),
 				new SpriteSheetCuttingDimension(123, 13, 34, 18) }),
+		// on rend l'anim de mort artificiellement plus longue. Grâce aux optimisations
+		// faites dans SpriteSheet on ne redécoupe pas la même image 400 fois, c'est
+		// donc actuellemnt très rapide et pas problématique de faire comme ça.
+		// Certe c'est un peu du bricolage, mais j'avais pas envie de refactoriser
+		// AnimationAvatar à nouveau juste pour autoriser un certain nombre de répétion
+		// d'une animation avant la mort au lieu d'une seule fois alors que je peux
+		// juste faire ça.
 		DEAD(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
 				new SpriteSheetCuttingDimension(161, 91, 18, 14) });
 
 		SpriteSheetCuttingDimension[] cuts;
@@ -40,8 +62,9 @@ public class ShipAvatar extends AnimationAvatar {
 				this.state = State.DEAD;
 				this.setCuts(State.DEAD.cuts);
 				this.setPlayOnce(true);
-				this.multY=2;
+				this.multY = 2;
 			}
+
 		} else {
 			if (dashing && this.state != State.DASH) {
 				this.setCuts(State.DASH.cuts);
