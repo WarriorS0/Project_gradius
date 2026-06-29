@@ -223,7 +223,14 @@ public class GradiusMain implements Runnable {
 			private long nextEnemyDelay = 500; // Le premier ennemi arrive très vite (0.5s)
 			private long lastPowerSpawnTime = System.currentTimeMillis();
 			private int totalEnemiesSpawned = 0; // On part de 0 !
-			private boolean dragonSpawned = false;
+			
+			/**
+			 * On fait en sorte que le dragon puisse spawn plusieurs fois dans la game 
+			 */
+			private Dragon currentDragon = null;
+			private long lastDragonTime = System.currentTimeMillis();
+			private static final long DRAGON_COOLDOWN_MS = 45_000; // ~45 s entre dragons
+			private boolean firstDragonDone = false;
 
 			@Override
 			public void tick(double elapsed_ms) {
@@ -234,7 +241,7 @@ public class GradiusMain implements Runnable {
 				for (Entity e : model.entities) {
 					if (e instanceof Enemy && e.alive()) {
 						int distBehind = (ship.position().x() - e.position().x() + WORLD_W_CELLS) % WORLD_W_CELLS;
-						if (distBehind > 15 && distBehind < 128) {
+						if (distBehind > 32 && distBehind < 128) {
 							e.kill();
 						} else {
 							aliveEnemies++;
@@ -254,10 +261,15 @@ public class GradiusMain implements Runnable {
 					nextEnemyDelay = 800 + (long) (Math.random() * 1700);
 				}
 
-				// Spawn du Dragon (Garanti après 20 apparitions d'ennemis)
-				if (totalEnemiesSpawned >= 20 && !dragonSpawned) {
-					spawnDragon(model, game, ship);
-					dragonSpawned = true;
+				// Spawn du Dragon
+				boolean dragonAlive = currentDragon != null && currentDragon.getHead() != null
+				        && currentDragon.getHead().alive();
+				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= 20;
+				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
+				if (!dragonAlive && (firstReady || cooldownReady)) {
+				    currentDragon = spawnDragon(model, game, ship);
+				    lastDragonTime = now;
+				    firstDragonDone = true;
 				}
 
 				// Spawn occasionnel de bonus Power (toutes les 15 secondes)
@@ -361,6 +373,7 @@ public class GradiusMain implements Runnable {
 		KeyManager km = new KeyManager();
 		km.bind(VirtualKeyCodes.VK_TAB, toggleDebug);
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
+		km.bind(VirtualKeyCodes.VK_M, () -> ShipStunt.toggleLaserSound());
 		km.addDelegate(new Controller(shipStunt));
 		canvas.set(km);
 
@@ -368,7 +381,7 @@ public class GradiusMain implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toggleDebug.run();
-				ShapeAvatar.drawShapes=showDebugValues;
+				ShapeAvatar.drawShapes = showDebugValues;
 				view.setDebugViewPort(showDebugValues);
 			} catch (Exception ex) {
 				if (LOGGING)
@@ -436,22 +449,24 @@ public class GradiusMain implements Runnable {
 		view.add(new PowerAvatar(power));
 	}
 
-	private static void spawnDragon(Model model, Game game, Ship ship) {
+	private static Dragon spawnDragon(Model model, Game game, Ship ship) {
 		Dragon dragon = new Dragon(DRAGON_SEGMENTS);
-
+ 
 		// On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le
 		// temps de se déplier
 		int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
-
+ 
 		// Placé sous la ligne de sol (WORLD_H_CELLS - 4)
 		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
 		dragon.forceOrientation(270);
-
+ 
 		// ATTENTION : On n'utilise PLUS model.add(dragon) ici !
 		// L'entité composée s'ajoute d'elle-même. Cela règle le bug de téléportation
 		// physique.
 		if (LOGGING)
 			logger.info("Boss Dragon généré (20 kills atteints) à X=" + spawnX);
+ 
+		return dragon;
 	}
 
 	// =========================================================================
