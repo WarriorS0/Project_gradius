@@ -37,6 +37,12 @@ public class ShapeAvatar extends Avatar {
 
 		g.setColor(colorShape);
 		g.drawRect(xTopLeft, yTopLeft, width, height);
+
+		double r = entity.size().x(); // radius de l'entité
+		double a = Math.toRadians(entity.orientation()); // un trait dans la direction de l'orientation
+
+		g.drawLine(xCenter, yCenter, (int) Math.round(xCenter + r * Math.cos(a)),
+				(int) Math.round(yCenter + r * Math.sin(a)));
 	}
 
 	@Override
