@@ -23,6 +23,7 @@ public abstract class DragonPartAvatar extends AnimationAvatar {
 		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), orientation_cuts, multX, multY);
 		this.deathAnimationStarted = false;
 		this.setCuts(orientation_cuts);
+		this.set_z_order(MAX_ZORDER-1);
 	}
 
 	@Override

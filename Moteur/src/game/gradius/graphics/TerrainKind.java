@@ -8,9 +8,9 @@ public enum TerrainKind {
 	BIG(new SpriteSheetCuttingDimension(24, 92, 1016, 316), 60.0, new Box[] { new Box(0.00, 1.00, 0.0, 0.30), // base,
 																												// full
 																												// width
-			new Box(0.30, 0.45, 0.0, 0.65), // left shoulder
-			new Box(0.42, 0.58, 0.0, 1.00), // central peak
-			new Box(0.55, 0.70, 0.0, 0.65)// right shoulder
+			new Box(0.22, 0.45, 0.0, 0.75), // left shoulder
+			new Box(0.48, 0.52, 0.0, 1.00), // central peak
+			new Box(0.55, 0.70, 0.0, 0.85)// right shoulder
 	}),
 
 	/** Medium mountain variant 1: base + central peak. */

@@ -60,5 +60,31 @@ public abstract class SpriteAvatar extends RessourceAvatar {
 		// check if need to show debug collision boxes
 		super.paint(g);
 	}
+	
+	protected void paintSprite(Graphics g) {
+		if (sprite == null) {
+			sprite = spriteSheet.getSprite(g, cut);
+		}
+ 
+		// si l'entité est morte ou n'a plus de centre, on skip
+		if (dead() || entity().center() == null) {
+			return;
+		}
+ 
+		// Draw the sprite
+		ISU.Coord coord = entity().center();
+		ISU.Dimension size = entity().size();
+ 
+		int width = Math.max(1, this.cmToPixel(size.x())) * multX;
+		int height = Math.max(1, this.cmToPixel(size.y())) * multY;
+ 
+		int xCenter = this.cmToPixel(coord.x());
+		int yCenter = this.cmToPixel(coord.y());
+ 
+		int xTopLeft = xCenter - width / 2;
+		int yTopLeft = yCenter - height / 2;
+ 
+		g.drawImage(sprite, xTopLeft, yTopLeft, width, height);
+	}
 
 }
