@@ -20,5 +20,20 @@ public class EnemyAvatar extends AnimationAvatar {
 		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS, 1, 1);
 		this.deathAnimationStarted=false;
 	}
+	
+	
+
+	@Override
+	public void updateAnimation(double delta_t) {
+		if (entity.dead()) {
+			if (!this.deathAnimationStarted) {
+				this.spriteSheet = SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH_DEATH);
+				this.deathAnimationStarted = true;
+				this.setCuts(DEATH_CUTS);
+				this.setPlayOnce(true); // on joue la mort qu'une fois et on reste sur la dernière frame
+			}
+		}
+		super.updateAnimation(delta_t);
+	}
 
 }
