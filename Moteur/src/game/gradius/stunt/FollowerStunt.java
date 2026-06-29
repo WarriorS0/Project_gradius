@@ -50,7 +50,7 @@ public class FollowerStunt extends Stunt {
 
 	@Override
 	protected void tick(double d) {
-		// Provoque la mort en chaîne de chaque partie du dragon (selon l'état du leader)
+		// Provoque la mort en chaîne de chaque followers (selon l'état du leader)
 		if (leaderEntity.dead() && deathCountdown < 0) {
 			deathCountdown = tickDelay;
 		}

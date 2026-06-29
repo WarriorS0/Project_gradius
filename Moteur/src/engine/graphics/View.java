@@ -1,14 +1,20 @@
 package engine.graphics;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import engine.geometry.ISU;
 import engine.graphics.avatars.Avatar;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.PixelCoordinate;
 import engine.move.Model.TickSystem;
+import engine.entity.Entity;
+import engine.geometry.Grid;
 import engine.move.ViewPort;
 import game.Game;
 import oop.graphics.Canvas;
@@ -18,9 +24,18 @@ import oop.graphics.Graphics.Colors;
 
 public class View implements TickSystem {
 
-	private final List<List<Avatar>> buckets;
+	private static final Game GAME;
+	static {
+		GAME = Game.game();
+	}
 
-	/** Total number of avatars across all buckets, kept in sync for callers. */
+	private final List<List<Avatar>> buckets;
+	private final Map<Entity, Avatar> byEntity;
+	private final List<List<Avatar>> entitylessAvatarsBucket;
+	private final List<List<Avatar>> visibleAvatarsBuckets;
+	private final Set<Entity> gathered;
+	private final Set<Avatar> dyingAvatars;
+
 	private int avatarCount;
 
 	private final ViewPort vp;
@@ -28,39 +43,22 @@ public class View implements TickSystem {
 
 	private Hud hud; // optionnal
 
-	/**
-	 * When true, the view zooms out to show the whole map and draws a rectangle
-	 * where the real view port currently is. The real view port keeps following its
-	 * target; only the rendering changes.
-	 */
 	private boolean debugViewPort = false;
 
-	/**
-	 * Enables or disables the view-port debug mode (whole-map overview with the
-	 * real view port drawn as a rectangle).
-	 *
-	 * @param on true to show the overview
-	 */
 	public void setDebugViewPort(boolean on) {
 		this.debugViewPort = on;
 	}
 
-	/**
-	 * Flips the view-port debug mode. Convenient for a key binding.
-	 */
 	public void toggleDebugViewPort() {
 		this.debugViewPort = !this.debugViewPort;
 	}
 
-	/**
-	 * @return whether the view-port debug overview is active
-	 */
 	public boolean isDebugViewPort() {
 		return debugViewPort;
 	}
 
 	/**
-	 * Couleur du ractangle du viewport
+	 * Couleur du rectangle du viewport
 	 */
 	private Color viewPortDebugColor = Colors.green;
 
@@ -69,32 +67,23 @@ public class View implements TickSystem {
 	 */
 	public static final int VIEWPORT_MARGIN_PX = 12;
 
-	/**
-	 * Optional background drawn in world space (cm), before the avatars, so it goes
-	 * through the same camera transform. May be null.
-	 */
 	private IBackground background;
 
-	/**
-	 * A drawing callback expressed in world coordinates (the same space avatars
-	 * paint in: cm times pixelPerCm). It is invoked with the camera transform
-	 * already installed.
-	 */
 	public static interface IBackground {
 		void paint(Graphics g);
 	}
 
 	/**
-	 * Sets a background painted in world space under the avatars, or null.
+	 * Sets a background painted under the avatars, or null.
 	 *
-	 * @param background the background callback, or null for none
+	 * @param background the background, or null for none
 	 */
 	public void setBackground(IBackground background) {
 		this.background = background;
 	}
 
 	/**
-	 * Attache un HUD à la vue ; il sera dessiné par-dessus la scène.
+	 * Attache un HUD à la vue, il sera dessiné par-dessus la scène.
 	 *
 	 * @param hud le HUD à dessiner, ou null pour aucun
 	 */
@@ -103,10 +92,17 @@ public class View implements TickSystem {
 	}
 
 	public View(ViewPort vp) {
+		this.byEntity = new HashMap<>();
+		this.gathered = new HashSet<>();
+		this.dyingAvatars = new HashSet<>();
 		this.vp = Objects.requireNonNull(vp, "view port cannot be null");
 		this.buckets = new ArrayList<>(Avatar.MAX_ZORDER + 1);
+		this.entitylessAvatarsBucket = new ArrayList<>(Avatar.MAX_ZORDER + 1);
+		this.visibleAvatarsBuckets = new ArrayList<>(Avatar.MAX_ZORDER + 1);
 		for (int z = Avatar.MIN_ZORDER; z <= Avatar.MAX_ZORDER; z++) {
 			this.buckets.add(new ArrayList<>());
+			this.entitylessAvatarsBucket.add(new ArrayList<>());
+			this.visibleAvatarsBuckets.add(new ArrayList<>());
 		}
 		this.avatarCount = 0;
 	}
@@ -158,6 +154,15 @@ public class View implements TickSystem {
 		bucket.add(avatar);
 		avatar.setView(this);
 		avatarCount++;
+
+		// Index by entity for grid-based render culling; entityless avatars go to a
+		// side list that is always painted.
+		Entity e = avatar.entity();
+		if (e != null) {
+			byEntity.put(e, avatar);
+		} else {
+			entitylessAvatarsBucket.get(clampZ(avatar.z_order())).add(avatar);
+		}
 	}
 
 	/**
@@ -170,6 +175,15 @@ public class View implements TickSystem {
 	public void remove(Avatar avatar) {
 		if (avatar == null) {
 			return;
+		}
+
+		dyingAvatars.remove(avatar);
+
+		Entity e = avatar.entity();
+		if (e != null) {
+			byEntity.remove(e);
+		} else {
+			entitylessAvatarsBucket.get(clampZ(avatar.z_order())).remove(avatar);
 		}
 
 		List<Avatar> bucket = buckets.get(clampZ(avatar.z_order()));
@@ -209,6 +223,12 @@ public class View implements TickSystem {
 			}
 		}
 		buckets.get(clampZ(avatar.z_order())).add(avatar);
+
+		// Mirror the move in the entityless side list if applicable.
+		if (avatar.entity() == null) {
+			entitylessAvatarsBucket.get(clampZ(oldZ_order)).remove(avatar);
+			entitylessAvatarsBucket.get(clampZ(avatar.z_order())).add(avatar);
+		}
 	}
 
 	/**
@@ -382,8 +402,6 @@ public class View implements TickSystem {
 			throw new RuntimeException("canvas.getWidth() <= 0 || canvas.getHeight() <= 0");
 		}
 
-		Game game = Game.game();
-
 		// Source unique de vérité pour l'étendue rendue partagée avec
 
 		// worldToScreen afin que les Labels se projettent exactement sur ce qui est
@@ -407,14 +425,18 @@ public class View implements TickSystem {
 		Object savedTransform = g.getTransform();
 		g.setClip(rect[0], rect[1], rect[2], rect[3]);
 
+		// Render broad phase: pick the avatars near the view port once, reused by
+		// every wrap pass below.
+		gatherVisible();
+
 		paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, 0, 0);
 
 		// Toric wrap-around
-		double worldW = game.width_cm;
-		double worldH = game.height_cm;
+		double worldW = GAME.width_cm;
+		double worldH = GAME.height_cm;
 
-		boolean wrapX = game.torusOnXaxis && renderOriginX + renderWidth > worldW;
-		boolean wrapY = game.torusOnYaxis && renderOriginY + renderHeight > worldH;
+		boolean wrapX = GAME.torusOnXaxis && renderOriginX + renderWidth > worldW;
+		boolean wrapY = GAME.torusOnYaxis && renderOriginY + renderHeight > worldH;
 
 		if (wrapX) {
 			paintScene(g, savedTransform, renderOriginX, renderOriginY, sx, sy, worldW, 0);
@@ -471,24 +493,83 @@ public class View implements TickSystem {
 		double tyPix = offsetY() - (renderOriginY - worldShiftY_cm) * sy;
 
 		g.translate((int) Math.round(txPix), (int) Math.round(tyPix));
-		g.scale(sx / Game.game().pixelPerCm, sy / Game.game().pixelPerCm);
+		g.scale(sx / Game.game().pixelPerCm, sy / GAME.pixelPerCm);
 
 		if (background != null) {
 			background.paint(g);
 		}
 
-		// Avatars are kept bucketed by z-order (see add()/onZOrderChanged()), so we
-		// paint layer by layer, low to high, and in insertion order within a layer.
-		// No per-frame allocation or sorting. Animation is advanced in Model.tick(),
-		// not here, so a late frame no longer makes animations jump.
+		// Paint only the avatars gathered as visible this frame (filled once per
+		// frame by gatherVisible(), shared across wrap passes), plus entityless
+		// avatars which the grid cannot locate. Layer by layer, insertion order.
 		for (int z = 0; z < buckets.size(); z++) {
-			List<Avatar> bucket = buckets.get(z);
-			for (int i = 0; i < bucket.size(); i++) {
-				Avatar avatar = bucket.get(i);
-				avatar.initImage(g); // each init image has the responsability to check to make sure it wasn't
-										// already initialized before (for performance)
-				avatar.paint(g);
+			List<Avatar> vis = visibleAvatarsBuckets.get(z);
+			for (int i = 0; i < vis.size(); i++) {
+				vis.get(i).paint(g);
 			}
+			List<Avatar> none = entitylessAvatarsBucket.get(z);
+			for (int i = 0; i < none.size(); i++) {
+				none.get(i).paint(g);
+			}
+		}
+	}
+
+	/**
+	 * Fills {@link #visibleAvatarsBuckets} with the avatars whose entity occupies a
+	 * grid cell overlapping the view port. This is the render broad phase: instead
+	 * of painting every avatar in the world (and letting each one cull itself), we
+	 * ask the grid which entities are near the camera and paint only those. Called
+	 * once per frame, before the wrap passes, since the visible world region is the
+	 * same for every pass (the toric shift is handled by the transform).
+	 */
+	private void gatherVisible() {
+		for (int z = 0; z < visibleAvatarsBuckets.size(); z++) {
+			visibleAvatarsBuckets.get(z).clear();
+		}
+		gathered.clear();
+
+		Grid grid = GAME.grid;
+		double cmPerCell = GAME.cmPerCell;
+
+		// Always cull to the REAL view port, even in debug overview, so debug mode
+		// shows only what the camera actually frames.
+		double originX = vp.originX();
+		double originY = vp.originY();
+		double rw = vp.width_cm();
+		double rh = vp.height_cm();
+
+		// View port rectangle in cell indices. A margin of one cell avoids popping
+		// for entities straddling the edge.
+		int minX = (int) Math.floor(originX / cmPerCell) - 1;
+		int maxX = (int) Math.floor((originX + rw) / cmPerCell) + 1;
+		int minY = (int) Math.floor(originY / cmPerCell) - 1;
+		int maxY = (int) Math.floor((originY + rh) / cmPerCell) + 1;
+
+		int gw = grid.width();
+		int gh = grid.height();
+
+		for (int cx = minX; cx <= maxX; cx++) {
+			// Wrap on the toric X axis so cells past the seam are still found.
+			int wx = ((cx % gw) + gw) % gw;
+			for (int cy = minY; cy <= maxY; cy++) {
+				int wy = ((cy % gh) + gh) % gh;
+
+				for (engine.entity.Entity e : grid.cellAt(wx, wy).entities()) {
+					if (!gathered.add(e)) {
+						continue; // entity spans several visible cells; gather once
+					}
+					Avatar a = byEntity.get(e);
+					if (a != null) {
+						visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+					}
+				}
+			}
+		}
+
+		// Dead-but-still-animating avatars have left the grid, so add them here so
+		// their death animation is painted to completion.
+		for (Avatar a : dyingAvatars) {
+			visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
 		}
 	}
 
@@ -508,7 +589,6 @@ public class View implements TickSystem {
 			double sx, double sy) {
 		g.setTransform(baseTransform);
 
-		Game game = Game.game();
 		Color previous = g.getColor();
 		g.setColor(viewPortDebugColor);
 
@@ -517,11 +597,11 @@ public class View implements TickSystem {
 
 		drawRectCm(g, renderOriginX, renderOriginY, vp.originX(), vp.originY(), vw, vh, sx, sy);
 
-		if (game.torusOnXaxis && vp.originX() + vw > game.width_cm) {
-			drawRectCm(g, renderOriginX, renderOriginY, vp.originX() - game.width_cm, vp.originY(), vw, vh, sx, sy);
+		if (GAME.torusOnXaxis && vp.originX() + vw > GAME.width_cm) {
+			drawRectCm(g, renderOriginX, renderOriginY, vp.originX() - GAME.width_cm, vp.originY(), vw, vh, sx, sy);
 		}
-		if (game.torusOnYaxis && vp.originY() + vh > game.height_cm) {
-			drawRectCm(g, renderOriginX, renderOriginY, vp.originX(), vp.originY() - game.height_cm, vw, vh, sx, sy);
+		if (GAME.torusOnYaxis && vp.originY() + vh > GAME.height_cm) {
+			drawRectCm(g, renderOriginX, renderOriginY, vp.originX(), vp.originY() - GAME.height_cm, vw, vh, sx, sy);
 		}
 
 		g.setColor(previous);
@@ -556,7 +636,20 @@ public class View implements TickSystem {
 	public void tick(double delta_t) {
 		List<Avatar> avatars = this.avatars();
 		for (int i = 0; i < avatars.size(); i++) {
-			avatars.get(i).updateAnimation(delta_t);
+			Avatar a = avatars.get(i);
+			a.updateAnimation(delta_t);
+
+			// Supprimer les avatars dont l'entité est morte et dont l'animation de mort est
+			// terminée (si il y en a une). L'entité lié à cette Avatar est retirée du
+			// modèle séparément. Cela permet d'avoir des Avatars qui terminent leur
+			// animation dont l'entité est déjà retirée du modèle.
+			if (a.isReadyToRemove()) {
+				dyingAvatars.remove(a);
+				remove(a);
+			} else if (a.dead()) {
+				// Pour permettre de continuer à dessiner des avatars dont l'entity serait morte
+				dyingAvatars.add(a);
+			}
 		}
 	}
 }

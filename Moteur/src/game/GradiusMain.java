@@ -21,6 +21,7 @@ import engine.graphics.Background;
 import engine.graphics.FpsManager;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.avatars.ShapeAvatar;
 import engine.graphics.hud.Anchor;
 import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
@@ -241,7 +242,7 @@ public class GradiusMain implements Runnable {
 					}
 				}
 
-				// 1. Spawn d'ennemis espacé et organique
+				// Spawn d'ennemis espacé et organique
 				if (now - lastEnemySpawnTime > nextEnemyDelay) {
 					if (aliveEnemies < 8) {
 						spawnOneEnemy(model, game, view, ship);
@@ -253,13 +254,13 @@ public class GradiusMain implements Runnable {
 					nextEnemyDelay = 800 + (long) (Math.random() * 1700);
 				}
 
-				// 2. Spawn du Dragon (Garanti après 20 apparitions d'ennemis)
+				// Spawn du Dragon (Garanti après 20 apparitions d'ennemis)
 				if (totalEnemiesSpawned >= 20 && !dragonSpawned) {
 					spawnDragon(model, game, ship);
 					dragonSpawned = true;
 				}
 
-				// 3. Spawn occasionnel de bonus Power (toutes les 15 secondes)
+				// Spawn occasionnel de bonus Power (toutes les 15 secondes)
 				if (now - lastPowerSpawnTime > 15000) {
 					spawnPower(model, game, view, ship);
 					lastPowerSpawnTime = now;
@@ -353,7 +354,7 @@ public class GradiusMain implements Runnable {
 			labelTick.setVisibility(showDebugValues);
 			flShipBehavior.setVisibility(showDebugValues);
 			flShipMoves.setVisibility(showDebugValues);
-			AnimationAvatar.debugCollision = showDebugValues;
+			AnimationAvatar.showHitboxes = showDebugValues;
 		};
 
 		// ── Clavier & Souris ──────────────────────────────────────────────────
@@ -367,6 +368,7 @@ public class GradiusMain implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toggleDebug.run();
+				ShapeAvatar.drawShapes=showDebugValues;
 				view.setDebugViewPort(showDebugValues);
 			} catch (Exception ex) {
 				if (LOGGING)

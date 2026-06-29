@@ -52,7 +52,7 @@ public class Game {
 		Game.game = this;
 		this.isu = new ISU(this);
 		this.grid = new Grid(this);
-		this.model = new Model(grid);
+		this.model = new Model(this);
 		ViewPort vp = new ViewPort(0, 0, w_ncell / 4 * cmPerCell, h_ncell * cmPerCell); // Toute la hauteur, mais 1/4 du
 																						// la longueur, car notre jeu
 																						// sera rès long mais pas haut.
@@ -87,7 +87,7 @@ public class Game {
 		Game.game = this;
 		this.isu = new ISU(this);
 		this.grid = new Grid(this);
-		this.model = new Model(grid);
+		this.model = new Model(this);
 		ViewPort vp = new ViewPort(0, 0, w_cm / 2, h_cm);
 		vp.rail(10, 0);
 		model.setViewPort(vp);

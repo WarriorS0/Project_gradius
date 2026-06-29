@@ -28,6 +28,24 @@ public class Rect extends Shape {
 		this.angle_degree = ((((this.angle_degree + angle_degree) % 360) + 360) % 360);
 	}
 
+	// ACCESSORS (for debug rendering)
+
+	public ISU.Coord center() {
+		return center;
+	}
+
+	public double halfWidth() {
+		return halfWidth;
+	}
+
+	public double halfHeight() {
+		return halfHeight;
+	}
+
+	public double angle_degree() {
+		return angle_degree;
+	}
+
 	// == INTERSECTION ==
 	public boolean intersects(iShape shape) {
 		return shape.intersects(this);

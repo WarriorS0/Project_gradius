@@ -60,6 +60,10 @@ public class Grid {
 		return grid[p.y_ncell][p.x_ncell];
 	}
 
+	public Grid.Cell cellAt(int x, int y) {
+		return grid[y][x];
+	}
+
 	public Cell occupy(Entity e, Position p) {
 		Cell cell = this.cellAt(p);
 

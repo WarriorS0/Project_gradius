@@ -63,6 +63,7 @@ public class Transition {
 			return false;
 		}
 
+		e.bot().lastAction(action);
 		e.bot().state(target);
 		return true;
 	}

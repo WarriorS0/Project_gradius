@@ -1,54 +1,48 @@
 package engine.graphics.avatars;
 
-import java.util.logging.Level;
-
 import engine.entity.Entity;
 import engine.geometry.ISU;
+import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 import oop.graphics.BufferedImage;
 import oop.graphics.Graphics;
 
 public abstract class SpriteAvatar extends RessourceAvatar {
 
+	private SpriteSheetCuttingDimension cut;
 	private BufferedImage sprite;
-	/**
-	 * sprite position in img
-	 */
-	int x, y, w, h;
 
-	protected SpriteAvatar(Entity entity, String imgPath, int multX, int multY) {
-		super(entity, imgPath, multX, multY);
+	protected SpriteAvatar(Entity entity, SpriteSheet spriteSheet, SpriteSheetCuttingDimension cut, int multX,
+			int multY) {
+		super(entity, spriteSheet, multX, multY);
+		this.setCut(cut);
 	}
 
-	protected void initImage(Graphics g, int x, int y, int w, int h) {
+	public SpriteSheetCuttingDimension getCut() {
+		return cut;
+	}
 
-		if (hasBeenInitialized)
-			return;
-		hasBeenInitialized = true;
+	public void setCut(SpriteSheetCuttingDimension cut) {
+		this.cut = cut;
+		this.sprite = null; // on met sprite à null comme ça au prochain coup de paint on recharge l'image
+							// selon le nouveau cut
+	}
 
-		if (LOGGING && INFO) {
-			logger.log(Level.INFO, "Init sprite avatar");
-		}
-		image = g.load(imagePath);
-		this.x = x;
-		this.y = y;
-		this.w = w;
-		this.h = h;
-		sprite = image.getSubimage(x, y, w, h);
+	public BufferedImage getSprite() {
+		return sprite;
 	}
 
 	@Override
 	public void paint(Graphics g) {
-		if (image == null || sprite == null) {
-			// initImage(g, x, y, w, h);
-			throw new IllegalStateException("Tried to paint a sprite avatar without initializing it before !");
+		if (sprite == null) {
+			sprite = spriteSheet.getSprite(g, cut);
 		}
 
+		// si l'entité est morte ou n'a plus de centre, on skip
 		if (dead() || entity().center() == null) {
 			return;
 		}
 
-		super.paint(g); // check if need to show debug collision boxes
-
+		// Draw the sprite
 		ISU.Coord coord = entity().center();
 		ISU.Dimension size = entity().size();
 
@@ -62,5 +56,9 @@ public abstract class SpriteAvatar extends RessourceAvatar {
 		int yTopLeft = yCenter - height / 2;
 
 		g.drawImage(sprite, xTopLeft, yTopLeft, width, height);
+
+		// check if need to show debug collision boxes
+		super.paint(g);
 	}
+
 }

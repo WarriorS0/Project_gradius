@@ -97,4 +97,8 @@ public class Bounding {
 		return boxes;
 	}
 
+	public Iterable<iShape> shapes() {
+		return boundings;
+	}
+
 }
