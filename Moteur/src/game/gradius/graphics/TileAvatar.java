@@ -2,6 +2,7 @@ package game.gradius.graphics;
 
 import engine.graphics.avatars.SpriteAvatar;
 import engine.graphics.avatars.SpriteSheet;
+import game.gradius.entity.Tile;
 import oop.graphics.Graphics;
 
 public class TileAvatar extends SpriteAvatar {

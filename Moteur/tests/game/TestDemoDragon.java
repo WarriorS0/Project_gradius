@@ -66,11 +66,11 @@ public class TestDemoDragon implements Runnable {
 		Hud hud = new Hud();
 
 		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
-				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white);
+				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white,true);
 		dragonDebugBehavior.setVisibility(false);
 		hud.add(dragonDebugBehavior);
 		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
-				new PixelCoordinate(0, 20), Colors.white);
+				new PixelCoordinate(0, 20), Colors.white,true);
 		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
 

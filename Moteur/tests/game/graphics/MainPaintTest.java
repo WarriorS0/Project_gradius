@@ -39,29 +39,20 @@ import game.gradius.entity.CannonSlot;
 import game.gradius.entity.Dragon;
 import game.gradius.entity.Enemy;
 
-import game.gradius.entity.Mandibule;
-import game.gradius.entity.MandibuleSlot;
-
 import game.gradius.entity.JetEngine;
 import game.gradius.entity.Ship;
+import game.gradius.entity.TerrainGenerator;
 import game.gradius.entity.Power;
 import game.gradius.entity.Obstacle;
 import game.gradius.graphics.ObstacleAvatar;
 import game.gradius.graphics.PowerAvatar;
-import game.gradius.graphics.BossAvatar;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
-
-import game.gradius.graphics.MandibuleBottomAvatar;
-import game.gradius.graphics.MandibuleTopAvatar;
 
 import game.gradius.graphics.JetEngineAvatar;
 
 import game.gradius.graphics.ShipAvatar;
-import game.gradius.graphics.TerrainGenerator;
 import game.gradius.spawn.ProjectileSpawner;
-import game.gradius.stunt.BasicStunt;
-import game.gradius.stunt.BossStunt;
 import game.gradius.stunt.ShipStunt;
 import oop.graphics.Canvas;
 import oop.graphics.Graphics;
@@ -115,8 +106,6 @@ public class MainPaintTest implements Runnable {
 		Runtime.shutdown();
 	}
 
-	private boolean showDebugValues;
-
 	public final int NB_LAST_TIME_PAINT_SAVED;
 	private final int[] ARRAY_LAST_TIME_PAINT_SAVED;
 	private int indexArrayTimePaint;
@@ -128,7 +117,6 @@ public class MainPaintTest implements Runnable {
 	int o1 = 1;
 	int o2 = 1;
 	private MainPaintTest() {
-		showDebugValues = false;
 		NB_LAST_TIME_PAINT_SAVED = 96;
 		ARRAY_LAST_TIME_PAINT_SAVED = new int[NB_LAST_TIME_PAINT_SAVED];
 		indexArrayTimePaint = 0;
@@ -202,14 +190,8 @@ public class MainPaintTest implements Runnable {
 		Enemy enemy = new Enemy();
 
 		//Boss
-		
-		Boss boss = new Boss() ;
+		Boss boss = new Boss(model.viewPort().getRailSpeedX_cm()) ;
 		place(boss,60, game.grid.height() / 2);
-		Mandibule m1 = new Mandibule(MandibuleSlot.TOP);
-		Mandibule m2 = new Mandibule(MandibuleSlot.BOTTOM);
-		
-		boss.attachMandibule(m1);
-		boss.attachMandibule(m2);
 		
 		// D'abord ajouter les entities au model
 		model.add(ship);
@@ -219,26 +201,16 @@ public class MainPaintTest implements Runnable {
 		model.add(obstacle);
 		model.add(jetengine);
 		model.add(enemy);
-		model.add(boss);
-		model.add(m1);
-		model.add(m2);
 		// Ensuite seulement créer le bot / stunt GAL
 		GALBot shipBot = new GALBot(ship);
-		GALBot bossBot = new GALBot(boss);
 		ship.bot(shipBot);
-		boss.bot(bossBot);
 
-		BossStunt bossStunt = new BossStunt(model, boss, List.of(m1,m2));
 		ShipStunt shipStunt = new ShipStunt(model, ship, List.of(topCannon, bottomCannon));
-
-		BasicStunt sm1 = new BasicStunt(model, m1);
-		BasicStunt sm2 = new BasicStunt(model, m2);
 		
 		shipStunt.setMaxLinearSpeed(70.0);
 
 		shipStunt.setMaxAngularSpeed(0.0);
 		shipStunt.setBaseLinearSpeed(10.0, 0.0);
-		bossStunt.setBaseLinearSpeed(10, 0);
 
 		Automaton shipAutomaton = loadAutomaton("src/game/gradius/gal/ship.gal", "Ship");
 		shipBot.set(shipAutomaton);
@@ -258,9 +230,6 @@ public class MainPaintTest implements Runnable {
 
 		view.add(new JetEngineAvatar(jetengine));
 		view.add(new EnemyAvatar(enemy));
-		view.add(new BossAvatar(boss));
-		view.add(new MandibuleTopAvatar(m1));
-		view.add(new MandibuleBottomAvatar(m2));
 		
 
 		TerrainGenerator terrain = new TerrainGenerator(model, view);
@@ -285,19 +254,19 @@ public class MainPaintTest implements Runnable {
 		hud.add(health);
 
 		FollowerLabel flShipDebugBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
-				new PixelCoordinate(0, -25), Colors.white);
+				new PixelCoordinate(0, -25), Colors.white,true);
 		flShipDebugBehavior.setVisibility(false);
 		hud.add(flShipDebugBehavior);
 		FollowerLabel flShipDebugMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
-				Colors.white);
+				Colors.white,true);
 		flShipDebugMoves.setVisibility(false);
 		hud.add(flShipDebugMoves);
 		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
-				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white);
+				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white,true);
 		dragonDebugBehavior.setVisibility(false);
 		hud.add(dragonDebugBehavior);
 		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
-				new PixelCoordinate(0, 20), Colors.white);
+				new PixelCoordinate(0, 20), Colors.white,true);
 		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
 
@@ -353,10 +322,6 @@ public class MainPaintTest implements Runnable {
 				view.paint(canvas, g);
 
 				
-				//boss.openMandibules();
-				sm1.setLinearSpeed(Game.game().isu.new Vector(10, 0));
-				sm2.setLinearSpeed(Game.game().isu.new Vector(10, 0));
-				
 				
 				fpsC.countFrame();
 
@@ -368,7 +333,7 @@ public class MainPaintTest implements Runnable {
 
 			@Override
 			public void revoked(Canvas canvas) {
-				System.exit(0); // safe exit
+				Runtime.shutdown();
 			}
 		});
 
@@ -376,15 +341,8 @@ public class MainPaintTest implements Runnable {
 
 			@Override
 			public void run() throws Exception {
-				showDebugValues = !showDebugValues;
-				labelFPS.setVisibility(showDebugValues);
-				labelPaintTime.setVisibility(showDebugValues);
-				labelTickTime.setVisibility(showDebugValues);
-				flShipDebugMoves.setVisibility(showDebugValues);
-				flShipDebugBehavior.setVisibility(showDebugValues);
-				dragonDebugBehavior.setVisibility(showDebugValues);
-				dragonDebugMoves.setVisibility(showDebugValues);
-				AnimationAvatar.showHitboxes = showDebugValues;
+				FollowerLabel.toggleDebugMode();
+				AnimationAvatar.showHitboxes = FollowerLabel.debugMode;
 			}
 
 		};
@@ -401,8 +359,7 @@ public class MainPaintTest implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toogleDebug.run();
-				view.setDebugViewPort(showDebugValues);
-				ShapeAvatar.drawShapes = showDebugValues;
+				ShapeAvatar.drawShapes = FollowerLabel.debugMode;
 			} catch (Exception e) {
 				logger.severe(e.getMessage());
 			}

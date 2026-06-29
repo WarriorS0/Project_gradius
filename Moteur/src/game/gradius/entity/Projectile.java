@@ -5,7 +5,6 @@ import engine.gal.arguments.Category;
 import engine.geometry.ISU;
 import engine.shape.Circle;
 import engine.shape.Rect;
-import game.Game;
 
 public class Projectile extends Entity {
 
@@ -31,19 +30,19 @@ public class Projectile extends Entity {
 			throw new IllegalArgumentException("type cannot be null");
 		}
 
-		double cell = Game.game().cmPerCell;
+		double cell = CM_PER_CELL;
 
 		this.type = type;
 		this.spawnCenter = center.mkCopy();
 
 		if (type == Type.BLUE_ORB) {
 			double diameter = ORB_MIN_DIAMETER_IN_CELL * cell;
-			setSize(isu.new Dimension(diameter, diameter));
+			setSize(ISU.new Dimension(diameter, diameter));
 		} else {
-			setSize(isu.new Dimension(cell, 0.6 * cell));
+			setSize(ISU.new Dimension(cell, 0.6 * cell));
 		}
 
-		setStep(isu.new Dimension(cell, cell));
+		setStep(ISU.new Dimension(cell, cell));
 		category(Category.Projectile);
 
 		place(center);
@@ -63,14 +62,14 @@ public class Projectile extends Entity {
 			return;
 		}
 
-		double cell = Game.game().cmPerCell;
+		double cell = CM_PER_CELL;
 		double minDiameter = ORB_MIN_DIAMETER_IN_CELL * cell;
 		double maxDiameter = ORB_MAX_DIAMETER_IN_CELL * cell;
 
 		double distance = spawnCenter.distanceTo(center());
 		double diameter = Math.min(maxDiameter, minDiameter + distance * ORB_GROWTH_RATIO);
 
-		setSize(isu.new Dimension(diameter, diameter));
+		setSize(ISU.new Dimension(diameter, diameter));
 		setBounding();
 		deploy();
 	}

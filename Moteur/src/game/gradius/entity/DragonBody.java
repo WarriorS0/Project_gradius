@@ -1,12 +1,11 @@
 package game.gradius.entity;
 
 import engine.shape.Circle;
-import game.Game;
 
 class DragonBody extends DragonPart {
 
 	public DragonBody() {
-		super("dragon_body", Game.game().isu.new Dimension(20, 20));
+		super("dragon_body", ISU.new Dimension(20, 20));
 	}
 
 	@Override

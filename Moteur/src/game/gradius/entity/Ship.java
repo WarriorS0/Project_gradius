@@ -4,7 +4,6 @@ import engine.entity.Entity;
 import engine.gal.PowerReceiver;
 import engine.gal.arguments.Category;
 import engine.shape.Rect;
-import game.Game;
 import oop.utils.SoundPlayer;
 
 import java.io.File;
@@ -36,7 +35,7 @@ public class Ship extends Entity implements PowerReceiver {
 
 	private boolean deathAnimationPlaying;
 	private double deathAnimationElapsedS;
-	
+
 	public boolean dashAnimationPlaying;
 	private double dashAnimationElapsedS;
 
@@ -67,13 +66,13 @@ public class Ship extends Entity implements PowerReceiver {
 	public Ship() {
 		super("Ship");
 
-		double cell = Game.game().cmPerCell;
+		double cell = CM_PER_CELL;
 
-		setSize(isu.new Dimension(4.0 * cell, 2.0 * cell));
-		setStep(isu.new Dimension(cell, cell));
+		setSize(ISU.new Dimension(4.0 * cell, 2.0 * cell));
+		setStep(ISU.new Dimension(cell, cell));
 		category(Category.Team);
 
-		place(grid.new Position(5, grid.height() / 2));
+		place(GRID.new Position(5, GRID.height() / 2));
 		Music.play(1);
 	}
 
@@ -152,7 +151,7 @@ public class Ship extends Entity implements PowerReceiver {
 
 		return Math.min(1.0, deathAnimationElapsedS / DEATH_ANIMATION_DURATION_S);
 	}
-	
+
 	public boolean dashAnimationPlaying() {
 		return dashAnimationPlaying;
 	}
@@ -175,7 +174,7 @@ public class Ship extends Entity implements PowerReceiver {
 		deathAnimationPlaying = true;
 		deathAnimationElapsedS = 0.0;
 
-		setLinearSpeed(isu.new Vector(0.0, 0.0));
+		setLinearSpeed(ISU.new Vector(0.0, 0.0));
 		setAngularSpeed(0.0);
 
 		retract();
@@ -189,16 +188,12 @@ public class Ship extends Entity implements PowerReceiver {
 		}
 		jetengine.kill();
 	}
-	
-	public void startDashAnimation() {
 
+	public void startDashAnimation() {
 
 		dashAnimationPlaying = true;
 		dashAnimationElapsedS = 0.0;
 
-		
-
-		
 		category(Category.Void);
 
 	}
@@ -218,9 +213,9 @@ public class Ship extends Entity implements PowerReceiver {
 	private void finishDashAnimation() {
 		dashAnimationPlaying = false;
 		category(Category.Team);
-		
+
 	}
-	
+
 	public void tickDashAnimation(double elapsed_s) {
 		if (!dashAnimationPlaying) {
 			return;

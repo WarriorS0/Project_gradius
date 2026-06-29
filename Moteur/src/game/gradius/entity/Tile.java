@@ -1,8 +1,9 @@
-package game.gradius.graphics;
+package game.gradius.entity;
 
 import engine.entity.Entity;
 import engine.gal.arguments.Category;
 import engine.shape.Rect;
+import game.gradius.graphics.TerrainKind;
 
 public class Tile extends Entity {
 
@@ -18,7 +19,7 @@ public class Tile extends Entity {
 		this.kind = kind;
 		this.topRow = topRow;
 
-		setSize(isu.new Dimension(kind.width_cm, kind.height_cm()));
+		setSize(ISU.new Dimension(kind.width_cm, kind.height_cm()));
 		category(Category.Obstacle);
 	}
 
@@ -54,7 +55,7 @@ public class Tile extends Entity {
 			// Top tile: anchored edge is the top (cy - h/2), inward is down.
 			double by = topRow ? (cy - h / 2.0) + midFromEdge : (cy + h / 2.0) - midFromEdge;
 
-			addBounding(new Rect(isu.new Coord(bx, by), isu.new Dimension(bw, bh), orientation()));
+			addBounding(new Rect(ISU.new Coord(bx, by), ISU.new Dimension(bw, bh), orientation()));
 		}
 	}
 }
