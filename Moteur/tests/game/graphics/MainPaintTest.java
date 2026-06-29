@@ -272,32 +272,32 @@ public class MainPaintTest implements Runnable {
 
 		Label labelDebug = new Label(
 				() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode. 'P' to pause the game.",
-				new PixelCoordinate(6, 12), Colors.white, false);
+				new PixelCoordinate(6, 12), Colors.white, false, false);
 		hud.add(labelDebug);
 		Label labelFPS = new Label(
 				() -> String.format(" FPS %s { min: %s; avg: %s ; max: %s (from the last %ds) } ",
 						fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(),
 						fpsC.getFormattedMaxFps(), fpsC.NB_LAST_FPS_SAVED),
-				new PixelCoordinate(12, 24), Colors.white, false);
+				new PixelCoordinate(12, 24), Colors.white, false,true);
 		labelFPS.setVisibility(false);
 		hud.add(labelFPS);
 		Label labelPaintTime = new Label(
 				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
 						dfTime.format(paintingTime), dfTime.format(minTime), dfTime.format(avgTime),
 						dfTime.format(maxTime), NB_LAST_TIME_PAINT_SAVED),
-				new PixelCoordinate(12, 36), Colors.white, false);
+				new PixelCoordinate(12, 36), Colors.white, false,true);
 		labelPaintTime.setVisibility(false);
 		hud.add(labelPaintTime);
 		Label labelTickTime = new Label(
 				() -> String.format(" TickTime:  %sms { min: %s ; avg: %s ; max: %s (from the last %d ticks) }",
 						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
 						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
-				new PixelCoordinate(12, 48), Colors.white, false);
+				new PixelCoordinate(12, 48), Colors.white, false,true);
 		labelTickTime.setVisibility(false);
 		hud.add(labelTickTime);
 
 		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
-				new PixelCoordinate(0, 0), Colors.white, true);
+				new PixelCoordinate(0, 0), Colors.white, true, false);
 		labelPause.setVisibility(false);
 		hud.add(labelPause);
 
@@ -341,8 +341,8 @@ public class MainPaintTest implements Runnable {
 
 			@Override
 			public void run() throws Exception {
-				FollowerLabel.toggleDebugMode();
-				AnimationAvatar.showHitboxes = FollowerLabel.debugMode;
+				Game.toggleDebugMode();
+				AnimationAvatar.showHitboxes = Game.debugMode;
 			}
 
 		};
@@ -359,7 +359,7 @@ public class MainPaintTest implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toogleDebug.run();
-				ShapeAvatar.drawShapes = FollowerLabel.debugMode;
+				ShapeAvatar.drawShapes = Game.debugMode;
 			} catch (Exception e) {
 				logger.severe(e.getMessage());
 			}

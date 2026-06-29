@@ -13,17 +13,11 @@ public class FollowerLabel extends Label implements IFollower {
 	protected static final double CM_PER_CELL;
 	protected static final View VIEW;
 	protected static final ISU ISU;
-	public static boolean debugMode;
 	static {
 		Game game = Game.game();
 		CM_PER_CELL = game.cmPerCell;
 		VIEW = game.view;
 		ISU = game.isu;
-		debugMode = false;
-	}
-
-	public static void toggleDebugMode() {
-		debugMode = !debugMode;
 	}
 
 	protected Entity target;
@@ -37,14 +31,13 @@ public class FollowerLabel extends Label implements IFollower {
 
 	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, Color color, boolean isDebug) {
 		this(text, target, offset, true, Label.DEFAULT_FONT_NAME, Label.DEFAULT_FONT_SIZE, Label.DEFAULT_FONT_STYLE,
-				color, true);
-		this.isDebug = isDebug;
+				color, true, isDebug);
 	}
 
 	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, boolean visible, String fontName,
-			int fontSize, int fontStyle, Color color, boolean centeredText) {
+			int fontSize, int fontStyle, Color color, boolean centeredText, boolean isDebug) {
 		super(text, new PixelCoordinate(0, 0), new PixelCoordinate(0, 0), visible, fontName, fontSize, fontStyle, color,
-				centeredText);
+				centeredText, isDebug);
 		this.target = target;
 		this.offset = offset;
 		this.lastPos = new PixelCoordinate(0, 0);
@@ -62,10 +55,6 @@ public class FollowerLabel extends Label implements IFollower {
 			// target shouldn't be null in the first place
 			this.mustBeDeleted = true;
 			return;
-		}
-
-		if (isDebug) {
-			this.setVisibility(debugMode);
 		}
 
 		// On vise le centre de l'entité (entities are placed by their top-left
@@ -88,6 +77,8 @@ public class FollowerLabel extends Label implements IFollower {
 		}
 
 		this.position = IHudElement.getNewPositionFromCurrentPositionAndOffset(lastPos, offset);
+
+		super.update(canvasWidth, canvasHeigh);// on check si on doit l'afficher si c'est un label de debug
 	}
 
 	/**

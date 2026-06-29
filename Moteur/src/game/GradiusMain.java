@@ -245,31 +245,31 @@ public class GradiusMain implements Runnable {
 		hud.add(bossMoves);
 
 		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
-				new PixelCoordinate(6, 12), Colors.white, false);
+				new PixelCoordinate(6, 12), Colors.white, false, false);
 		hud.add(labelHelp);
 
 		Label labelFPS = new Label(() -> String.format(" FPS %s { min: %s; avg: %s; max: %s (last %ds) }",
 				fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(), fpsC.getFormattedMaxFps(),
-				fpsC.NB_LAST_FPS_SAVED), new PixelCoordinate(12, 24), Colors.white, false);
+				fpsC.NB_LAST_FPS_SAVED), new PixelCoordinate(12, 24), Colors.white, false, true);
 		labelFPS.setVisibility(false);
 		hud.add(labelFPS);
 		Label labelPaintTime = new Label(
 				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
 						dfTime.format(timePaint), dfTime.format(minPaint), dfTime.format(avgPaint),
 						dfTime.format(maxPaint), NB_PAINT_SAMPLES),
-				new PixelCoordinate(12, 36), Colors.white, false);
+				new PixelCoordinate(12, 36), Colors.white, false, true);
 		labelPaintTime.setVisibility(false);
 		hud.add(labelPaintTime);
 		Label labelTick = new Label(
 				() -> String.format(" TickTime: %sms { min: %s; avg: %s; max: %s (last %d) }",
 						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
 						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
-				new PixelCoordinate(12, 48), Colors.white, false);
+				new PixelCoordinate(12, 48), Colors.white, false, true);
 		labelTick.setVisibility(false);
 		hud.add(labelTick);
 
 		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
-				new PixelCoordinate(0, 0), Colors.white, true);
+				new PixelCoordinate(0, 0), Colors.white, true, false);
 		labelPause.setVisibility(false);
 		hud.add(labelPause);
 
@@ -388,8 +388,8 @@ public class GradiusMain implements Runnable {
 
 		// ── Toggle debug ──────────────────────────────────────────────────────
 		Runnable toggleDebug = () -> {
-			FollowerLabel.toggleDebugMode();
-			AnimationAvatar.showHitboxes = FollowerLabel.debugMode;
+			Game.toggleDebugMode();
+			AnimationAvatar.showHitboxes = Game.debugMode;
 		};
 
 		// ── Clavier & Souris ──────────────────────────────────────────────────
@@ -408,7 +408,7 @@ public class GradiusMain implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toggleDebug.run();
-				ShapeAvatar.drawShapes = FollowerLabel.debugMode;
+				ShapeAvatar.drawShapes = Game.debugMode;
 			} catch (Exception ex) {
 				if (LOGGING)
 					logger.severe(ex.getMessage());

@@ -2,6 +2,7 @@ package engine.graphics.hud;
 
 import java.util.function.Supplier;
 
+import game.Game;
 import oop.graphics.Color;
 import oop.graphics.Font;
 import oop.graphics.Graphics;
@@ -10,6 +11,7 @@ public class Label implements ILabel {
 
 	private Supplier<String> text;
 	private boolean visible;
+	private boolean isDebug;
 
 	private String fontName;
 	private int fontStyle;
@@ -27,23 +29,24 @@ public class Label implements ILabel {
 
 	public Color color;
 
-	public Label(String text, PixelCoordinate position, Color color, boolean centeredText) {
-		this(text, position, true, DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, DEFAULT_FONT_STYLE, color, centeredText);
+	public Label(String text, PixelCoordinate position, Color color, boolean centeredText, boolean isDebug) {
+		this(text, position, true, DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, DEFAULT_FONT_STYLE, color, centeredText,
+				isDebug);
 	}
 
-	public Label(Supplier<String> text, PixelCoordinate position, Color color, boolean centeredText) {
+	public Label(Supplier<String> text, PixelCoordinate position, Color color, boolean centeredText, boolean isDebug) {
 		this(text, position, new PixelCoordinate(0, 0), true, DEFAULT_FONT_NAME, DEFAULT_FONT_SIZE, DEFAULT_FONT_STYLE,
-				color, centeredText);
+				color, centeredText, isDebug);
 	}
 
 	public Label(String text, PixelCoordinate position, boolean visible, String fontName, int fontSize, int fontStyle,
-			Color color, boolean centeredText) {
+			Color color, boolean centeredText, boolean isDebug) {
 		this(() -> text, position, new PixelCoordinate(0, 0), visible, fontName, fontSize, fontStyle, color,
-				centeredText);
+				centeredText, isDebug);
 	}
 
 	public Label(Supplier<String> text, PixelCoordinate position, PixelCoordinate offset, boolean visible,
-			String fontName, int fontSize, int fontStyle, Color color, boolean centeredText) {
+			String fontName, int fontSize, int fontStyle, Color color, boolean centeredText, boolean isDebug) {
 		this.text = text;
 		this.position = position;
 		this.visible = visible;
@@ -54,6 +57,7 @@ public class Label implements ILabel {
 		this.centeredText = centeredText;
 		this.mustBeDeleted = false;
 		this.offset = offset;
+		this.isDebug = isDebug;
 	}
 
 	@Override
@@ -102,6 +106,10 @@ public class Label implements ILabel {
 	@Override
 	public void update(int canvasWidth, int canvasHeigh) {
 		// pas besoin de maj la position d'un label immobile
+		// on rgarde unqiuement si on doit l'afficher si c'est un label de debug.
+		if (isDebug) {
+			this.setVisibility(Game.debugMode);
+		}
 	}
 
 	@Override

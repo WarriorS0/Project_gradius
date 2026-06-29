@@ -9,6 +9,12 @@ import engine.move.ViewPort;
 import java.io.PrintStream;
 
 public class Game {
+	
+	public static boolean debugMode = false;
+
+	public static void toggleDebugMode() {
+		debugMode=!debugMode;
+	}
 
 	// CONSTANT
 
@@ -109,4 +115,5 @@ public class Game {
 		ps.printf("\n width in cm = %f \n height in cm = %f\n width in cell = %d \n height in cell = %d", this.width_cm,
 				this.height_cm, this.width_ncell, this.height_ncell);
 	}
+
 }
