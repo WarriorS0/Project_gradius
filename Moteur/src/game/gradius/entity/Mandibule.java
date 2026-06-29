@@ -68,7 +68,7 @@ public class Mandibule extends Entity {
 
 		ISU.Dimension squareSize = ISU.new Dimension(side, side);
 
-		double curveAmplitude = h / 3.0;
+		double curveAmplitude = h / 4;
 
 		for (int i = 0; i < nbSquaresForCollision; i++) {
 			double t = (nbSquaresForCollision == 1) ? 0.0 : (double) i / (nbSquaresForCollision - 1);

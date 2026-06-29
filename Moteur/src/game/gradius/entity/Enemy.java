@@ -5,6 +5,8 @@ import engine.gal.arguments.Category;
 import engine.shape.Rect;
 
 public class Enemy extends Entity {
+	public static int SCORE_VALUE=1;
+	
 	public Enemy() {
 		super("Enemy");
 
