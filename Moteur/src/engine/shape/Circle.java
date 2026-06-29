@@ -16,6 +16,16 @@ public class Circle extends Shape {
 
 	}
 
+	// ACCESSORS (for debug rendering)
+
+	public ISU.Coord center() {
+		return center;
+	}
+
+	public double radius() {
+		return radius;
+	}
+
 	// INTERSECTION
 	@Override
 	public boolean intersects(Rect rect) {

@@ -2,6 +2,9 @@ package engine.graphics.avatars;
 
 import engine.entity.Entity;
 import engine.geometry.ISU;
+import engine.shape.Circle;
+import engine.shape.Rect;
+import engine.shape.iShape;
 import oop.graphics.Color;
 import oop.graphics.Graphics;
 import oop.graphics.Graphics.Colors;
@@ -10,14 +13,20 @@ public class ShapeAvatar extends Avatar {
 
 	public static final Color DEFAULT_BOX_COLOR = Colors.red;
 
+	public static final Color DEFAULT_SHAPE_COLOR = Colors.yellow;
+
+	public static boolean drawShapes = false;
+
 	protected ShapeAvatar(Entity entity, int multX, int multY) {
 		super(entity);
 		this.multX = multX;
 		this.multY = multY;
-		this.colorShape = DEFAULT_BOX_COLOR; // default Color
+		this.colorShape = DEFAULT_SHAPE_COLOR; // default Color
+		this.colorHitbox = DEFAULT_BOX_COLOR;
 	}
 
 	private final Color colorShape;
+	private final Color colorHitbox;
 
 	@Override
 	public void paint(Graphics g) {
@@ -35,12 +44,68 @@ public class ShapeAvatar extends Avatar {
 		int xTopLeft = xCenter - width / 2;
 		int yTopLeft = yCenter - height / 2;
 
-		g.setColor(colorShape);
+		if (drawShapes) {
+			drawHitboxShapes(g);
+		}
+
+		g.setColor(colorHitbox);
 		g.drawRect(xTopLeft, yTopLeft, width, height);
+
+		double r = Math.max(size.x(), size.y()); // radius de l'entité
+		double a = Math.toRadians(entity.orientation()); // un trait dans la direction de l'orientation
+
+		g.drawLine(xCenter, yCenter, (int) Math.round(xCenter + r * Math.cos(a)),
+				(int) Math.round(yCenter + r * Math.sin(a)));
+
 	}
 
 	@Override
 	public void updateAnimation(double delta_t) {
 		// no animation
+	}
+
+	private void drawHitboxShapes(Graphics g) {
+		g.setColor(colorShape);
+
+		for (iShape shape : entity.hitboxShapes()) {
+			if (shape instanceof Rect) {
+				drawRectShape(g, (Rect) shape);
+			} else if (shape instanceof Circle) {
+				drawCircleShape(g, (Circle) shape);
+			}
+		}
+	}
+
+	private void drawRectShape(Graphics g, Rect rect) {
+		ISU.Coord c = rect.center();
+		double hw = rect.halfWidth();
+		double hh = rect.halfHeight();
+		double angle = Math.toRadians(rect.angle_degree());
+		double cos = Math.cos(angle);
+		double sin = Math.sin(angle);
+		double[] lx = { -hw, hw, hw, -hw };
+		double[] ly = { -hh, -hh, hh, hh };
+
+		int[] xs = new int[4];
+		int[] ys = new int[4];
+		for (int i = 0; i < 4; i++) {
+			double wx = c.x() + lx[i] * cos - ly[i] * sin;
+			double wy = c.y() + lx[i] * sin + ly[i] * cos;
+			xs[i] = cmToPixel(wx);
+			ys[i] = cmToPixel(wy);
+		}
+		for (int i = 0; i < 4; i++) {
+			int j = (i + 1) % 4;
+			g.drawLine(xs[i], ys[i], xs[j], ys[j]);
+		}
+	}
+
+	private void drawCircleShape(Graphics g, Circle circle) {
+		ISU.Coord c = circle.center();
+		int cx = cmToPixel(c.x());
+		int cy = cmToPixel(c.y());
+		int rPix = Math.max(1, cmToPixel(circle.radius()));
+
+		g.drawOval(cx - rPix, cy - rPix, rPix * 2, rPix * 2);
 	}
 }

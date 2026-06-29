@@ -1,6 +1,7 @@
 package engine.gal;
 
 import engine.entity.Entity;
+import engine.gal.actions.iGALAction;
 import engine.gal.aut.Automaton;
 import engine.gal.aut.State;
 
@@ -13,6 +14,8 @@ public class Bot {
 
 	private State state;
 	private Entity impactor;
+
+	private iGALAction lastAction;
 
 	/**
 	 * @apiNote 0 <= life <= 3
@@ -75,6 +78,22 @@ public class Bot {
 
 	public void state(State state) {
 		this.state = state;
+	}
+
+	/**
+	 * @return the last action performed by the bot, or null if none yet
+	 */
+	public engine.gal.actions.iGALAction lastAction() {
+		return lastAction;
+	}
+
+	/**
+	 * Records the last action performed (called when a transition fires).
+	 *
+	 * @param action the action just executed
+	 */
+	public void lastAction(engine.gal.actions.iGALAction action) {
+		this.lastAction = action;
 	}
 
 	// HEALTH

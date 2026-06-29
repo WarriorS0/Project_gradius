@@ -167,6 +167,13 @@ public abstract class Entity {
 		return hitbox;
 	}
 
+	/**
+	 * @return the shapes composing this entity's hitbox, for debug rendering
+	 */
+	public Iterable<iShape> hitboxShapes() {
+		return hitbox.shapes();
+	}
+
 	public boolean alive() {
 		return alive;
 	}
@@ -316,99 +323,7 @@ public abstract class Entity {
 		this.hitbox.add(shape);
 	}
 
-	// =========================
-	// Deploy in grid
-	// =========================
-
-	public void deploy() {
-		// On calcule d'abord le footprint de la nouvelle cellule. Si elle correspond à celle du dernier
-		// déploiement, l'entité occupe toujours exactement les mêmes cellules : rien à faire. 
-		// Cela évite les opérations de retrait et d'occupation répétées dans le cas très courant des petits déplacements.
-		fillFootprint(scratchFootprint);
-
-		if (scratchFootprint.equals(cellFootprint)) {
-			return;
-		}
-
-		retract();
-
-		for (long packed : scratchFootprint) {
-			int x = (int) (packed >> 32);
-			int y = (int) packed;
-			occupy(grid.new Position(x, y));
-		}
-
-		Set<Long> tmp = cellFootprint;
-		cellFootprint = scratchFootprint;
-		scratchFootprint = tmp;
-	}
-
-	/**
-	 * Fills the given set with the packed (x,y) indices of every grid cell the
-	 * current hitbox covers, deduplicated across all bounding boxes.
-	 */
-	private void fillFootprint(Set<Long> out) {
-		out.clear();
-
-		for (iShape.Box box : this.hitbox.boundingBoxes()) {
-			int minX = toCellIndexMin(box.minX());
-			int maxX = toCellIndexMax(box.maxX());
-			int minY = toCellIndexMin(box.minY());
-			int maxY = toCellIndexMax(box.maxY());
-
-			for (int x = minX; x <= maxX; x++) {
-				for (int y = minY; y <= maxY; y++) {
-					out.add(((long) x << 32) | (y & 0xffffffffL));
-				}
-			}
-		}
-	}
-
-	private int toCellIndexMin(double coord_cm) {
-		double cmPerCell = Game.game().cmPerCell;
-		return (int) Math.floor(coord_cm / cmPerCell + 0.5 + EPSILON);
-	}
-
-	private int toCellIndexMax(double coord_cm) {
-		double cmPerCell = Game.game().cmPerCell;
-		return (int) Math.floor(coord_cm / cmPerCell + 0.5 - EPSILON);
-	}
-
-	private void occupy(Grid.Position position) {
-		Cell cell = this.grid.occupy(this, position);
-		this.occupied.add(cell);
-	}
-
-	public void retract() {
-		for (Cell cell : this.occupied) {
-			this.grid.retract(this, cell);
-		}
-
-		this.occupied.clear();
-		this.cellFootprint.clear();
-	}
-
-	// =========================
-	// Guards
-	// =========================
-
-	private void ensurePositionIsSet() {
-		if (position == null) {
-			throw new IllegalStateException("Entity position is not set");
-		}
-	}
-
-	private void ensureCenterIsSet() {
-		if (center == null) {
-			throw new IllegalStateException("Entity center is not set");
-		}
-	}
-
-	private void ensureStepIsSet() {
-		if (step == null) {
-			throw new IllegalStateException("Entity step is not set");
-		}
-	}
+	
 
 	// =========================
 	// GAL
@@ -457,11 +372,103 @@ public abstract class Entity {
 		if (this.bot != null && bot.state() != null) {
 			sb.append("State:");
 			sb.append(this.bot.state().mode());
-//			sb.append(" | Action:");
-//			sb.append(this.bot.state().mode());
+			sb.append(" | Action:");
+			sb.append(this.bot.lastAction() != null ? this.bot.lastAction().toString() : "none");
 		}
-
+ 
 		return sb.toString();
 	}
+	
+	
+	
+	// =========================
+		// Deploy in grid
+		// =========================
+
+		public void deploy() {
+			// On calcule d'abord le footprint de la nouvelle cellule. Si elle correspond à celle du dernier
+			// déploiement, l'entité occupe toujours exactement les mêmes cellules : rien à faire. 
+			// Cela évite les opérations de retrait et d'occupation répétées dans le cas très courant des petits déplacements.
+			fillFootprint(scratchFootprint);
+
+			if (scratchFootprint.equals(cellFootprint)) {
+				return;
+			}
+
+			retract();
+
+			for (long packed : scratchFootprint) {
+				int x = (int) (packed >> 32);
+				int y = (int) packed;
+				occupy(grid.new Position(x, y));
+			}
+
+			Set<Long> tmp = cellFootprint;
+			cellFootprint = scratchFootprint;
+			scratchFootprint = tmp;
+		}
+
+		private void fillFootprint(Set<Long> out) {
+			out.clear();
+
+			for (iShape.Box box : this.hitbox.boundingBoxes()) {
+				int minX = toCellIndexMin(box.minX());
+				int maxX = toCellIndexMax(box.maxX());
+				int minY = toCellIndexMin(box.minY());
+				int maxY = toCellIndexMax(box.maxY());
+
+				for (int x = minX; x <= maxX; x++) {
+					for (int y = minY; y <= maxY; y++) {
+						out.add(((long) x << 32) | (y & 0xffffffffL));
+					}
+				}
+			}
+		}
+
+		private int toCellIndexMin(double coord_cm) {
+			double cmPerCell = Game.game().cmPerCell;
+			return (int) Math.floor(coord_cm / cmPerCell + 0.5 + EPSILON);
+		}
+
+		private int toCellIndexMax(double coord_cm) {
+			double cmPerCell = Game.game().cmPerCell;
+			return (int) Math.floor(coord_cm / cmPerCell + 0.5 - EPSILON);
+		}
+
+		private void occupy(Grid.Position position) {
+			Cell cell = this.grid.occupy(this, position);
+			this.occupied.add(cell);
+		}
+
+		public void retract() {
+			for (Cell cell : this.occupied) {
+				this.grid.retract(this, cell);
+			}
+
+			this.occupied.clear();
+			this.cellFootprint.clear();
+		}
+
+		// =========================
+		// Guards
+		// =========================
+
+		private void ensurePositionIsSet() {
+			if (position == null) {
+				throw new IllegalStateException("Entity position is not set");
+			}
+		}
+
+		private void ensureCenterIsSet() {
+			if (center == null) {
+				throw new IllegalStateException("Entity center is not set");
+			}
+		}
+
+		private void ensureStepIsSet() {
+			if (step == null) {
+				throw new IllegalStateException("Entity step is not set");
+			}
+		}
 
 }
