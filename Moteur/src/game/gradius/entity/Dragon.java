@@ -8,7 +8,6 @@ import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
-import engine.graphics.avatars.Avatar;
 import gal.ast.AST;
 import gal.parser.Parser;
 import game.gradius.graphics.DragonBodyAvatar;
@@ -92,7 +91,8 @@ public class Dragon extends Entity {
 
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
 		VIEW.add(headAvatar);
-		headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
+		// headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
+		// z_order now set in constructor of DragonPartAvatar
 		LinkedList<MovementState> leaderHistory = headStunt.getHistory();
 		Entity previousPart = head;
 		for (int i = 0; i < nb_segments; i++) {
@@ -101,7 +101,7 @@ public class Dragon extends Entity {
 			MODEL.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
 			VIEW.add(bodyAvatar);
-			bodyAvatar.set_z_order(Avatar.MAX_ZORDER - i - 2);
+			bodyAvatar.set_z_order(Math.max(headAvatar.z_order() - i - 1, 0));
 			dragon_parts[dragon_parts_index++] = body;
 			previousPart = body;
 			leaderHistory = bodyStunt.getMyHistory();

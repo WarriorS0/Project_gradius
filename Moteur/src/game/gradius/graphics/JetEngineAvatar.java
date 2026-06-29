@@ -12,7 +12,7 @@ public class JetEngineAvatar extends AnimationAvatar {
 			new SpriteSheetCuttingDimension(5, 42, 12, 8) };
 
 	public JetEngineAvatar(Entity entity) {
-		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1);
+		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1, ZORDER_PLAYER+1);
 
 	}
 

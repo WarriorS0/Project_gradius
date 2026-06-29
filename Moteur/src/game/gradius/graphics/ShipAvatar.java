@@ -4,7 +4,6 @@ import engine.graphics.avatars.AnimationAvatar;
 import engine.graphics.avatars.SpriteSheet;
 import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 import game.gradius.entity.Ship;
-import oop.graphics.Graphics;
 
 public class ShipAvatar extends AnimationAvatar {
 	private static final String SPRITE_SHEET_PATH = "src/game/gradius/graphics/vic_viper.png";
@@ -28,30 +27,32 @@ public class ShipAvatar extends AnimationAvatar {
 	private State state;
 
 	public ShipAvatar(Ship ship) {
-		super(ship, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), State.LIVE.cuts, 1, 1);
+		super(ship, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), State.LIVE.cuts, 1, 1, ZORDER_PLAYER);
 		this.ship = ship;
 		this.state = State.LIVE;
 	}
 
 	@Override
-	public void paint(Graphics g) {
+	public void updateAnimation(double delta_t) {
 		boolean dashing = this.ship.dashAnimationPlaying();
-		
-		boolean dying = this.ship.deathAnimationPlaying() || this.ship.dead();
-		
-		if (dying && this.state != State.DEAD) {
-			this.setCuts(State.DEAD.cuts);
-			this.setPlayOnce(true);
-			this.state = State.DEAD;
-		} else if (dashing && !dying && this.state != State.DASH) {
-			this.setCuts(State.DASH.cuts);
-			this.setPlayOnce(false);
-			this.state = State.DASH;
-		} else if (!dashing && !dying && this.state != State.LIVE) {
-			this.setCuts(State.LIVE.cuts);
-			this.setPlayOnce(false);
-			this.state = State.LIVE;
+		if (this.ship.dead()) {
+			if (this.state != State.DEAD) {
+				this.state = State.DEAD;
+				this.setCuts(State.DEAD.cuts);
+				this.setPlayOnce(true);
+				this.multY=2;
+			}
+		} else {
+			if (dashing && this.state != State.DASH) {
+				this.setCuts(State.DASH.cuts);
+				this.setPlayOnce(false);
+				this.state = State.DASH;
+			} else if (!dashing && this.state != State.LIVE) {
+				this.setCuts(State.LIVE.cuts);
+				this.setPlayOnce(false);
+				this.state = State.LIVE;
+			}
 		}
-		super.paint(g);
+		super.updateAnimation(delta_t);
 	}
 }

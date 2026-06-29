@@ -31,8 +31,8 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	private boolean animationFinished;
 
 	protected AnimationAvatar(Entity entity, SpriteSheet spriteSheet, SpriteSheetCuttingDimension[] cuts, int multX,
-			int multY) {
-		super(entity, spriteSheet, multX, multY);
+			int multY, int z_order) {
+		super(entity, spriteSheet, multX, multY, z_order);
 		this.frameDurationS = DEFAULT_FRAME_DURATION_S;
 		this.setCuts(cuts);
 	}

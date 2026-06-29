@@ -16,8 +16,8 @@ abstract class RessourceAvatar extends ShapeAvatar {
 
 	protected SpriteSheet spriteSheet;
 
-	protected RessourceAvatar(Entity entity, SpriteSheet spriteSheet, int multX, int multY) {
-		super(entity, multX, multY);
+	protected RessourceAvatar(Entity entity, SpriteSheet spriteSheet, int multX, int multY, int z_order) {
+		super(entity, multX, multY, z_order);
 		this.spriteSheet = spriteSheet;
 	}
 

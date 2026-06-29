@@ -15,6 +15,8 @@ public class Game {
 	public static void toggleDebugMode() {
 		debugMode=!debugMode;
 	}
+	
+	public static int score = 0;
 
 	// CONSTANT
 

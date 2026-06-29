@@ -11,7 +11,7 @@ import oop.graphics.Graphics;
 public abstract class MandibuleAvatar extends SpriteAvatar {
 
 	protected MandibuleAvatar(Mandibule m, SpriteSheetCuttingDimension cut) {
-		super(m, SpriteSheet.getSpriteSheet("src/game/gradius/graphics/Boss.png"), cut, 1, 1);
+		super(m, SpriteSheet.getSpriteSheet("src/game/gradius/graphics/Boss.png"), cut, 1, 1, ZORDER_BOSS-1);
 	}
 
 	@Override

@@ -12,8 +12,8 @@ public abstract class SpriteAvatar extends RessourceAvatar {
 	private BufferedImage sprite;
 
 	protected SpriteAvatar(Entity entity, SpriteSheet spriteSheet, SpriteSheetCuttingDimension cut, int multX,
-			int multY) {
-		super(entity, spriteSheet, multX, multY);
+			int multY, int z_order) {
+		super(entity, spriteSheet, multX, multY, z_order);
 		this.setCut(cut);
 	}
 

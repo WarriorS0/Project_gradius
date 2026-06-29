@@ -172,7 +172,6 @@ public class View implements TickSystem {
 			return;
 		}
 		bucket.add(avatar);
-		avatar.setView(this);
 		avatarCount++;
 
 		// Index by entity for grid-based render culling; entityless avatars go to a
@@ -208,7 +207,6 @@ public class View implements TickSystem {
 
 		List<Avatar> bucket = buckets.get(clampZ(avatar.z_order()));
 		if (bucket.remove(avatar)) {
-			avatar.setView(null);
 			avatarCount--;
 			return;
 		}
@@ -216,7 +214,6 @@ public class View implements TickSystem {
 		// Fallback: avatar not where its z-order says it should be.
 		for (int z = 0; z < buckets.size(); z++) {
 			if (buckets.get(z).remove(avatar)) {
-				avatar.setView(null);
 				avatarCount--;
 				return;
 			}

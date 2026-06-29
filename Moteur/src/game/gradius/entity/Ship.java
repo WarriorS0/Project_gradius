@@ -30,11 +30,7 @@ public class Ship extends Entity implements PowerReceiver {
 	private static final double POWER_DURATION_S = 5.0;
 	private double powerRemainingS;
 
-	private static final double DEATH_ANIMATION_DURATION_S = 0.6;
 	private static final double DASH_ANIMATION_DURATION_S = 0.3;
-
-	private boolean deathAnimationPlaying;
-	private double deathAnimationElapsedS;
 
 	public boolean dashAnimationPlaying;
 	private double dashAnimationElapsedS;
@@ -124,55 +120,20 @@ public class Ship extends Entity implements PowerReceiver {
 	@Override
 	public void kill() {
 		if (Music != null) {
-			// 1. On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas
+			// On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas
 			// encore null)
 			Music.volume(-80F);
 
-			// 2. Ensuite, on demande l'arrêt du thread
+			// Ensuite, on demande l'arrêt du thread
 			Music.stop();
 		}
 
-		// 3. On lance le son de défaite et l'animation
+		// On lance le son de défaite et l'animation
 		if (GameOver != null) {
 			GameOver.play(1);
 		}
 
-		startDeathAnimation();
-	}
-
-	public boolean deathAnimationPlaying() {
-		return deathAnimationPlaying;
-	}
-
-	public double deathAnimationProgress() {
-		if (!deathAnimationPlaying) {
-			return 0.0;
-		}
-
-		return Math.min(1.0, deathAnimationElapsedS / DEATH_ANIMATION_DURATION_S);
-	}
-
-	public boolean dashAnimationPlaying() {
-		return dashAnimationPlaying;
-	}
-
-	public double dashAnimationProgress() {
-		if (!dashAnimationPlaying) {
-			return 0.0;
-		}
-
-		return Math.min(1.0, dashAnimationElapsedS / DASH_ANIMATION_DURATION_S);
-	}
-
-	public void startDeathAnimation() {
-		if (dead() || deathAnimationPlaying) {
-			return;
-		}
-
 		clearPower();
-
-		deathAnimationPlaying = true;
-		deathAnimationElapsedS = 0.0;
 
 		setLinearSpeed(ISU.new Vector(0.0, 0.0));
 		setAngularSpeed(0.0);
@@ -187,6 +148,19 @@ public class Ship extends Entity implements PowerReceiver {
 			}
 		}
 		jetengine.kill();
+		super.kill();
+	}
+
+	public boolean dashAnimationPlaying() {
+		return dashAnimationPlaying;
+	}
+
+	public double dashAnimationProgress() {
+		if (!dashAnimationPlaying) {
+			return 0.0;
+		}
+
+		return Math.min(1.0, dashAnimationElapsedS / DASH_ANIMATION_DURATION_S);
 	}
 
 	public void startDashAnimation() {
@@ -196,18 +170,6 @@ public class Ship extends Entity implements PowerReceiver {
 
 		category(Category.Void);
 
-	}
-
-	public void tickDeathAnimation(double elapsed_s) {
-		if (!deathAnimationPlaying) {
-			return;
-		}
-
-		deathAnimationElapsedS += elapsed_s;
-
-		if (deathAnimationElapsedS >= DEATH_ANIMATION_DURATION_S) {
-			finishDeathAnimation();
-		}
 	}
 
 	private void finishDashAnimation() {
@@ -226,11 +188,6 @@ public class Ship extends Entity implements PowerReceiver {
 		if (dashAnimationElapsedS >= DASH_ANIMATION_DURATION_S) {
 			finishDashAnimation();
 		}
-	}
-
-	private void finishDeathAnimation() {
-		deathAnimationPlaying = false;
-		super.kill();
 	}
 
 	// MOVEMENT
