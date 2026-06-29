@@ -4,6 +4,7 @@ import java.util.List;
 
 import engine.entity.Entity;
 import engine.move.Model;
+import game.gradius.entity.Ship;
 
 public class EnemyStunt extends BasicStunt {
 
@@ -13,7 +14,8 @@ public class EnemyStunt extends BasicStunt {
 
 	@Override
 	protected void collision(Entity other) {
-		entity.kill();
+		if (other.getClass() == Ship.class)
+			entity.kill();
 	}
 
 	@Override

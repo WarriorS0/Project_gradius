@@ -33,9 +33,6 @@ public class BossStunt extends CompositeGALStunt {
 		// faire un truc fonctionnel, actuellemnt ça se referme beaucoup trop vite.
 		// il faudrait pouvoir dire, on referme de 1 toute les secondes. Chaque tick
 		// c'est trop.
-		if(boss.openAmount>boss.minOpenAmount) {
-			boss.openAmount -= 0.01;
-		}
 	}
 
 	@Override

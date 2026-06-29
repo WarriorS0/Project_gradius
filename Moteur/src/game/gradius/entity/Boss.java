@@ -14,7 +14,7 @@ import game.gradius.stunt.BossStunt;
 import game.gradius.stunt.MandibuleStunt;
 
 public class Boss extends Entity {
-	private static final double STARTING_OPEN_AMOUNT = 5.3;
+	private static final double STARTING_OPEN_AMOUNT = 6;
 
 	private double base_speed;
 

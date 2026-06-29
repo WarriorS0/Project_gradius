@@ -80,7 +80,7 @@ public class Ship extends Entity implements PowerReceiver {
 	protected void setBounding() {
 		clearBounding();
 
-		addBounding(new Rect(center(), size(), orientation()));
+		addBounding(new Rect(center(), ISU.mkDimension(size(), 0.6), orientation()));
 	}
 
 	public void attachCannon(Cannon cannon) {
