@@ -68,6 +68,7 @@ public class ShapeAvatar extends Avatar {
 				(int) Math.round(yCenter + r * Math.sin(a)));
 
 	}
+	
 	protected void drawHitboxShapes(Graphics g) {
 		g.setColor(colorShape);
 

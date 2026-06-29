@@ -21,7 +21,7 @@ public class Boss extends Entity {
 	public final Mandibule mandibuleTop;
 	public final Mandibule mandibuleBottom;
 	public double openAmount;
-	private double maxOpenAmount;
+	public double maxOpenAmount;
 	public double minOpenAmount;
 
 	public Boss(double speed) {
@@ -136,21 +136,20 @@ public class Boss extends Entity {
 	}
 
 	public void collisionsWithMandibule() {
-		//les mandibules doivent se refermer petit à petit automatiquement
-		// le joueur ne peut attaquer le boss que quand les mandibules sont ouvertes.
-		if (openAmount < this.maxOpenAmount)
-			this.openAmount += 0.1;
-		else {
-			this.openAmount = maxOpenAmount;
-		}
-		
-		//ça ne marche pas.
-		this.updateOrientation(mandibuleTop);
-		this.updateOrientation(mandibuleBottom);
+		// on ne gère plus l'ouverture ainsi, l'ouverture et la fermeture doivent maintenant être des "phases" boss.
+//		if (openAmount < this.maxOpenAmount)
+//			this.openAmount += 0.1;
+//		else {
+//			this.openAmount = maxOpenAmount;
+//		}
+//		
+//		//ça ne marche pas.
+//		this.updateOrientation(mandibuleTop);
+//		this.updateOrientation(mandibuleBottom);
 	}
 
-	private void updateOrientation(Mandibule m) {
-		m.setOrientation(this.orientation()+(openAmount-STARTING_OPEN_AMOUNT));
-	}
+//	private void updateOrientation(Mandibule m) {
+//		m.setOrientation(this.orientation()+(openAmount-STARTING_OPEN_AMOUNT));
+//	}
 
 }

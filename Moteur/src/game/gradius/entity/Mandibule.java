@@ -7,7 +7,7 @@ import engine.shape.Rect;
 
 public class Mandibule extends Entity {
 
-	private static final int NB_DIAGONAL_SEGMENTS = 16;
+	private int nbSquaresForCollision;
 
 	public final boolean isTop;
 
@@ -23,6 +23,9 @@ public class Mandibule extends Entity {
 		category(Category.Adversary);
 
 		place(GRID.new Position(5, GRID.height() / 2));
+
+		nbSquaresForCollision = 16; // doit être un nombre positif >=1. Détermine la précision des collisions de la
+									// mandibule.
 	}
 
 	public Boss owner() {
@@ -46,7 +49,8 @@ public class Mandibule extends Entity {
 		// The sprite only fills a thin diagonal of the size box, not the whole
 		// rectangle. So instead of one big rect, we can add several smaller rectangles
 		// at the diagonal.
-		double side = h / (NB_DIAGONAL_SEGMENTS/2);
+		// Attention! C'est plus une courbe en cloche qu'une diagonale parfaite.
+		double side = h / (nbSquaresForCollision / 2);
 
 		double localStartX = -w / 2.0 + side / 2.0;
 		double localEndX = w / 2.0 - side / 2.0;
@@ -59,12 +63,22 @@ public class Mandibule extends Entity {
 
 		ISU.Dimension squareSize = ISU.new Dimension(side, side);
 
-		for (int i = 0; i < NB_DIAGONAL_SEGMENTS; i++) {
-			@SuppressWarnings("unused")
-			double t = (NB_DIAGONAL_SEGMENTS == 1) ? 0.0 : (double) i / (NB_DIAGONAL_SEGMENTS - 1);
+		double curveAmplitude = h / 3.0;
+
+		for (int i = 0; i < nbSquaresForCollision; i++) {
+			double t = (nbSquaresForCollision == 1) ? 0.0 : (double) i / (nbSquaresForCollision - 1);
 
 			double lx = localStartX + t * (localEndX - localStartX);
 			double ly = localStartY + t * (localEndY - localStartY);
+
+			// Calcul de l'offset en cloche
+			double curveOffset = Math.sin(t * Math.PI) * curveAmplitude;
+
+			if (isTop) {
+				ly -= curveOffset;
+			} else {
+				ly += curveOffset;
+			}
 
 			double wx = cx + lx * cos - ly * sin;
 			double wy = cy + lx * sin + ly * cos;
