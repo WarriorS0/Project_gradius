@@ -8,22 +8,22 @@ public enum TerrainKind {
 	BIG(new SpriteSheetCuttingDimension(24, 92, 1016, 316), 60.0, new Box[] { new Box(0.00, 1.00, 0.0, 0.30), // base,
 																												// full
 																												// width
-			new Box(0.30, 0.45, 0.0, 0.65), // left shoulder
-			new Box(0.42, 0.58, 0.0, 1.00), // central peak
-			new Box(0.55, 0.70, 0.0, 0.65)// right shoulder
+			new Box(0.22, 0.48, 0.0, 0.75), // left shoulder
+			new Box(0.48, 0.56, 0.0, 0.98), // central peak
+			new Box(0.56, 0.80, 0.0, 0.60)// right shoulder
 	}),
 
 	/** Medium mountain variant 1: base + central peak. */
 	MEDIUM_1(new SpriteSheetCuttingDimension(27, 508, 294, 118), 24.0,
-			new Box[] { new Box(0.00, 1.00, 0.0, 0.30), new Box(0.40, 0.60, 0.0, 1.00) }),
+			new Box[] { new Box(0.00, 1.00, 0.0, 0.30), new Box(0.40, 0.60, 0.0, 0.98) }),
 
 	/** Medium mountain variant 2: base + central peak. */
 	MEDIUM_2(new SpriteSheetCuttingDimension(360, 508, 330, 116), 24.0,
-			new Box[] { new Box(0.00, 1.00, 0.0, 0.30), new Box(0.40, 0.60, 0.0, 1.00) }),
+			new Box[] { new Box(0.00, 1.00, 0.0, 0.30), new Box(0.40, 0.60, 0.0, 0.98) }),
 
 	/** Medium mountain variant 3: base + central peak. */
 	MEDIUM_3(new SpriteSheetCuttingDimension(717, 544, 318, 80), 24.0,
-			new Box[] { new Box(0.00, 1.00, 0.0, 0.30), new Box(0.35, 0.65, 0.0, 1.00) }),
+			new Box[] { new Box(0.00, 1.00, 0.0, 0.30), new Box(0.35, 0.65, 0.0, 0.98) }),
 
 	/** Flat ground: just a base (one single full box). */
 	FLAT(new SpriteSheetCuttingDimension(24, 676, 320, 26), 24.0, new Box[] { new Box(0.00, 1.00, 0.0, 1.00) });

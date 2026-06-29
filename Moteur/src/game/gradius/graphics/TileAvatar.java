@@ -13,12 +13,17 @@ public class TileAvatar extends SpriteAvatar {
 	public TileAvatar(Tile tile) {
 		super(tile, SpriteSheet.getSpriteSheet(SPRITESHEET_PATH), tile.kind().cut, 1, 1);
 		this.tile = tile;
+		this.set_z_order(MAX_ZORDER);
 	}
 
 	@Override
 	public void paint(Graphics g) {
 		if (tile.center() == null) {
 			return;
+		}
+		
+		if (SpriteAvatar.showHitboxes) {
+			paintHitbox(g);
 		}
 
 		if (!tile.isTopRow()) {
@@ -32,7 +37,7 @@ public class TileAvatar extends SpriteAvatar {
 		g.translate(0, yCenter);
 		g.scale(1, -1);
 		g.translate(0, -yCenter);
-		super.paint(g);
+		paintSprite(g);
 		g.setTransform(saved);
 	}
 }

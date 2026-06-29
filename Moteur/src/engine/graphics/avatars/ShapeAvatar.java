@@ -25,11 +25,25 @@ public class ShapeAvatar extends Avatar {
 		this.colorHitbox = DEFAULT_BOX_COLOR;
 	}
 
-	private final Color colorShape;
-	private final Color colorHitbox;
+	protected final Color colorShape;
+	protected final Color colorHitbox;
 
 	@Override
 	public void paint(Graphics g) {
+		paintHitbox(g);
+	}
+
+	@Override
+	public void updateAnimation(double delta_t) {
+		// no animation
+	}
+
+
+	public void paintHitbox(Graphics g) {
+
+		if (drawShapes) {
+			drawHitboxShapes(g);
+		}
 
 		ISU.Coord coord = entity.center();
 
@@ -44,27 +58,17 @@ public class ShapeAvatar extends Avatar {
 		int xTopLeft = xCenter - width / 2;
 		int yTopLeft = yCenter - height / 2;
 
-		if (drawShapes) {
-			drawHitboxShapes(g);
-		}
-
 		g.setColor(colorHitbox);
 		g.drawRect(xTopLeft, yTopLeft, width, height);
 
-		double r = Math.max(size.x(), size.y()); // radius de l'entité
+		double r = entity.size().x(); // radius de l'entité
 		double a = Math.toRadians(entity.orientation()); // un trait dans la direction de l'orientation
 
 		g.drawLine(xCenter, yCenter, (int) Math.round(xCenter + r * Math.cos(a)),
 				(int) Math.round(yCenter + r * Math.sin(a)));
 
 	}
-
-	@Override
-	public void updateAnimation(double delta_t) {
-		// no animation
-	}
-
-	private void drawHitboxShapes(Graphics g) {
+	protected void drawHitboxShapes(Graphics g) {
 		g.setColor(colorShape);
 
 		for (iShape shape : entity.hitboxShapes()) {
@@ -76,7 +80,7 @@ public class ShapeAvatar extends Avatar {
 		}
 	}
 
-	private void drawRectShape(Graphics g, Rect rect) {
+	protected void drawRectShape(Graphics g, Rect rect) {
 		ISU.Coord c = rect.center();
 		double hw = rect.halfWidth();
 		double hh = rect.halfHeight();
@@ -100,7 +104,7 @@ public class ShapeAvatar extends Avatar {
 		}
 	}
 
-	private void drawCircleShape(Graphics g, Circle circle) {
+	protected void drawCircleShape(Graphics g, Circle circle) {
 		ISU.Coord c = circle.center();
 		int cx = cmToPixel(c.x());
 		int cy = cmToPixel(c.y());

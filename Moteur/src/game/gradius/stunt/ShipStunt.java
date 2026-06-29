@@ -29,6 +29,8 @@ public class ShipStunt extends CompositeGALStunt {
 
 	private static SoundPlayer laserPlayer;
 
+	public static boolean shouldPlayLaserSound = false;
+
 	static {
 		// LOGGER
 		logger = LoggerManager.getLogger(ShipStunt.class.getName());
@@ -47,6 +49,10 @@ public class ShipStunt extends CompositeGALStunt {
 			if (LOGGING)
 				logger.severe(String.format("Erreur chargement son laser : %s", e.getMessage()));
 		}
+	}
+
+	public static void toggleLaserSound() {
+		shouldPlayLaserSound = !shouldPlayLaserSound;
 	}
 
 	private Ship ship; // on stocke direct le ship plutôt que Entity
@@ -133,7 +139,7 @@ public class ShipStunt extends CompositeGALStunt {
 		double current_time = System.currentTimeMillis();
 		elapsed = current_time - last_time;
 		if (elapsed > expected_time) {
-			if (laserPlayer != null) {
+			if (laserPlayer != null && shouldPlayLaserSound) {
 				laserPlayer.play(1); // TODO cause de perte de fps somehow, sans ça lag bcp moins
 			}
 			projectileSpawner().spawnFrom(entity, direction, intensity);
