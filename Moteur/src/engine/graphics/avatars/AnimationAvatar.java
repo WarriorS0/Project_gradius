@@ -125,9 +125,6 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 			return;
 		}
 
-		// check if need to show debug collision boxes
-		super.paint(g);
-
 		// draw animation
 		BufferedImage frame = frames[frameIndex];
 
@@ -144,5 +141,8 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 		int yTopLeft = yCenter - height / 2;
 
 		g.drawImage(frame, xTopLeft, yTopLeft, width, height);
+
+		// check if need to show debug collision boxes
+		super.paint(g);
 	}
 }
