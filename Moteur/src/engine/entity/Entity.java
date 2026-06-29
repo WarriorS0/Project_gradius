@@ -457,10 +457,10 @@ public abstract class Entity {
 		if (this.bot != null && bot.state() != null) {
 			sb.append("State:");
 			sb.append(this.bot.state().mode());
-//			sb.append(" | Action:");
-//			sb.append(this.bot.state().mode());
+			sb.append(" | Action:");
+			sb.append(this.bot.lastAction() != null ? this.bot.lastAction().toString() : "none");
 		}
-
+ 
 		return sb.toString();
 	}
 

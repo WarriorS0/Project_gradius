@@ -34,4 +34,9 @@ public abstract class GALAction implements iGALAction {
 	@Override
 	public abstract boolean exec(Entity e);
 
+	@Override
+	public String toString() {
+		return getClass().getSimpleName();
+	}
+
 }

@@ -44,4 +44,11 @@ public class SequenceAction implements iGALAction {
 	public List<iGALAction> actions() {
 		return Collections.unmodifiableList(actions);
 	}
+
+	@Override
+	public String toString() {
+		return actions.toString();
+	}
+	
+	
 }
