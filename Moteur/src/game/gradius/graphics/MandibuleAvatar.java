@@ -43,7 +43,9 @@ public abstract class MandibuleAvatar extends SpriteAvatar {
 		g.drawImage(sprite, -width / 2, -height / 2, width, height);
 		g.setTransform(saved);
 
-		paintHitbox(g);
+		if (showHitboxes) {
+			paintHitbox(g);
+		}
 	}
 
 }
