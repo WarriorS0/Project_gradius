@@ -54,8 +54,11 @@ public abstract class Entity {
 	private boolean alive;
 
 	private Bounding hitbox;
+
+	private boolean boundingNeedToBeRebuild = true;
 	private final Set<Cell> occupied;
 
+	//optimizations d'Entity
 	private Set<Long> cellFootprint;
 	private Set<Long> scratchFootprint;
 
@@ -89,10 +92,12 @@ public abstract class Entity {
 	public void setSize(Grid.Dimension dimension) {
 		Objects.requireNonNull(dimension, "dimension cannot be null");
 		this.size = dimension.toISUDimension();
+		this.boundingNeedToBeRebuild = true;
 	}
 
 	public void setSize(ISU.Dimension dimension) {
 		this.size = Objects.requireNonNull(dimension, "dimension cannot be null");
+		this.boundingNeedToBeRebuild = true;
 	}
 
 	public void setStep(ISU.Dimension step) {
@@ -101,13 +106,13 @@ public abstract class Entity {
 
 	public void place(Grid.Position position) {
 		setPosition(position);
-		setBounding();
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
 	public void place(ISU.Coord center) {
 		setCoord(center);
-		setBounding();
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
@@ -121,11 +126,22 @@ public abstract class Entity {
 
 	protected void setPosition(Grid.Position position) {
 		this.position = Objects.requireNonNull(position, "position cannot be null");
-		this.center = position.toISUCoord();
+		ISU.Coord newCenter = position.toISUCoord();
+		// New center object: the shared reference the shapes hold is now stale.
+		if (newCenter != this.center) {
+			this.boundingNeedToBeRebuild = true;
+		}
+		this.center = newCenter;
 	}
 
 	protected void setCoord(ISU.Coord center) {
-		this.center = Objects.requireNonNull(center, "center cannot be null");
+		Objects.requireNonNull(center, "center cannot be null");
+		// Only a replacement of the center object breaks the shapes' shared
+		// reference; an in-place mutation (same object) keeps them in sync.
+		if (center != this.center) {
+			this.boundingNeedToBeRebuild = true;
+		}
+		this.center = center;
 		this.position = center.toGridPosition();
 	}
 
@@ -144,7 +160,7 @@ public abstract class Entity {
 		}
 
 		this.alive = true;
-		setBounding();
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
@@ -225,7 +241,7 @@ public abstract class Entity {
 		position.translate(v);
 		setPosition(position);
 
-		setBounding();
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
@@ -236,7 +252,7 @@ public abstract class Entity {
 		center.translate(v);
 		setCoord(center);
 
-		setBounding();
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
@@ -252,7 +268,8 @@ public abstract class Entity {
 	public void turn(double angle_degree) {
 		this.orientation_degree = normalizeAngle(this.orientation_degree + angle_degree);
 
-		setBounding();
+		this.boundingNeedToBeRebuild = true; // orientation changed: Rect angles are baked in
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
@@ -265,7 +282,7 @@ public abstract class Entity {
 
 		return angle;
 	}
-	
+
 	public void setOrientation(double angleDegree) {
 		this.orientation_degree = normalizeAngle(angleDegree);
 	}
@@ -273,7 +290,8 @@ public abstract class Entity {
 	public void forceOrientation(double angleDegree) {
 		this.orientation_degree = normalizeAngle(angleDegree);
 
-		setBounding();
+		this.boundingNeedToBeRebuild = true; // orientation changed
+		rebuildBoundingIfNeeded();
 		deploy();
 	}
 
@@ -341,6 +359,19 @@ public abstract class Entity {
 	 * Les sous-classes doivent définir leur propre hitbox ici.
 	 */
 	protected abstract void setBounding();
+
+	/**
+	 * Rebuilds the hitbox shapes only if they are stale (size/orientation changed,
+	 * or the center reference was replaced). Otherwise the existing shapes still
+	 * track the entity (their center is the same object the entity mutates in
+	 * place), so we save the per-frame cost of recreating every shape.
+	 */
+	private void rebuildBoundingIfNeeded() {
+		if (boundingNeedToBeRebuild) {
+			setBounding();
+			boundingNeedToBeRebuild = false;
+		}
+	}
 
 	protected void clearBounding() {
 		this.hitbox = new Bounding();
@@ -411,9 +442,8 @@ public abstract class Entity {
 
 	public void deploy() {
 		// On calcule d'abord le footprint de la nouvelle cellule. Si elle correspond à
-		// celle du dernier
-		// déploiement, l'entité occupe toujours exactement les mêmes cellules : rien à
-		// faire.
+		// celle du dernier déploiement, l'entité occupe toujours exactement les mêmes
+		// cellules : rien à faire.
 		// Cela évite les opérations de retrait et d'occupation répétées dans le cas
 		// très courant des petits déplacements.
 		fillFootprint(scratchFootprint);
