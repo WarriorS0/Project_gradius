@@ -14,11 +14,11 @@ import engine.gal.GALBot;
 import engine.gal.arguments.Category;
 import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
-import engine.geometry.ISU.Vector;
 import engine.graphics.FpsManager;
 import engine.graphics.Background;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.avatars.ShapeAvatar;
 import engine.graphics.hud.Anchor;
 import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
@@ -52,7 +52,7 @@ import game.gradius.graphics.BossAvatar;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
 
-import game.gradius.graphics.MandibuleBotAvatar;
+import game.gradius.graphics.MandibuleBottomAvatar;
 import game.gradius.graphics.MandibuleTopAvatar;
 
 import game.gradius.graphics.JetEngineAvatar;
@@ -260,7 +260,7 @@ public class MainPaintTest implements Runnable {
 		view.add(new EnemyAvatar(enemy));
 		view.add(new BossAvatar(boss));
 		view.add(new MandibuleTopAvatar(m1));
-		view.add(new MandibuleBotAvatar(m2));
+		view.add(new MandibuleBottomAvatar(m2));
 		
 
 		TerrainGenerator terrain = new TerrainGenerator(model, view);
@@ -402,6 +402,7 @@ public class MainPaintTest implements Runnable {
 			try {
 				toogleDebug.run();
 				view.setDebugViewPort(showDebugValues);
+				ShapeAvatar.drawShapes = showDebugValues;
 			} catch (Exception e) {
 				logger.severe(e.getMessage());
 			}
