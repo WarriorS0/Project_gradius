@@ -36,15 +36,20 @@ public class ShipAvatar extends AnimationAvatar {
 	@Override
 	public void paint(Graphics g) {
 		boolean dashing = this.ship.dashAnimationPlaying();
-		boolean dying = this.ship.deathAnimationPlaying();
-		if (dashing && this.state != State.DASH) {
-			this.setCuts(State.DASH.cuts);
-			this.state = State.DASH;
-		} else if (dying && this.state != State.DEAD) {
+		
+		boolean dying = this.ship.deathAnimationPlaying() || this.ship.dead();
+		
+		if (dying && this.state != State.DEAD) {
 			this.setCuts(State.DEAD.cuts);
+			this.setPlayOnce(true);
 			this.state = State.DEAD;
+		} else if (dashing && !dying && this.state != State.DASH) {
+			this.setCuts(State.DASH.cuts);
+			this.setPlayOnce(false);
+			this.state = State.DASH;
 		} else if (!dashing && !dying && this.state != State.LIVE) {
 			this.setCuts(State.LIVE.cuts);
+			this.setPlayOnce(false);
 			this.state = State.LIVE;
 		}
 		super.paint(g);

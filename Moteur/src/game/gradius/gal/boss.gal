@@ -1,0 +1,21 @@
+Boss(Starting) {
+
+* (Starting)
+| True ? Protect(4000) :(Fighting)
+
+* (Fighting)
+| Struck(Projectile) ? Hit(1) :(LifeCheck)
+| Timer ? Protect(3000) :(Blocking)
+| True ? Throw(F) :(Fighting)
+
+* (LifeCheck)
+| Life(0) ? Explode :(Dead)
+| True ? :(Fighting)
+
+* (Blocking)
+| Timer ? Protect(4000) :(Fighting)
+| True ? :(Blocking)
+
+* (Dead)
+| True ? Rest :(Dead)
+}

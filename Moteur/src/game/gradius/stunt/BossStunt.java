@@ -4,6 +4,7 @@ import java.util.List;
 
 import engine.entity.Entity;
 import engine.gal.CompositeGALStunt;
+import engine.gal.arguments.Direction;
 import engine.move.Model;
 import game.gradius.entity.Boss;
 import game.gradius.entity.Mandibule;
@@ -26,13 +27,37 @@ public class BossStunt extends CompositeGALStunt {
 		super.tick(elapsed_s);
 		if (model.viewPort() != null)
 			model.viewPort().confine(entity);
+
+		// Ease the jaws open (attack) or closed (defense) based on the GAL phase,
+		// then reposition the mandibles so their offset and orientation follow the
+		// new openAmount.
+		boss.updateMandibules(elapsed_s);
+
 		mt.placeRelativeTo(boss);
 		mb.placeRelativeTo(boss);
+	}
 
-		// se referme progressivement, voir pour utiliser le delta (elapsed_s) pour
-		// faire un truc fonctionnel, actuellemnt ça se referme beaucoup trop vite.
-		// il faudrait pouvoir dire, on referme de 1 toute les secondes. Chaque tick
-		// c'est trop.
+	@Override
+	public boolean startThrowing(Direction direction, double intensity) {
+		System.out.println("PEW!");
+		if (projectileSpawner() == null) {
+			System.out.println("projectileSpawner is null !");
+			return false;
+		}
+
+		double current_time = System.currentTimeMillis();
+		elapsed = current_time - last_time;
+		if (elapsed > expected_time) {
+
+			projectileSpawner().spawnFrom(entity, direction, intensity);
+			for (Entity subEntity : subEntities) {
+				if (!subEntity.dead()) {
+					projectileSpawner().spawnFrom(subEntity, direction, intensity);
+				}
+			}
+			last_time = current_time;
+		}
+		return true;
 	}
 
 	@Override

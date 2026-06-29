@@ -3,9 +3,13 @@ package game.gradius.entity;
 import engine.entity.Entity;
 import engine.gal.GALBot;
 import engine.gal.arguments.Category;
+import engine.gal.aut.AST2Aut;
+import engine.gal.aut.Automaton;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
 import engine.shape.Circle;
+import gal.ast.AST;
+import gal.parser.Parser;
 import game.gradius.graphics.BossAvatar;
 import game.gradius.graphics.MandibuleBottomAvatar;
 import game.gradius.graphics.MandibuleTopAvatar;
@@ -14,7 +18,7 @@ import game.gradius.stunt.BossStunt;
 import game.gradius.stunt.MandibuleStunt;
 
 public class Boss extends Entity {
-	private static final double STARTING_OPEN_AMOUNT = 6;
+	private static final double OPEN_AMOUNT_FOR_GOOD_CLOSE = 3;
 
 	private double base_speed;
 
@@ -36,9 +40,10 @@ public class Boss extends Entity {
 		mandibuleTop = new Mandibule(this, true);
 		mandibuleBottom = new Mandibule(this, false);
 
-		this.openAmount = STARTING_OPEN_AMOUNT;
-		this.minOpenAmount = this.openAmount;
-		this.maxOpenAmount = this.openAmount;
+		this.openAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE;
+		this.minOpenAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE; // fully closed
+		this.maxOpenAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE; // pas la valeur définitive de maxOpenAmount, celle-ci est vraiment
+													// set dans le setBounding
 
 		// boss.openMandibules();
 		MODEL.add(mandibuleTop);
@@ -54,6 +59,8 @@ public class Boss extends Entity {
 
 		GALBot bossBot = new GALBot(this);
 		this.bot(bossBot);
+		Automaton bossAutomaton = loadAutomaton("src/game/gradius/gal/boss.gal", "Boss");
+		bossBot.set(bossAutomaton);
 
 		mandibuleTop.placeRelativeTo(this);
 		mandibuleBottom.placeRelativeTo(this);
@@ -70,7 +77,7 @@ public class Boss extends Entity {
 
 		setSize(ISU.new Dimension(40 * CM_PER_CELL, 30.0 * CM_PER_CELL));
 		addBounding(new Circle(center(), size().y() / 2));
-		this.maxOpenAmount = size().y() / 16;
+		this.maxOpenAmount = size().y() / 12;
 	}
 
 //	public void openMandibules() {
@@ -136,20 +143,51 @@ public class Boss extends Entity {
 	}
 
 	public void collisionsWithMandibule() {
-		// on ne gère plus l'ouverture ainsi, l'ouverture et la fermeture doivent maintenant être des "phases" boss.
-//		if (openAmount < this.maxOpenAmount)
-//			this.openAmount += 0.1;
-//		else {
-//			this.openAmount = maxOpenAmount;
-//		}
-//		
-//		//ça ne marche pas.
-//		this.updateOrientation(mandibuleTop);
-//		this.updateOrientation(mandibuleBottom);
+		// on prévient le boss quand ses mandibules sont attaqué.
+		// TODO pas utilisé pour l'instant
 	}
 
-//	private void updateOrientation(Mandibule m) {
-//		m.setOrientation(this.orientation()+(openAmount-STARTING_OPEN_AMOUNT));
-//	}
+	private static Automaton loadAutomaton(String galFilePath, String automatonName) {
+		try {
+			AST ast = Parser.from_file(galFilePath);
+			AST2Aut converter = new AST2Aut(ast);
+
+			for (Automaton automaton : converter.getAutomata()) {
+				if (automaton.name().equals(automatonName)) {
+					return automaton;
+				}
+			}
+
+			throw new IllegalArgumentException("Automaton not found: " + automatonName);
+		} catch (Exception e) {
+			throw new RuntimeException("Cannot load GAL automaton from: " + galFilePath, e);
+		}
+	}
+
+	/**
+	 * @return true si le boss est dans le state d'attaque, false si il est dans le
+	 *         state defense.
+	 */
+	public boolean isAttacking() {
+		if (bot() == null || bot().state() == null) {
+			return false;
+		}
+		// Le state d'attaque est "Fighting" dans boss.gal.
+		return "Fighting".equals(bot().state().mode().toString());
+	}
+
+	/** À quel vitesse les mandibules s'ouvrent ou se ferment */
+	private static final double OPEN_SPEED_PER_S = 12.0;
+
+	public void updateMandibules(double elapsed_s) {
+		double target = isAttacking() ? maxOpenAmount : minOpenAmount;
+		double step = OPEN_SPEED_PER_S * elapsed_s;
+
+		if (openAmount < target) {
+			openAmount = Math.min(target, openAmount + step);
+		} else if (openAmount > target) {
+			openAmount = Math.max(target, openAmount - step);
+		}
+	}
 
 }

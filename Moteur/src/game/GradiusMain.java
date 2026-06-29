@@ -201,10 +201,9 @@ public class GradiusMain implements Runnable {
 
 		Automaton shipAutomaton = loadAutomaton("src/game/gradius/gal/ship.gal", "Ship");
 		shipBot.set(shipAutomaton);
-		
 
-		//Boss
-		Boss boss = new Boss(model.viewPort().getRailSpeedX_cm()) ;
+		// Boss
+		Boss boss = new Boss(model.viewPort().getRailSpeedX_cm());
 		boss.place(game.grid.new Position(60, game.grid.height() / 2));
 
 		view.add(new ShipAvatar(ship));
@@ -230,12 +229,20 @@ public class GradiusMain implements Runnable {
 		hud.add(health);
 
 		FollowerLabel flShipBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
-				new PixelCoordinate(0, -25), Colors.white,true);
+				new PixelCoordinate(0, -25), Colors.white, true);
 		hud.add(flShipBehavior);
 
 		FollowerLabel flShipMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
-				Colors.white,true);
+				Colors.white, true);
 		hud.add(flShipMoves);
+
+		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,
+				new PixelCoordinate(0, -25), Colors.white, true);
+		hud.add(bossBehavior);
+
+		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
+				Colors.white, true);
+		hud.add(bossMoves);
 
 		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
 				new PixelCoordinate(6, 12), Colors.white, false);
@@ -334,11 +341,12 @@ public class GradiusMain implements Runnable {
 				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
 				if (!dragonAlive && (firstReady || cooldownReady)) {
 					currentDragon = spawnDragon(model, game, ship);
-					FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> currentDragon.getHead().debugInfoBehavior(), currentDragon.getHead(),
-							new PixelCoordinate(0, -25), Colors.white,true);
+					FollowerLabel dragonDebugBehavior = new FollowerLabel(
+							() -> currentDragon.getHead().debugInfoBehavior(), currentDragon.getHead(),
+							new PixelCoordinate(0, -25), Colors.white, true);
 					hud.add(dragonDebugBehavior);
-					FollowerLabel dragonDebugMoves = new FollowerLabel(() -> currentDragon.getHead().debugInfoMove(), currentDragon.getHead(),
-							new PixelCoordinate(0, 20), Colors.white,true);
+					FollowerLabel dragonDebugMoves = new FollowerLabel(() -> currentDragon.getHead().debugInfoMove(),
+							currentDragon.getHead(), new PixelCoordinate(0, 20), Colors.white, true);
 					hud.add(dragonDebugMoves);
 					firstDragonDone = true;
 				}
@@ -380,9 +388,7 @@ public class GradiusMain implements Runnable {
 
 		// ── Toggle debug ──────────────────────────────────────────────────────
 		Runnable toggleDebug = () -> {
-			System.out.println("BEFORE "+FollowerLabel.debugMode);
 			FollowerLabel.toggleDebugMode();
-			System.out.println("AFTER "+FollowerLabel.debugMode);
 			AnimationAvatar.showHitboxes = FollowerLabel.debugMode;
 		};
 

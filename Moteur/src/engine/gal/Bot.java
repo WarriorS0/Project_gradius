@@ -32,7 +32,7 @@ public class Bot {
 		}
 
 		this.entity = entity;
-		this.life = 3;
+		this.life = 1;
 		this.timer_ms = 0.0;
 	}
 

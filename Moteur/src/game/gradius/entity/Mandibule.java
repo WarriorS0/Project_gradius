@@ -9,6 +9,8 @@ public class Mandibule extends Entity {
 
 	private int nbSquaresForCollision;
 
+	private static final double OPEN_DEGREES_PER_UNIT = 3.0;
+
 	public final boolean isTop;
 
 	protected Boss owner;
@@ -33,6 +35,9 @@ public class Mandibule extends Entity {
 	}
 
 	public void placeRelativeTo(Entity anchor) {
+		double openDegrees = owner.openAmount * OPEN_DEGREES_PER_UNIT;
+		setOrientation(isTop ? openDegrees : -openDegrees);
+
 		this.placeRelativeTo(anchor, -16 * CM_PER_CELL,
 				isTop ? -owner.openAmount * CM_PER_CELL : owner.openAmount * CM_PER_CELL);
 	}

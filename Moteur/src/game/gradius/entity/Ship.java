@@ -178,7 +178,7 @@ public class Ship extends Entity implements PowerReceiver {
 		setAngularSpeed(0.0);
 
 		retract();
-		clearBounding();
+		
 		category(Category.Void);
 
 		for (Cannon cannon : cannons) {
