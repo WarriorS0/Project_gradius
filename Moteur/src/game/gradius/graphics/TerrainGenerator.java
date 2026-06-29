@@ -11,33 +11,20 @@ import engine.move.Model.TickSystem;
 import engine.move.ViewPort;
 import game.Game;
 
-/**
- * Builds the tunnel terrain as a random sequence of {@link Tile} obstacles along
- * the top and bottom world edges.
- *
- * Two modes, selected by {@link #MODE}:
- * <ul>
- * <li>ALL_AT_ONCE: the whole world width is filled once at {@link #generate()};
- * the player loops over the same terrain (the world is a torus on X).</li>
- * <li>STREAMING: terrain is produced just ahead of the advancing view port and
- * removed once it has scrolled out behind, registered as a per-frame system so
- * it follows the camera. Gives the illusion of endless fresh terrain.</li>
- * </ul>
- */
-public class TerrainGenerator implements TickSystem{
+public class TerrainGenerator implements TickSystem {
 
 	public enum Mode {
-		ALL_AT_ONCE, STREAMING
+		ALL_AT_ONCE, CONTINUOUS
 	}
 
 	/**
 	 * Generation mode. Switch here between full upfront generation and streaming.
 	 */
-	public static final Mode MODE = Mode.STREAMING;
+	public static final Mode MODE = Mode.CONTINUOUS;
 
 	/**
-	 * How far ahead of the view port's right edge terrain is generated, in cm.
-	 * A margin beyond the view port avoids popping at the edge.
+	 * How far ahead of the view port's right edge terrain is generated, in cm. A
+	 * margin beyond the view port avoids popping at the edge.
 	 */
 	public static final double LOOKAHEAD_CM = 30.0;
 
@@ -92,15 +79,15 @@ public class TerrainGenerator implements TickSystem{
 	}
 
 	/**
-	 * Sets up the terrain according to the MODE. In ALL_AT_ONCE it fills the
-	 * world immediately; in STREAMING it seeds the visible span and registers a
-	 * per-frame system on the model.
+	 * Sets up the terrain according to the MODE. In ALL_AT_ONCE it fills the world
+	 * immediately; in CONTINUOUS it seeds the visible span and registers a per-frame
+	 * system on the model.
 	 */
 	public void generate() {
 		// Terrain ignores terrain for collisions.
 		Category.setInteraction(Category.Obstacle, Category.Obstacle, false);
 
-		if (MODE == Mode.ALL_AT_ONCE) {
+		if (MODE == Mode.CONTINUOUS) {
 			Game game = Game.game();
 			fillWholeRow(game.width_cm, game.height_cm, true);
 			fillWholeRow(game.width_cm, game.height_cm, false);
@@ -124,7 +111,7 @@ public class TerrainGenerator implements TickSystem{
 	}
 
 	// =========================
-	// STREAMING
+	// CONTINUOUS
 	// =========================
 
 	/**
@@ -157,9 +144,9 @@ public class TerrainGenerator implements TickSystem{
 	}
 
 	/**
-	 * Returns the absolute X of the wrapped origin, chosen in the period closest
-	 * to (and not far behind) the current cursor, so absolute cursors keep
-	 * increasing as the camera loops around the torus.
+	 * Returns the absolute X of the wrapped origin, chosen in the period closest to
+	 * (and not far behind) the current cursor, so absolute cursors keep increasing
+	 * as the camera loops around the torus.
 	 */
 	private double alignAhead(double wrappedOrigin, double cursorAbs, double worldW) {
 		// Candidate absolute positions equivalent to wrappedOrigin: ... + k*worldW.
@@ -206,10 +193,10 @@ public class TerrainGenerator implements TickSystem{
 		Tile tile = new Tile(kind, topRow);
 		tile.place(Game.game().isu.new Coord(centerX, centerY));
 		model.add(tile);
-		view.add(new TileAvatar(tile, model.viewPort()));
+		view.add(new TileAvatar(tile));
 	}
 
-	/** Spawn for STREAMING: place at wrapped X but track absolute span. */
+	/** Spawn for CONTINUOUS: place at wrapped X but track absolute span. */
 	private Live spawnTileAbs(TerrainKind kind, double leftAbs, double worldH, boolean topRow) {
 		double h = kind.height_cm();
 		double worldW = Game.game().width_cm;
@@ -221,7 +208,7 @@ public class TerrainGenerator implements TickSystem{
 		Tile tile = new Tile(kind, topRow);
 		tile.place(Game.game().isu.new Coord(centerXWrapped, centerY));
 		model.add(tile);
-		TileAvatar avatar = new TileAvatar(tile, model.viewPort());
+		TileAvatar avatar = new TileAvatar(tile);
 		view.add(avatar);
 
 		return new Live(tile, avatar, leftAbs, leftAbs + kind.width_cm);

@@ -1,7 +1,6 @@
 package engine.graphics.avatars;
 
 import engine.entity.Entity;
-import oop.graphics.BufferedImage;
 import oop.graphics.Graphics;
 
 /**
@@ -13,40 +12,23 @@ import oop.graphics.Graphics;
  */
 abstract class RessourceAvatar extends ShapeAvatar {
 
-	public static boolean debugCollision = false;
+	public static boolean showHitboxes;
 
-	protected BufferedImage image;
-	protected String imagePath;
+	protected SpriteSheet spriteSheet;
 
-	protected RessourceAvatar(Entity entity, String imagePath, int multX, int multY) {
+	protected RessourceAvatar(Entity entity, SpriteSheet spriteSheet, int multX, int multY) {
 		super(entity, multX, multY);
-		this.imagePath = imagePath;
+		this.spriteSheet = spriteSheet;
 	}
 
 	public static void toggleDebug() {
-		debugCollision = !debugCollision;
+		showHitboxes = !showHitboxes;
 	}
-
 	@Override
 	public void paint(Graphics g) {
-		if (debugCollision) {
+		if (showHitboxes) {
 			super.paint(g);
 		}
-	}
-
-	/**
-	 * dumb class to deal more easily with sprites cutting
-	 */
-	protected class ImageSpriteRect {
-		int x, y, h, w;
-
-		public ImageSpriteRect(int x, int y, int w, int h) {
-			this.x = x;
-			this.y = y;
-			this.w = w;
-			this.h = h;
-		}
-
 	}
 
 }

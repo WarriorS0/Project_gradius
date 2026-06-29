@@ -1,27 +1,19 @@
 package engine.graphics.avatars;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import engine.entity.Entity;
 import engine.graphics.View;
-import engine.logs.LoggerManager;
 import game.Game;
 import oop.graphics.Graphics;
 
 public abstract class Avatar {
 
-	protected static final boolean LOGGING;
-	protected static final boolean INFO;
-	protected static Logger logger;
-	protected static final double pixelPerCm;
+	protected static final Game GAME;
+	protected static final double PIXEL_PER_CM;
 	public final static int MIN_ZORDER; // compris
 	public final static int MAX_ZORDER;// compris, donc de 0 à 9
 	static {
-		logger = LoggerManager.getLogger(Avatar.class.getName());
-		LOGGING = logger.getLevel() != Level.OFF;
-		INFO = logger.isLoggable(Level.INFO);
-		pixelPerCm = Game.game().pixelPerCm;
+		GAME = Game.game();
+		PIXEL_PER_CM = GAME.pixelPerCm;
 		MIN_ZORDER = 0;
 		MAX_ZORDER = 9;
 	}
@@ -30,8 +22,6 @@ public abstract class Avatar {
 	private int z_order;
 
 	private View view;
-
-	protected boolean hasBeenInitialized;
 
 	int multX, multY;
 
@@ -61,10 +51,6 @@ public abstract class Avatar {
 
 	protected Avatar(Entity entity) {
 		this.entity = entity;
-		this.hasBeenInitialized = false;
-		if (LOGGING && INFO) {
-			logger.log(Level.INFO, "Created new Avatar");
-		}
 		z_order = 0;
 	}
 
@@ -74,6 +60,18 @@ public abstract class Avatar {
 
 	public boolean dead() {
 		return entity != null && entity.dead();
+	}
+
+	/**
+	 * Indique si cet avatar peut être retiré de la vue. Par défaut, un avatar est
+	 * prêt dès que son entité est morte (de base il y a aucune animation de mort à
+	 * attendre). Les AnimationAvatar override ce comportement pour attendre la fin
+	 * de leur animation de mort.
+	 *
+	 * @return true si la vue peut supprimer cet avatar
+	 */
+	public boolean isReadyToRemove() {
+		return dead();
 	}
 
 	public void kill() {
@@ -88,28 +86,12 @@ public abstract class Avatar {
 		}
 	}
 
-	public abstract void paint(Graphics g);
-
 	protected int cmToPixel(double value) {
-		return (int) Math.round(value * pixelPerCm);
+		return (int) Math.round(value * PIXEL_PER_CM);
 	}
+
+	public abstract void paint(Graphics g);
 
 	public abstract void updateAnimation(double delta_t);
 
-	/**
-	 * IMPORTANT !!!! SI vous override cette méthode sans jamais appeller
-	 * this.initImage(...) ou super.initImage(...) alors il FAUT ajouter les deux
-	 * lignes suivantes au début :
-	 * 
-	 * if (hasBeenInitialized) return; hasBeenInitialized=true;
-	 * 
-	 * Sinon le jeu EXPLOSE !
-	 * 
-	 * @param g el graphics objecto
-	 */
-	public abstract void initImage(Graphics g);
-
-	public boolean hasBeenInitialized() {
-		return this.hasBeenInitialized;
-	}
 }

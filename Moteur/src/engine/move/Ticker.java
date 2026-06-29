@@ -64,7 +64,13 @@ public class Ticker implements Runnable {
 		double deltaT = (current - lastTime) / NANO_TO_SECONDS;
 		lastTime = current;
 
-		model.tick(deltaT);
+		try {
+			model.tick(deltaT);
+		}catch(Exception e) {
+			e.printStackTrace();
+			logger.severe(e.getMessage());
+			Runtime.shutdown();
+		}
 	}
 
 	public void start() {

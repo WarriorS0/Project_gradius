@@ -1,7 +1,5 @@
 package engine.graphics.avatars;
 
-import java.util.logging.Level;
-
 import engine.entity.Entity;
 import engine.geometry.ISU;
 import oop.graphics.Color;
@@ -45,16 +43,4 @@ public class ShapeAvatar extends Avatar {
 	public void updateAnimation(double delta_t) {
 		// no animation
 	}
-
-	@Override
-	public void initImage(Graphics g) {
-		if (hasBeenInitialized)
-			return;
-		hasBeenInitialized = true;
-		if (LOGGING && INFO) {
-			logger.log(Level.INFO, "Init shape avatar");
-		}
-		// no image to init...
-	}
-
 }

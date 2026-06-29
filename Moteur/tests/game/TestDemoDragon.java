@@ -57,6 +57,7 @@ public class TestDemoDragon implements Runnable {
 		Dragon dragon = new Dragon(6);
 		dragon.place(game.grid.new Position(20, 20));
 		View view = game.view;
+		model.addTickSystem(view);
 
 		Background bgView = new Background("src/game/gradius/graphics/map_gradius.png", 317, 204, 200, 200);
 		view.setBackground(bgView); // on doit utiliser un method reference operator sinon ça marche pas
@@ -141,7 +142,7 @@ public class TestDemoDragon implements Runnable {
 			labelTickTime.setVisibility(showDebugValues);
 			dragonDebugBehavior.setVisibility(showDebugValues);
 			dragonDebugMoves.setVisibility(showDebugValues);
-			AnimationAvatar.debugCollision = showDebugValues;
+			AnimationAvatar.showHitboxes = showDebugValues;
 		});
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
 		km.bind(VirtualKeyCodes.VK_K, () -> dragon.kill());
