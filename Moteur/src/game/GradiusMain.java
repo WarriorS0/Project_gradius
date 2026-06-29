@@ -72,7 +72,8 @@ public class GradiusMain implements Runnable {
 	// ── Spawn configuration ──────────────────────────────────────────────────
 	private static final int ENEMY_SPAWN_MAX_AHEAD;
 	private static final double ENEMY_SPAWN_MARGIN_Y;
-	private static final int DRAGON_SEGMENTS;
+	private static final int MAX_DRAGON_SEGMENTS;
+	private static final int MIN_DRAGON_SEGMENTS;
 
 	// ── Profiling paint ──────────────────────────────────────────────────────
 	private static final int NB_PAINT_SAMPLES;
@@ -90,6 +91,7 @@ public class GradiusMain implements Runnable {
 
 	// ── Other ──────────────────────────────────────────────────────
 	private static final double PLAYER_MAX_SPEED;
+	private static final Random RANDOM;
 
 	static {
 		// CONSTANTS
@@ -115,10 +117,12 @@ public class GradiusMain implements Runnable {
 
 		ENEMY_SPAWN_MAX_AHEAD = 90;
 		ENEMY_SPAWN_MARGIN_Y = 0.20;
-		DRAGON_SEGMENTS = 6;
+		MAX_DRAGON_SEGMENTS = 8;
+		MIN_DRAGON_SEGMENTS = 2;
 
 		PLAYER_MAX_SPEED = 80.0;
 
+		RANDOM = new Random();
 	}
 
 	public static void main(String[] args) throws Exception {
@@ -141,6 +145,8 @@ public class GradiusMain implements Runnable {
 		avgPaint = -1;
 		maxPaint = -1;
 	}
+
+	private Dragon currentDragon = null;
 
 	@Override
 	public void run() throws Exception {
@@ -227,7 +233,6 @@ public class GradiusMain implements Runnable {
 			/**
 			 * On fait en sorte que le dragon puisse spawn plusieurs fois dans la game
 			 */
-			private Dragon currentDragon = null;
 			private long lastDragonTime = System.currentTimeMillis();
 			private static final long DRAGON_COOLDOWN_MS = 45_000; // ~45 s entre dragons
 			private boolean firstDragonDone = false;
@@ -374,6 +379,10 @@ public class GradiusMain implements Runnable {
 		km.bind(VirtualKeyCodes.VK_TAB, toggleDebug);
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
 		km.bind(VirtualKeyCodes.VK_M, () -> ShipStunt.toggleLaserSound());
+		km.bind(VirtualKeyCodes.VK_K, () -> {
+			if (currentDragon != null)
+				currentDragon.kill();
+		});
 		km.addDelegate(new Controller(shipStunt));
 		canvas.set(km);
 
@@ -450,7 +459,7 @@ public class GradiusMain implements Runnable {
 	}
 
 	private static Dragon spawnDragon(Model model, Game game, Ship ship) {
-		Dragon dragon = new Dragon(DRAGON_SEGMENTS);
+		Dragon dragon = new Dragon(RANDOM.nextInt(MAX_DRAGON_SEGMENTS + 1 - MIN_DRAGON_SEGMENTS) + MIN_DRAGON_SEGMENTS);
 
 		// On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le
 		// temps de se déplier
