@@ -56,6 +56,26 @@ public class View implements TickSystem {
 	public boolean isDebugViewPort() {
 		return debugViewPort;
 	}
+	
+	private boolean cullingEnabled = true;
+	private boolean cullingInDebugMode = false;
+
+	public void setCullingEnabled(boolean enabled) {
+		this.cullingEnabled = enabled;
+	}
+
+	public boolean isCullingEnabled() {
+		return cullingEnabled;
+	}
+
+	public void setCullingInDebugMode(boolean enabled) {
+		this.cullingInDebugMode = enabled;
+	}
+
+	public boolean isCullingInDebugMode() {
+		return cullingInDebugMode;
+	}
+	
 
 	/**
 	 * Couleur du rectangle du viewport
@@ -515,12 +535,12 @@ public class View implements TickSystem {
 	}
 
 	/**
-	 * Fills {@link #visibleAvatarsBuckets} with the avatars whose entity occupies a
-	 * grid cell overlapping the view port. This is the render broad phase: instead
-	 * of painting every avatar in the world (and letting each one cull itself), we
-	 * ask the grid which entities are near the camera and paint only those. Called
-	 * once per frame, before the wrap passes, since the visible world region is the
-	 * same for every pass (the toric shift is handled by the transform).
+	 * Fills visibleAvatarsBuckets with the avatars whose entity occupies a grid
+	 * cell overlapping the view port. This is the render broad phase: instead of
+	 * painting every avatar in the world (and letting each one cull itself), we ask
+	 * the grid which entities are near the camera and paint only those. Called once
+	 * per frame, before the wrap passes, since the visible world region is the same
+	 * for every pass (the toric shift is handled by the transform).
 	 */
 	private void gatherVisible() {
 		for (int z = 0; z < visibleAvatarsBuckets.size(); z++) {
@@ -528,48 +548,67 @@ public class View implements TickSystem {
 		}
 		gathered.clear();
 
-		Grid grid = GAME.grid;
-		double cmPerCell = GAME.cmPerCell;
+		// Détermine si on doit utiliser la grille pour filtrer les avatars
+		boolean shouldCull = cullingEnabled;
+		if (debugViewPort && !cullingInDebugMode) {
+			shouldCull = false;
+		}
 
-		// Always cull to the REAL view port, even in debug overview, so debug mode
-		// shows only what the camera actually frames.
-		double originX = vp.originX();
-		double originY = vp.originY();
-		double rw = vp.width_cm();
-		double rh = vp.height_cm();
+		if (!shouldCull) {
+			// Culling désactivé : on affiche tous les avatars ayant une entité
+			for (Avatar a : byEntity.values()) {
+				visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+			}
+			
+			// On ajoute également les avatars dont l'entité est morte mais dont l'animation continue
+			for (Avatar a : dyingAvatars) {
+				visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+			}
+		} else {
+			// Culling activé : filtrage spatial via la grille
+			Grid grid = GAME.grid;
+			double cmPerCell = GAME.cmPerCell;
 
-		// View port rectangle in cell indices. A margin of one cell avoids popping
-		// for entities straddling the edge.
-		int minX = (int) Math.floor(originX / cmPerCell) - 1;
-		int maxX = (int) Math.floor((originX + rw) / cmPerCell) + 1;
-		int minY = (int) Math.floor(originY / cmPerCell) - 1;
-		int maxY = (int) Math.floor((originY + rh) / cmPerCell) + 1;
+			// Always cull to the REAL view port, even in debug overview, so debug mode
+			// shows only what the camera actually frames.
+			double originX = vp.originX();
+			double originY = vp.originY();
+			double rw = vp.width_cm();
+			double rh = vp.height_cm();
 
-		int gw = grid.width();
-		int gh = grid.height();
+			// View port rectangle in cell indices. A margin of one cell avoids popping
+			// for entities straddling the edge.
+			int minX = (int) Math.floor(originX / cmPerCell) - 1;
+			int maxX = (int) Math.floor((originX + rw) / cmPerCell) + 1;
+			int minY = (int) Math.floor(originY / cmPerCell) - 1;
+			int maxY = (int) Math.floor((originY + rh) / cmPerCell) + 1;
 
-		for (int cx = minX; cx <= maxX; cx++) {
-			// Wrap on the toric X axis so cells past the seam are still found.
-			int wx = ((cx % gw) + gw) % gw;
-			for (int cy = minY; cy <= maxY; cy++) {
-				int wy = ((cy % gh) + gh) % gh;
+			int gw = grid.width();
+			int gh = grid.height();
 
-				for (engine.entity.Entity e : grid.cellAt(wx, wy).entities()) {
-					if (!gathered.add(e)) {
-						continue; // entity spans several visible cells; gather once
-					}
-					Avatar a = byEntity.get(e);
-					if (a != null) {
-						visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+			for (int cx = minX; cx <= maxX; cx++) {
+				// Wrap on the toric X axis so cells past the seam are still found.
+				int wx = ((cx % gw) + gw) % gw;
+				for (int cy = minY; cy <= maxY; cy++) {
+					int wy = ((cy % gh) + gh) % gh;
+
+					for (Entity e : grid.cellAt(wx, wy).entities()) {
+						if (!gathered.add(e)) {
+							continue; // entity spans several visible cells; gather once
+						}
+						Avatar a = byEntity.get(e);
+						if (a != null) {
+							visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+						}
 					}
 				}
 			}
-		}
 
-		// Dead-but-still-animating avatars have left the grid, so add them here so
-		// their death animation is painted to completion.
-		for (Avatar a : dyingAvatars) {
-			visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+			// Dead-but-still-animating avatars have left the grid, so add them here so
+			// their death animation is painted to completion.
+			for (Avatar a : dyingAvatars) {
+				visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
+			}
 		}
 	}
 
