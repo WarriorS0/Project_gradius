@@ -2,7 +2,6 @@ package game.gradius.graphics;
 
 import engine.entity.Entity;
 import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
-import game.Game;
 
 //import engine.geometry.ISU;
 //import engine.graphics.avatars.AnimationAvatar;
@@ -25,6 +24,5 @@ public class DragonHeadAvatar extends DragonPartAvatar {
 
 	public DragonHeadAvatar(Entity entity) {
 		super(entity, ORIENTATION_CUTS);
-		Game.game().view.add(this);
 	}
 }

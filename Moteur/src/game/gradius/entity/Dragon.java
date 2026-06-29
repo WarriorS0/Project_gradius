@@ -97,6 +97,7 @@ public class Dragon extends Entity {
 		headStunt.setMaxAngularSpeed(45);
 
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
+		game.view.add(headAvatar);
 		headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
 		LinkedList<MovementState> leaderHistory = headStunt.getHistory();
 		Entity previousPart = head;
@@ -105,6 +106,7 @@ public class Dragon extends Entity {
 			FollowerStunt bodyStunt = new FollowerStunt(model, body, previousPart, leaderHistory, TICK_DELAY);
 			model.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
+			game.view.add(bodyAvatar);
 			bodyAvatar.set_z_order(Avatar.MAX_ZORDER - i - 2);
 			dragon_parts[dragon_parts_index++] = body;
 			previousPart = body;
