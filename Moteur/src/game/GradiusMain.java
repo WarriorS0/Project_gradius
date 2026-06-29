@@ -21,6 +21,7 @@ import engine.graphics.Background;
 import engine.graphics.FpsManager;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.avatars.ShapeAvatar;
 import engine.graphics.hud.Anchor;
 import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
@@ -367,6 +368,7 @@ public class GradiusMain implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toggleDebug.run();
+				ShapeAvatar.drawShapes=showDebugValues;
 				view.setDebugViewPort(showDebugValues);
 			} catch (Exception ex) {
 				if (LOGGING)
