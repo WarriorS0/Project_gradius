@@ -3,6 +3,7 @@ package game.gradius.stunt;
 import java.util.List;
 
 import engine.entity.Entity;
+import engine.move.BasicStunt;
 import engine.move.Model;
 import game.gradius.entity.Mandibule;
 

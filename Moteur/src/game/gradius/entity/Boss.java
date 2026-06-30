@@ -7,13 +7,13 @@ import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
+import engine.move.BasicStunt;
 import engine.shape.Circle;
 import gal.ast.AST;
 import gal.parser.Parser;
 import game.gradius.graphics.BossAvatar;
 import game.gradius.graphics.MandibuleBottomAvatar;
 import game.gradius.graphics.MandibuleTopAvatar;
-import game.gradius.stunt.BasicStunt;
 import game.gradius.stunt.BossStunt;
 import game.gradius.stunt.MandibuleStunt;
 
@@ -28,9 +28,9 @@ public class Boss extends Entity {
 	public double maxOpenAmount;
 	public double minOpenAmount;
 
-	public Boss(double speed) {
+	public Boss() {
 		super("Boss");
-		base_speed = speed;
+		base_speed = 0;
 
 		setStep(ISU.new Dimension(CM_PER_CELL, CM_PER_CELL));
 		category(Category.Adversary);

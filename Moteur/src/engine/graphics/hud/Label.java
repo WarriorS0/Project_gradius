@@ -24,8 +24,8 @@ public class Label implements ILabel {
 	/**
 	 * pixel coordinate
 	 */
-	protected PixelCoordinate position;
-	protected PixelCoordinate offset;
+	public PixelCoordinate position;
+	public PixelCoordinate offset;
 
 	public Color color;
 

@@ -1,4 +1,4 @@
-package game.gradius.stunt;
+package engine.move;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -6,9 +6,8 @@ import java.util.List;
 import engine.entity.Entity;
 import engine.gal.GALStunt;
 import engine.geometry.ISU;
-import engine.move.Model;
+import engine.move.FollowerStunt.MovementState;
 import game.Game;
-import game.gradius.stunt.FollowerStunt.MovementState;
 
 public class LeaderStunt extends GALStunt {
 

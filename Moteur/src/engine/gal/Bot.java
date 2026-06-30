@@ -32,7 +32,7 @@ public class Bot {
 		}
 
 		this.entity = entity;
-		this.life = 1;
+		this.life = 3;
 		this.timer_ms = 0.0;
 	}
 
@@ -83,7 +83,7 @@ public class Bot {
 	/**
 	 * @return the last action performed by the bot, or null if none yet
 	 */
-	public engine.gal.actions.iGALAction lastAction() {
+	public iGALAction lastAction() {
 		return lastAction;
 	}
 
@@ -92,7 +92,7 @@ public class Bot {
 	 *
 	 * @param action the action just executed
 	 */
-	public void lastAction(engine.gal.actions.iGALAction action) {
+	public void lastAction(iGALAction action) {
 		this.lastAction = action;
 	}
 

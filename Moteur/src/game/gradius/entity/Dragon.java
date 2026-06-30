@@ -8,13 +8,13 @@ import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
+import engine.move.FollowerStunt.MovementState;
 import gal.ast.AST;
 import gal.parser.Parser;
 import game.gradius.graphics.DragonBodyAvatar;
 import game.gradius.graphics.DragonHeadAvatar;
-import game.gradius.stunt.FollowerStunt;
-import game.gradius.stunt.FollowerStunt.MovementState;
-import game.gradius.stunt.LeaderStunt;
+import game.gradius.stunt.DragonBodyStunt;
+import game.gradius.stunt.DragonHeadStunt;
 
 public class Dragon extends Entity {
 
@@ -84,7 +84,7 @@ public class Dragon extends Entity {
 		head.bot(dragonBot);
 		dragon_parts[dragon_parts_index++] = head;
 
-		LeaderStunt headStunt = new LeaderStunt(MODEL, head);
+		DragonHeadStunt headStunt = new DragonHeadStunt(MODEL, head);
 		MODEL.add(head, headStunt);
 		headStunt.setMaxLinearSpeed(30);
 		headStunt.setMaxAngularSpeed(45);
@@ -97,7 +97,7 @@ public class Dragon extends Entity {
 		Entity previousPart = head;
 		for (int i = 0; i < nb_segments; i++) {
 			DragonBody body = new DragonBody();
-			FollowerStunt bodyStunt = new FollowerStunt(MODEL, body, previousPart, leaderHistory, TICK_DELAY);
+			DragonBodyStunt bodyStunt = new DragonBodyStunt(MODEL, body, previousPart, leaderHistory, TICK_DELAY);
 			MODEL.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
 			VIEW.add(bodyAvatar);

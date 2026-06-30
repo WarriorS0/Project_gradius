@@ -75,6 +75,9 @@ public class GradiusMain implements Runnable {
 	private static final double ENEMY_SPAWN_MARGIN_Y;
 	private static final int MAX_DRAGON_SEGMENTS;
 	private static final int MIN_DRAGON_SEGMENTS;
+	private static final long DRAGON_COOLDOWN_MS;
+	private static final long MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
+	private static final long MIN_SCORE_BEFORE_BOSS;
 
 	// ── Profiling paint ──────────────────────────────────────────────────────
 	private static final int NB_PAINT_SAMPLES;
@@ -120,6 +123,9 @@ public class GradiusMain implements Runnable {
 		ENEMY_SPAWN_MARGIN_Y = 0.20;
 		MAX_DRAGON_SEGMENTS = 8;
 		MIN_DRAGON_SEGMENTS = 2;
+		DRAGON_COOLDOWN_MS = 45000; // ~45 s entre dragons
+		MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON = 32;
+		MIN_SCORE_BEFORE_BOSS = 1;
 
 		PLAYER_MAX_SPEED = 80.0;
 
@@ -202,10 +208,6 @@ public class GradiusMain implements Runnable {
 		Automaton shipAutomaton = loadAutomaton("src/game/gradius/gal/ship.gal", "Ship");
 		shipBot.set(shipAutomaton);
 
-		// Boss
-		Boss boss = new Boss(model.viewPort().getRailSpeedX_cm());
-		boss.place(game.grid.new Position(60, game.grid.height() / 2));
-
 		view.add(new ShipAvatar(ship));
 		view.add(new CannonAvatar(topCannon));
 		view.add(new CannonAvatar(bottomCannon));
@@ -236,13 +238,12 @@ public class GradiusMain implements Runnable {
 				Colors.white, true);
 		hud.add(flShipMoves);
 
-		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,
-				new PixelCoordinate(0, -25), Colors.white, true);
-		hud.add(bossBehavior);
-
-		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
-				Colors.white, true);
-		hud.add(bossMoves);
+		AnchoredLabel labelScore = new AnchoredLabel(() -> String.format("Score %d", Game.score), Anchor.TOP_CENTER,
+				new PixelCoordinate(0, 12), Colors.white, true, false);
+		System.out.println("BEFORE: " + labelScore.position);
+		labelScore.update(WIDTH, HEIGHT);
+		System.out.println("AFTER: " + labelScore.position);
+		hud.add(labelScore);
 
 		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
 				new PixelCoordinate(6, 12), Colors.white, false, false);
@@ -294,8 +295,9 @@ public class GradiusMain implements Runnable {
 			 * On fait en sorte que le dragon puisse spawn plusieurs fois dans la game
 			 */
 			private long lastDragonTime = System.currentTimeMillis();
-			private static final long DRAGON_COOLDOWN_MS = 45_000; // ~45 s entre dragons
 			private boolean firstDragonDone = false;
+
+			private boolean bossSpawned = false; // Le boss spawn une seule fois
 
 			@Override
 			public void tick(double elapsed_ms) {
@@ -337,7 +339,7 @@ public class GradiusMain implements Runnable {
 					currentDragon = null;
 				}
 
-				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= 20;
+				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
 				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
 				if (!dragonAlive && (firstReady || cooldownReady)) {
 					currentDragon = spawnDragon(model, game, ship);
@@ -355,6 +357,12 @@ public class GradiusMain implements Runnable {
 				if (now - lastPowerSpawnTime > 15000) {
 					spawnPower(model, game, view, ship);
 					lastPowerSpawnTime = now;
+				}
+
+				// Spawn du Boss
+				if (!bossSpawned && Game.score >= MIN_SCORE_BEFORE_BOSS) {
+					spawnBoss(model, game, hud, ship);
+					bossSpawned = true;
 				}
 			}
 		};
@@ -493,6 +501,28 @@ public class GradiusMain implements Runnable {
 			logger.info("Boss Dragon généré (20 kills atteints) à X=" + spawnX);
 
 		return dragon;
+	}
+
+	private static Boss spawnBoss(Model model, Game game, Hud hud, Ship ship) {
+		Boss boss = new Boss();
+
+		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps
+		// de se préparer
+		int spawnX = (ship.position().x() + (int)((model.viewPort().width_cm()/game.cmPerCell)*1.4)) % WORLD_W_CELLS;
+		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
+
+		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,
+				new PixelCoordinate(0, -25), Colors.white, true);
+		hud.add(bossBehavior);
+
+		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
+				Colors.white, true);
+		hud.add(bossMoves);
+
+		if (LOGGING)
+			logger.info("Boss final généré (Score >= 67) à X=" + spawnX);
+
+		return boss;
 	}
 
 	// =========================================================================

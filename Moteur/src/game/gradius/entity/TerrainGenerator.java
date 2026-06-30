@@ -91,7 +91,7 @@ public class TerrainGenerator implements TickSystem {
 		// Terrain ignores terrain for collisions.
 		Category.setInteraction(Category.Obstacle, Category.Obstacle, false);
 
-		if (MODE == Mode.CONTINUOUS) {
+		if (MODE == Mode.ALL_AT_ONCE) {
 			fillWholeRow(GAME.width_cm, GAME.height_cm, true);
 			fillWholeRow(GAME.width_cm, GAME.height_cm, false);
 			return;

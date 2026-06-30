@@ -6,6 +6,7 @@ import engine.entity.Entity;
 import engine.gal.CompositeGALStunt;
 import engine.gal.arguments.Direction;
 import engine.move.Model;
+import engine.move.ViewPort;
 import game.gradius.entity.Boss;
 import game.gradius.entity.Mandibule;
 
@@ -15,18 +16,27 @@ public class BossStunt extends CompositeGALStunt {
 	Mandibule mt;
 	Mandibule mb;
 
+	private boolean hasArrived;
+
 	public BossStunt(Model model, Boss boss) {
 		super(model, boss, List.of(boss.mandibuleTop, boss.mandibuleBottom));
 		this.mt = boss.mandibuleTop;
 		this.mb = boss.mandibuleBottom;
 		this.boss = boss;
+		hasArrived = false;
 	}
 
 	@Override
 	public void tick(double elapsed_s) {
 		super.tick(elapsed_s);
-		if (model.viewPort() != null)
-			model.viewPort().confine(entity);
+		ViewPort vp = model.viewPort();
+//		if (vp != null)
+//			vp.confine(entity);
+
+		if (!hasArrived && (boss.center().x()) < vp.originX() + vp.width_cm()) {
+			hasArrived = true;
+			this.boss.setLinearSpeed(game.isu.new Vector(vp.getRailSpeedX_cm(), 0.0));
+		}
 
 		// Ease the jaws open (attack) or closed (defense) based on the GAL phase,
 		// then reposition the mandibles so their offset and orientation follow the

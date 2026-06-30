@@ -190,8 +190,8 @@ public class MainPaintTest implements Runnable {
 		Enemy enemy = new Enemy();
 
 		//Boss
-		Boss boss = new Boss(model.viewPort().getRailSpeedX_cm()) ;
-		place(boss,60, game.grid.height() / 2);
+		Boss boss = new Boss() ;
+		place(boss,80, game.grid.height() / 2);
 		
 		// D'abord ajouter les entities au model
 		model.add(ship);

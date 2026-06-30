@@ -1,12 +1,10 @@
-package game.gradius.stunt;
+package engine.move;
 
 import java.util.LinkedList;
 import java.util.List;
 
 import engine.entity.Entity;
 import engine.geometry.ISU;
-import engine.move.Model;
-import engine.move.Stunt;
 import game.Game;
 
 public class FollowerStunt extends Stunt {
