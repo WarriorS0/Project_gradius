@@ -16,6 +16,6 @@ public class PowerAvatar extends AnimationAvatar {
 			new SpriteSheetCuttingDimension(169, 153, 8, 8) };
 
 	public PowerAvatar(Entity entity) {
-		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1);
+		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1, DEFAULT_ZORDER);
 	}
 }

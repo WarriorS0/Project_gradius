@@ -18,10 +18,12 @@ import engine.graphics.FpsManager;
 import engine.graphics.Background;
 import engine.graphics.View;
 import engine.graphics.avatars.AnimationAvatar;
+import engine.graphics.avatars.ShapeAvatar;
 import engine.graphics.hud.Anchor;
 import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
 import engine.graphics.hud.HealthBar;
+import engine.graphics.hud.HealthBar.HealthBarStyle;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.Label;
 import engine.graphics.hud.PixelCoordinate;
@@ -32,21 +34,25 @@ import engine.move.Ticker.TickerListener;
 import gal.ast.AST;
 import gal.parser.Parser;
 import game.Game;
+import game.gradius.entity.Boss;
 import game.gradius.entity.Cannon;
 import game.gradius.entity.CannonSlot;
 import game.gradius.entity.Dragon;
 import game.gradius.entity.Enemy;
+
 import game.gradius.entity.JetEngine;
 import game.gradius.entity.Ship;
+import game.gradius.entity.TerrainGenerator;
 import game.gradius.entity.Power;
 import game.gradius.entity.Obstacle;
 import game.gradius.graphics.ObstacleAvatar;
 import game.gradius.graphics.PowerAvatar;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
+
 import game.gradius.graphics.JetEngineAvatar;
+
 import game.gradius.graphics.ShipAvatar;
-import game.gradius.graphics.TerrainGenerator;
 import game.gradius.spawn.ProjectileSpawner;
 import game.gradius.stunt.ShipStunt;
 import oop.graphics.Canvas;
@@ -101,8 +107,6 @@ public class MainPaintTest implements Runnable {
 		Runtime.shutdown();
 	}
 
-	private boolean showDebugValues;
-
 	public final int NB_LAST_TIME_PAINT_SAVED;
 	private final int[] ARRAY_LAST_TIME_PAINT_SAVED;
 	private int indexArrayTimePaint;
@@ -111,9 +115,10 @@ public class MainPaintTest implements Runnable {
 	private int minTime;
 	private int avgTime;
 	private int maxTime;
+	int o1 = 1;
+	int o2 = 1;
 
 	private MainPaintTest() {
-		showDebugValues = false;
 		NB_LAST_TIME_PAINT_SAVED = 96;
 		ARRAY_LAST_TIME_PAINT_SAVED = new int[NB_LAST_TIME_PAINT_SAVED];
 		indexArrayTimePaint = 0;
@@ -155,6 +160,7 @@ public class MainPaintTest implements Runnable {
 
 		Category.setInteraction(Category.Projectile, Category.Adversary, true);
 		Category.setInteraction(Category.Adversary, Category.Projectile, true);
+		Category.setInteraction(Category.Adversary, Category.Adversary, false);
 
 		// =========================
 		// Ship composite entity
@@ -181,6 +187,10 @@ public class MainPaintTest implements Runnable {
 
 		Enemy enemy = new Enemy();
 
+		// Boss
+		Boss boss = new Boss();
+		place(boss, 80, game.grid.height() / 2);
+
 		// D'abord ajouter les entities au model
 		model.add(ship);
 		model.add(topCannon);
@@ -189,14 +199,14 @@ public class MainPaintTest implements Runnable {
 		model.add(obstacle);
 		model.add(jetengine);
 		model.add(enemy);
-
 		// Ensuite seulement créer le bot / stunt GAL
 		GALBot shipBot = new GALBot(ship);
 		ship.bot(shipBot);
 
 		ShipStunt shipStunt = new ShipStunt(model, ship, List.of(topCannon, bottomCannon));
 
-		shipStunt.setMaxLinearSpeed(60.0);
+		shipStunt.setMaxLinearSpeed(70.0);
+
 		shipStunt.setMaxAngularSpeed(0.0);
 		shipStunt.setBaseLinearSpeed(10.0, 0.0);
 
@@ -235,57 +245,48 @@ public class MainPaintTest implements Runnable {
 		FpsManager fpsC = new FpsManager(Runtime.newTask("FPS_Management"), FPS, FPS_LOGGING);
 
 		Hud hud = new Hud();
-		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white,
-				Colors.blue);
-		health.setVisibility(true);
+		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 42, Colors.white,
+				Colors.blue, Colors.black, HealthBarStyle.RECT, false);
 		hud.add(health);
 
 		FollowerLabel flShipDebugBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
-				new PixelCoordinate(0, -25), Colors.white);
-		flShipDebugBehavior.setVisibility(false);
+				new PixelCoordinate(0, -25), Colors.white, true);
 		hud.add(flShipDebugBehavior);
 		FollowerLabel flShipDebugMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
-				Colors.white);
-		flShipDebugMoves.setVisibility(false);
+				Colors.white, true);
 		hud.add(flShipDebugMoves);
 		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
-				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white);
-		dragonDebugBehavior.setVisibility(false);
+				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white, true);
 		hud.add(dragonDebugBehavior);
 		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
-				new PixelCoordinate(0, 20), Colors.white);
-		dragonDebugMoves.setVisibility(false);
+				new PixelCoordinate(0, 20), Colors.white, true);
 		hud.add(dragonDebugMoves);
 
 		Label labelDebug = new Label(
 				() -> "'TAB' to toggle debug mode. 'V' to toggle viewport debug mode. 'P' to pause the game.",
-				new PixelCoordinate(6, 12), Colors.white, false);
+				new PixelCoordinate(6, 12), Colors.white, false, false);
 		hud.add(labelDebug);
 		Label labelFPS = new Label(
 				() -> String.format(" FPS %s { min: %s; avg: %s ; max: %s (from the last %ds) } ",
 						fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(),
 						fpsC.getFormattedMaxFps(), fpsC.NB_LAST_FPS_SAVED),
-				new PixelCoordinate(12, 24), Colors.white, false);
-		labelFPS.setVisibility(false);
+				new PixelCoordinate(12, 24), Colors.white, false, true);
 		hud.add(labelFPS);
 		Label labelPaintTime = new Label(
 				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
 						dfTime.format(paintingTime), dfTime.format(minTime), dfTime.format(avgTime),
 						dfTime.format(maxTime), NB_LAST_TIME_PAINT_SAVED),
-				new PixelCoordinate(12, 36), Colors.white, false);
-		labelPaintTime.setVisibility(false);
+				new PixelCoordinate(12, 36), Colors.white, false, true);
 		hud.add(labelPaintTime);
 		Label labelTickTime = new Label(
 				() -> String.format(" TickTime:  %sms { min: %s ; avg: %s ; max: %s (from the last %d ticks) }",
 						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
 						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
-				new PixelCoordinate(12, 48), Colors.white, false);
-		labelTickTime.setVisibility(false);
+				new PixelCoordinate(12, 48), Colors.white, false, true);
 		hud.add(labelTickTime);
 
 		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
-				new PixelCoordinate(0, 0), Colors.white, true);
-		labelPause.setVisibility(false);
+				new PixelCoordinate(0, 0), Colors.white, true, false);
 		hud.add(labelPause);
 
 		view.setHUD(hud);
@@ -318,7 +319,7 @@ public class MainPaintTest implements Runnable {
 
 			@Override
 			public void revoked(Canvas canvas) {
-				System.exit(0); // safe exit
+				Runtime.shutdown();
 			}
 		});
 
@@ -326,15 +327,8 @@ public class MainPaintTest implements Runnable {
 
 			@Override
 			public void run() throws Exception {
-				showDebugValues = !showDebugValues;
-				labelFPS.setVisibility(showDebugValues);
-				labelPaintTime.setVisibility(showDebugValues);
-				labelTickTime.setVisibility(showDebugValues);
-				flShipDebugMoves.setVisibility(showDebugValues);
-				flShipDebugBehavior.setVisibility(showDebugValues);
-				dragonDebugBehavior.setVisibility(showDebugValues);
-				dragonDebugMoves.setVisibility(showDebugValues);
-				AnimationAvatar.showHitboxes = showDebugValues;
+				Game.toggleDebugMode();
+				AnimationAvatar.showHitboxes = Game.debugMode;
 			}
 
 		};
@@ -351,7 +345,7 @@ public class MainPaintTest implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toogleDebug.run();
-				view.setDebugViewPort(showDebugValues);
+				ShapeAvatar.drawShapes = Game.debugMode;
 			} catch (Exception e) {
 				logger.severe(e.getMessage());
 			}

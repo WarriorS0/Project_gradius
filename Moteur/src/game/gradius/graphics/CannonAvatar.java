@@ -12,7 +12,7 @@ public class CannonAvatar extends AnimationAvatar {
 			new SpriteSheetCuttingDimension(60, 19, 14, 5) };
 
 	public CannonAvatar(Entity entity) {
-		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS, 2, 2);
+		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS, 2, 2, ZORDER_PLAYER-1);
 	}
 
 }

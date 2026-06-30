@@ -276,21 +276,21 @@ public class ViewPort {
 		if (e == null) {
 			throw new IllegalArgumentException("entity cannot be null");
 		}
-		return this.isVisible(e.center());
+		return this.isVisible(e.center(), e.size().x(), e.size().y());
 	}
 
-	public boolean isVisible(ISU.Coord coord) {
+	public boolean isVisible(ISU.Coord coord, double marginX, double marginY) {
 
 		if (coord == null) {
 			return false;
 		}
 
-		return this.isVisible(coord.x(), coord.y());
+		return this.isVisible(coord.x(), coord.y(), marginX, marginY);
 	}
 
-	public boolean isVisible(double x, double y) {
-		return inRange(x, originX_cm, width_cm, TORUS_X_AXIS, worldWidth())
-				&& inRange(y, originY_cm, height_cm, TORUS_Y_AXIS, worldHeight());
+	public boolean isVisible(double x, double y, double marginX, double marginY) {
+		return inRange(x, originX_cm, width_cm, TORUS_X_AXIS, worldWidth(), marginX)
+				&& inRange(y, originY_cm, height_cm, TORUS_Y_AXIS, worldHeight(), marginY);
 	}
 
 	/**
@@ -358,16 +358,25 @@ public class ViewPort {
 	 * @param size    the view port size on this axis, in cm
 	 * @param onTorus whether this axis wraps
 	 * @param period  the world size on this axis, in cm (the toric period)
+	 * @param margin  the margin corresponding to the distance over which the entity
+	 *                should still be considered in the viewport after its
+	 *                center has left it.
 	 * @return true if value lies within [origin, origin + size] on this axis
 	 */
-	private static boolean inRange(double value, double origin, double size, boolean onTorus, double period) {
+	private static boolean inRange(double value, double origin, double size, boolean onTorus, double period,
+			double margin) {
 		if (!onTorus) {
-			return value >= origin && value <= origin + size;
+			return value >= origin - margin && value <= origin + size + margin;
 		}
 
 		// Forward distance from origin, wrapped into [0, period).
 		double delta = ((value - origin) % period + period) % period;
-		return delta <= size;
+
+		// On étend la zone de visibilité vers l'extérieur :
+		// - Soit l'entité est devant l'origine (jusqu'à la fin du viewport + marge)
+		// - Soit l'entité est juste derrière l'origine (la marge arrière s'enroule à
+		// period - margin)
+		return delta <= size + margin || delta >= period - margin;
 	}
 
 	// =========================

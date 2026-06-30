@@ -7,36 +7,38 @@ import engine.geometry.ISU;
 import engine.graphics.View;
 import game.Game;
 import oop.graphics.Color;
+import oop.graphics.Graphics;
 
 public class FollowerLabel extends Label implements IFollower {
 
-	protected static final double cmPerCell;
-	protected static final View view;
-	protected static final ISU isu;
+	protected static final double CM_PER_CELL;
+	protected static final View VIEW;
+	protected static final ISU ISU;
 	static {
 		Game game = Game.game();
-		cmPerCell = game.cmPerCell;
-		view = game.view;
-		isu = game.isu;
+		CM_PER_CELL = game.cmPerCell;
+		VIEW = game.view;
+		ISU = game.isu;
 	}
 
 	protected Entity target;
 	protected boolean mustBeDeleted;
 	protected PixelCoordinate lastPos;
+	protected boolean isDebug;
 
-	public FollowerLabel(String text, Entity target, PixelCoordinate offset, Color color) {
-		this(() -> text, target, offset, color);
+	public FollowerLabel(String text, Entity target, PixelCoordinate offset, Color color, boolean isDebug) {
+		this(() -> text, target, offset, color, isDebug);
 	}
 
-	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, Color color) {
+	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, Color color, boolean isDebug) {
 		this(text, target, offset, true, Label.DEFAULT_FONT_NAME, Label.DEFAULT_FONT_SIZE, Label.DEFAULT_FONT_STYLE,
-				color, true);
+				color, true, isDebug);
 	}
 
 	public FollowerLabel(Supplier<String> text, Entity target, PixelCoordinate offset, boolean visible, String fontName,
-			int fontSize, int fontStyle, Color color, boolean centeredText) {
+			int fontSize, int fontStyle, Color color, boolean centeredText, boolean isDebug) {
 		super(text, new PixelCoordinate(0, 0), new PixelCoordinate(0, 0), visible, fontName, fontSize, fontStyle, color,
-				centeredText);
+				centeredText, isDebug);
 		this.target = target;
 		this.offset = offset;
 		this.lastPos = new PixelCoordinate(0, 0);
@@ -44,14 +46,14 @@ public class FollowerLabel extends Label implements IFollower {
 	}
 
 	public static ISU.Coord center(ISU.Coord c) {
-		return isu.new Coord(c.x() + cmPerCell / 2.0, c.y() + cmPerCell / 2.0);
+		return ISU.new Coord(c.x() + CM_PER_CELL / 2.0, c.y() + CM_PER_CELL / 2.0);
 	}
 
 	@Override
 	public void update(int canvasWidth, int canvasHeigh) {
+		// target shouldn't be null in the first place
 		if (target == null || target.dead()) {
-			// setVisibility(false); // label will be deleted if targe is dead.
-			// target shouldn't be null in the first place
+			setVisibility(false); // label will be deleted if target is dead.
 			this.mustBeDeleted = true;
 			return;
 		}
@@ -61,21 +63,28 @@ public class FollowerLabel extends Label implements IFollower {
 		ISU.Coord eCenter = target.center();
 		ISU.Coord center = center(eCenter);
 
-		PixelCoordinate screen = view.worldToScreen(center);
+		PixelCoordinate screen = VIEW.worldToScreen(center);
 
 		if (screen == null) {
-			if (!FOLLOWING_LABEL_SHOULD_STAY) {
-				// Target is outside the view port: do not draw.
-				// TODO DUE TO THE BUG WITH THE GAME SIZE, LABEL DON'T SHOW CORRECTLY
-				// NOT A LABEL BUG, it's a viewport bug
-				setVisibility(false);
-			}
-			return;
+			if (LOGGING && INFO)
+				logger.info("Label visibility set to false because screen is null.");
+			// on check quand même si on doit l'afficher si c'est un label de debug
+			this.setVisibility(false);
 		} else {
 			lastPos = screen;
 		}
 
 		this.position = IHudElement.getNewPositionFromCurrentPositionAndOffset(lastPos, offset);
+
+		super.update(canvasWidth, canvasHeigh);// on check si on doit l'afficher si c'est un label de debug
+	}
+
+	@Override
+	public void draw(Graphics g) {
+		if (target == null || target.dead() || this.mustBeDeleted) {
+			return;
+		}
+		super.draw(g);
 	}
 
 	/**

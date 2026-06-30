@@ -19,7 +19,7 @@ public class ProjectileAvatar extends AnimationAvatar {
 	private boolean isBlueOrb;
 
 	public ProjectileAvatar(Projectile projectile) {
-		super(projectile, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS_LASER, 1, 1);
+		super(projectile, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS_LASER, 1, 1, ZORDER_PLAYER-1);
 		this.projectile = projectile;
 		this.isBlueOrb = false;
 	}

@@ -3,18 +3,16 @@ package game.gradius.entity;
 import engine.entity.Entity;
 import engine.gal.arguments.Category;
 import engine.shape.Rect;
-import game.Game;
 
 public class Obstacle extends Entity {
 
 	public Obstacle(int x_ncell, int y_ncell) {
 		super("Obstacle");
 
-		double cmPerCell = Game.game().cmPerCell;
 
-		setSize(isu.new Dimension(cmPerCell, cmPerCell));
+		setSize(ISU.new Dimension(CM_PER_CELL, CM_PER_CELL));
 		category(Category.Obstacle);
-		place(grid.new Position(x_ncell, y_ncell));
+		place(GRID.new Position(x_ncell, y_ncell));
 
 	}
 

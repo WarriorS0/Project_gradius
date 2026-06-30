@@ -17,12 +17,10 @@ public class ShapeAvatar extends Avatar {
 
 	public static boolean drawShapes = false;
 
-	protected ShapeAvatar(Entity entity, int multX, int multY) {
-		super(entity);
-		this.multX = multX;
-		this.multY = multY;
-		this.colorShape = DEFAULT_SHAPE_COLOR; // default Color
+	protected ShapeAvatar(Entity entity, int multX, int multY, int z_order) {
+		super(entity, multX, multY, z_order,true);
 		this.colorHitbox = DEFAULT_BOX_COLOR;
+		this.colorShape = DEFAULT_SHAPE_COLOR; // default Color
 	}
 
 	protected final Color colorShape;
@@ -38,7 +36,6 @@ public class ShapeAvatar extends Avatar {
 		// no animation
 	}
 
-
 	public void paintHitbox(Graphics g) {
 
 		if (drawShapes) {
@@ -52,8 +49,8 @@ public class ShapeAvatar extends Avatar {
 
 		ISU.Dimension size = entity.size();
 
-		int width = Math.max(1, this.cmToPixel(size.x())) * this.multX;
-		int height = Math.max(1, this.cmToPixel(size.y())) * this.multY;
+		int width = (int) (Math.max(1, this.cmToPixel(size.x())) * this.multX);
+		int height = (int) (Math.max(1, this.cmToPixel(size.y())) * this.multY);
 
 		int xTopLeft = xCenter - width / 2;
 		int yTopLeft = yCenter - height / 2;
@@ -68,6 +65,7 @@ public class ShapeAvatar extends Avatar {
 				(int) Math.round(yCenter + r * Math.sin(a)));
 
 	}
+
 	protected void drawHitboxShapes(Graphics g) {
 		g.setColor(colorShape);
 

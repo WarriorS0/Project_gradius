@@ -1,7 +1,6 @@
 package engine.graphics.avatars;
 
 import engine.entity.Entity;
-import engine.graphics.View;
 import game.Game;
 import oop.graphics.Graphics;
 
@@ -11,19 +10,27 @@ public abstract class Avatar {
 	protected static final double PIXEL_PER_CM;
 	public final static int MIN_ZORDER; // compris
 	public final static int MAX_ZORDER;// compris, donc de 0 à 9
+	public static final int DEFAULT_ZORDER;
+	public static final int ZORDER_PLAYER;
+	public static final int ZORDER_BOSS;
 	static {
 		GAME = Game.game();
 		PIXEL_PER_CM = GAME.pixelPerCm;
 		MIN_ZORDER = 0;
 		MAX_ZORDER = 9;
+		DEFAULT_ZORDER = 1;
+		ZORDER_PLAYER = 3;
+		ZORDER_BOSS = MAX_ZORDER - 1;
 	}
 
 	protected Entity entity;
 	private int z_order;
+	/**
+	 * unused
+	 */
+	protected boolean shouldCull;
 
-	private View view;
-
-	int multX, multY;
+	protected double multX, multY;
 
 	public int z_order() {
 		return z_order;
@@ -41,17 +48,16 @@ public abstract class Avatar {
 		int old = this.z_order;
 		this.z_order = z_order;
 
-		if (view != null)
-			view.onZOrderChanged(this, old);
+		if (GAME.view != null)
+			GAME.view.onZOrderChanged(this, old);
 	}
 
-	public void setView(View view) {
-		this.view = view;
-	}
-
-	protected Avatar(Entity entity) {
+	protected Avatar(Entity entity, int multX, int multY, int z_order, boolean shouldCull) {
 		this.entity = entity;
-		z_order = 0;
+		this.z_order = z_order;
+		this.multX = multX;
+		this.multY = multY;
+		this.shouldCull = shouldCull;
 	}
 
 	public Entity entity() {

@@ -23,21 +23,21 @@ class EntityCollisionTest {
 
 	private static class TestShip1 extends Ship {
 		void putAt(int x, int y) {
-			super.setPosition(super.grid.new Position(x, y));
+			super.setPosition(super.grid().new Position(x, y));
 			super.setBounding();
 		}
 	}
 
 	private static class TestShip2 extends Ship {
 		void putAt(int x, int y) {
-			super.setPosition(super.grid.new Position(x, y));
+			super.setPosition(super.grid().new Position(x, y));
 			super.setBounding();
 		}
 	}
 
 	private static class TestEnemy extends Enemy {
 		void putAt(int x, int y) {
-			super.setPosition(super.grid.new Position(x, y));
+			super.setPosition(super.grid().new Position(x, y));
 			super.setBounding();
 		}
 

@@ -31,8 +31,8 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 	private boolean animationFinished;
 
 	protected AnimationAvatar(Entity entity, SpriteSheet spriteSheet, SpriteSheetCuttingDimension[] cuts, int multX,
-			int multY) {
-		super(entity, spriteSheet, multX, multY);
+			int multY, int z_order) {
+		super(entity, spriteSheet, multX, multY, z_order);
 		this.frameDurationS = DEFAULT_FRAME_DURATION_S;
 		this.setCuts(cuts);
 	}
@@ -131,8 +131,8 @@ public abstract class AnimationAvatar extends RessourceAvatar {
 		ISU.Coord coord = entity().center();
 		ISU.Dimension size = entity().size();
 
-		int width = Math.max(1, this.cmToPixel(size.x())) * multX;
-		int height = Math.max(1, this.cmToPixel(size.y())) * multY;
+		int width = (int)(Math.max(1, this.cmToPixel(size.x())) * multX);
+		int height = (int)(Math.max(1, this.cmToPixel(size.y())) * multY);
 
 		int xCenter = this.cmToPixel(coord.x());
 		int yCenter = this.cmToPixel(coord.y());

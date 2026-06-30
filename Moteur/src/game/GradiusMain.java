@@ -26,6 +26,7 @@ import engine.graphics.hud.Anchor;
 import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
 import engine.graphics.hud.HealthBar;
+import engine.graphics.hud.HealthBar.HealthBarStyle;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.Label;
 import engine.graphics.hud.PixelCoordinate;
@@ -35,19 +36,20 @@ import engine.move.Ticker;
 import engine.move.Ticker.TickerListener;
 import gal.ast.AST;
 import gal.parser.Parser;
+import game.gradius.entity.Boss;
 import game.gradius.entity.Cannon;
 import game.gradius.entity.CannonSlot;
 import game.gradius.entity.Dragon;
 import game.gradius.entity.Enemy;
 import game.gradius.entity.JetEngine;
 import game.gradius.entity.Ship;
+import game.gradius.entity.TerrainGenerator;
 import game.gradius.entity.Power;
 import game.gradius.graphics.CannonAvatar;
 import game.gradius.graphics.EnemyAvatar;
 import game.gradius.graphics.JetEngineAvatar;
 import game.gradius.graphics.PowerAvatar;
 import game.gradius.graphics.ShipAvatar;
-import game.gradius.graphics.TerrainGenerator;
 import game.gradius.spawn.ProjectileSpawner;
 import game.gradius.stunt.EnemyStunt;
 import game.gradius.stunt.ShipStunt;
@@ -74,6 +76,9 @@ public class GradiusMain implements Runnable {
 	private static final double ENEMY_SPAWN_MARGIN_Y;
 	private static final int MAX_DRAGON_SEGMENTS;
 	private static final int MIN_DRAGON_SEGMENTS;
+	private static final int DRAGON_COOLDOWN_MS;
+	private static final int MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
+	private static final int MIN_SCORE_BEFORE_BOSS;
 
 	// ── Profiling paint ──────────────────────────────────────────────────────
 	private static final int NB_PAINT_SAMPLES;
@@ -119,6 +124,9 @@ public class GradiusMain implements Runnable {
 		ENEMY_SPAWN_MARGIN_Y = 0.20;
 		MAX_DRAGON_SEGMENTS = 8;
 		MIN_DRAGON_SEGMENTS = 2;
+		DRAGON_COOLDOWN_MS = 45000; // ~45 s entre dragons
+		MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON = 32;
+		MIN_SCORE_BEFORE_BOSS = 67;
 
 		PLAYER_MAX_SPEED = 80.0;
 
@@ -130,13 +138,11 @@ public class GradiusMain implements Runnable {
 		Runtime.shutdown();
 	}
 
-	private boolean showDebugValues;
 	private final int[] paintSamples;
 	private int indexArrayTimePaint;
 	private int timePaint, minPaint, avgPaint, maxPaint, sumPaint;
 
 	private GradiusMain() {
-		showDebugValues = false;
 		paintSamples = new int[NB_PAINT_SAMPLES];
 		indexArrayTimePaint = 0;
 		timePaint = -1;
@@ -192,6 +198,7 @@ public class GradiusMain implements Runnable {
 		model.add(ship);
 		model.add(topCannon);
 		model.add(bottomCannon);
+		
 
 		GALBot shipBot = new GALBot(ship);
 		ship.bot(shipBot);
@@ -215,6 +222,60 @@ public class GradiusMain implements Runnable {
 		TerrainGenerator terrain = new TerrainGenerator(model, view);
 		terrain.generate();
 
+		// ── HUD ──────────────────────────────────────────────────
+
+		FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
+		Hud hud = new Hud();
+
+		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 51, Colors.white,
+				Colors.blue, Colors.black, HealthBarStyle.CIRCLES, false);
+		health.setVisibility(true);
+		hud.add(health);
+
+		FollowerLabel flShipBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
+				new PixelCoordinate(0, -25), Colors.white, true);
+		hud.add(flShipBehavior);
+
+		FollowerLabel flShipMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
+				Colors.white, true);
+		hud.add(flShipMoves);
+
+		AnchoredLabel labelScore = new AnchoredLabel(() -> String.format("Score %d", Game.score), Anchor.TOP_CENTER,
+				new PixelCoordinate(0, 12), Colors.white, true, false);
+		labelScore.update(WIDTH, HEIGHT);
+		hud.add(labelScore);
+
+		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
+				new PixelCoordinate(6, 12), Colors.white, false, false);
+		hud.add(labelHelp);
+
+		Label labelFPS = new Label(() -> String.format(" FPS %s { min: %s; avg: %s; max: %s (last %ds) }",
+				fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(), fpsC.getFormattedMaxFps(),
+				fpsC.NB_LAST_FPS_SAVED), new PixelCoordinate(12, 24), Colors.white, false, true);
+		labelFPS.setVisibility(false);
+		hud.add(labelFPS);
+		Label labelPaintTime = new Label(
+				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
+						dfTime.format(timePaint), dfTime.format(minPaint), dfTime.format(avgPaint),
+						dfTime.format(maxPaint), NB_PAINT_SAMPLES),
+				new PixelCoordinate(12, 36), Colors.white, false, true);
+		labelPaintTime.setVisibility(false);
+		hud.add(labelPaintTime);
+		Label labelTick = new Label(
+				() -> String.format(" TickTime: %sms { min: %s; avg: %s; max: %s (last %d) }",
+						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
+						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
+				new PixelCoordinate(12, 48), Colors.white, false, true);
+		labelTick.setVisibility(false);
+		hud.add(labelTick);
+
+		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
+				new PixelCoordinate(0, 0), Colors.white, true, false);
+		labelPause.setVisibility(false);
+		hud.add(labelPause);
+
+		view.setHUD(hud);
+
 		// ── GAME DIRECTOR (Gestion des spawns en continu) ──────────────────────
 		Entity directorEntity = new Entity("Director") {
 			@Override
@@ -234,8 +295,11 @@ public class GradiusMain implements Runnable {
 			 * On fait en sorte que le dragon puisse spawn plusieurs fois dans la game
 			 */
 			private long lastDragonTime = System.currentTimeMillis();
-			private static final long DRAGON_COOLDOWN_MS = 45_000; // ~45 s entre dragons
 			private boolean firstDragonDone = false;
+
+			private int bossSpawnCount = 0; // Compteur de boss apparus
+			private long lastBossDeathTime = 0; // Temps de la mort du boss précédent
+			private Boss currentBoss = null; // boss vivant courant
 
 			@Override
 			public void tick(double elapsed_ms) {
@@ -266,14 +330,35 @@ public class GradiusMain implements Runnable {
 					nextEnemyDelay = 800 + (long) (Math.random() * 1700);
 				}
 
+				// Statut du boss
+				boolean bossAlive = currentBoss != null && currentBoss.alive();
+
+				// Mort du Boss
+				if (currentBoss != null && currentBoss.dead()) {
+					Game.score += Boss.LIFE_AMOUNT;
+					lastBossDeathTime = now; // On enregistre le timestamp de la mort
+					currentBoss = null;
+					bossAlive = false;
+				}
+
 				// Spawn du Dragon
 				boolean dragonAlive = currentDragon != null && currentDragon.getHead() != null
 						&& currentDragon.getHead().alive();
-				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= 20;
-				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
-				if (!dragonAlive && (firstReady || cooldownReady)) {
-					currentDragon = spawnDragon(model, game, ship);
+
+				if (!dragonAlive && currentDragon != null) {
+					Game.score += currentDragon.partCount();
 					lastDragonTime = now;
+					currentDragon = null;
+				}
+
+				boolean isFirstBossActive = (bossSpawnCount == 1) && bossAlive;
+
+				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
+				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
+				
+				// Pour le premier boss, on évite d'avoir le dragon en meêm temps
+				if (!dragonAlive && !isFirstBossActive && (firstReady || cooldownReady)) {
+					currentDragon = spawnDragon(model, game, hud, ship);
 					firstDragonDone = true;
 				}
 
@@ -282,62 +367,26 @@ public class GradiusMain implements Runnable {
 					spawnPower(model, game, view, ship);
 					lastPowerSpawnTime = now;
 				}
+
+				// Spawn du Boss
+				int requiredScore = MIN_SCORE_BEFORE_BOSS * (bossSpawnCount + 1);
+				boolean bossCooldownReady = (bossSpawnCount == 0) || (now - lastBossDeathTime >= 60000); // 1 minute (60 000 ms)
+
+				if (!bossAlive && Game.score >= requiredScore && bossCooldownReady) {
+					currentBoss = spawnBoss(model, game, hud, ship);
+					bossSpawnCount++;
+					bossAlive = true;
+
+					if (bossSpawnCount == 1 && dragonAlive) {
+						currentDragon.kill();
+						dragonAlive = false;
+					}
+				}
 			}
 		};
 		directorEntity.bot(directorBot);
 		model.add(directorEntity);
 		new GALStunt(model, directorEntity);
-
-		// ── HUD ──────────────────────────────────────────────────
-
-		FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
-		Hud hud = new Hud();
-
-		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white,
-				Colors.blue);
-		health.setVisibility(true);
-		hud.add(health);
-
-		FollowerLabel flShipBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
-				new PixelCoordinate(0, -25), Colors.white);
-		flShipBehavior.setVisibility(false);
-		hud.add(flShipBehavior);
-
-		FollowerLabel flShipMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
-				Colors.white);
-		flShipMoves.setVisibility(false);
-		hud.add(flShipMoves);
-
-		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
-				new PixelCoordinate(6, 12), Colors.white, false);
-		hud.add(labelHelp);
-
-		Label labelFPS = new Label(() -> String.format(" FPS %s { min: %s; avg: %s; max: %s (last %ds) }",
-				fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(), fpsC.getFormattedMaxFps(),
-				fpsC.NB_LAST_FPS_SAVED), new PixelCoordinate(12, 24), Colors.white, false);
-		labelFPS.setVisibility(false);
-		hud.add(labelFPS);
-		Label labelPaintTime = new Label(
-				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
-						dfTime.format(timePaint), dfTime.format(minPaint), dfTime.format(avgPaint),
-						dfTime.format(maxPaint), NB_PAINT_SAMPLES),
-				new PixelCoordinate(12, 36), Colors.white, false);
-		labelPaintTime.setVisibility(false);
-		hud.add(labelPaintTime);
-		Label labelTick = new Label(
-				() -> String.format(" TickTime: %sms { min: %s; avg: %s; max: %s (last %d) }",
-						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
-						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
-				new PixelCoordinate(12, 48), Colors.white, false);
-		labelTick.setVisibility(false);
-		hud.add(labelTick);
-
-		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
-				new PixelCoordinate(0, 0), Colors.white, true);
-		labelPause.setVisibility(false);
-		hud.add(labelPause);
-
-		view.setHUD(hud);
 
 		// ── Canvas / rendu ────────────────────────────────────────────────────
 		canvas.set(new Canvas.PaintListener() {
@@ -359,19 +408,14 @@ public class GradiusMain implements Runnable {
 
 			@Override
 			public void revoked(Canvas canvas) {
-				System.exit(0);
+				Runtime.shutdown();
 			}
 		});
 
 		// ── Toggle debug ──────────────────────────────────────────────────────
 		Runnable toggleDebug = () -> {
-			showDebugValues = !showDebugValues;
-			labelFPS.setVisibility(showDebugValues);
-			labelPaintTime.setVisibility(showDebugValues);
-			labelTick.setVisibility(showDebugValues);
-			flShipBehavior.setVisibility(showDebugValues);
-			flShipMoves.setVisibility(showDebugValues);
-			AnimationAvatar.showHitboxes = showDebugValues;
+			Game.toggleDebugMode();
+			AnimationAvatar.showHitboxes = Game.debugMode;
 		};
 
 		// ── Clavier & Souris ──────────────────────────────────────────────────
@@ -379,6 +423,10 @@ public class GradiusMain implements Runnable {
 		km.bind(VirtualKeyCodes.VK_TAB, toggleDebug);
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
 		km.bind(VirtualKeyCodes.VK_M, () -> ShipStunt.toggleLaserSound());
+		km.bind(VirtualKeyCodes.VK_NUMPAD0, () -> spawnPower(model, game, view, ship));
+		km.bind(VirtualKeyCodes.VK_NUMPAD1, () -> spawnOneEnemy(model, game, view, ship));
+		km.bind(VirtualKeyCodes.VK_NUMPAD2, () -> spawnDragon(model, game, hud, ship));
+		km.bind(VirtualKeyCodes.VK_NUMPAD3, () -> spawnBoss(model, game, hud, ship));
 		km.bind(VirtualKeyCodes.VK_K, () -> {
 			if (currentDragon != null)
 				currentDragon.kill();
@@ -390,8 +438,7 @@ public class GradiusMain implements Runnable {
 		mm.bind(MouseManager.BNO_MIDDLE_BUTTON_MOUSE, () -> {
 			try {
 				toggleDebug.run();
-				ShapeAvatar.drawShapes = showDebugValues;
-				view.setDebugViewPort(showDebugValues);
+				ShapeAvatar.drawShapes = Game.debugMode;
 			} catch (Exception ex) {
 				if (LOGGING)
 					logger.severe(ex.getMessage());
@@ -458,7 +505,7 @@ public class GradiusMain implements Runnable {
 		view.add(new PowerAvatar(power));
 	}
 
-	private static Dragon spawnDragon(Model model, Game game, Ship ship) {
+	private static Dragon spawnDragon(Model model, Game game, Hud hud, Ship ship) {
 		Dragon dragon = new Dragon(RANDOM.nextInt(MAX_DRAGON_SEGMENTS + 1 - MIN_DRAGON_SEGMENTS) + MIN_DRAGON_SEGMENTS);
 
 		// On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le
@@ -468,6 +515,14 @@ public class GradiusMain implements Runnable {
 		// Placé sous la ligne de sol (WORLD_H_CELLS - 4)
 		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
 		dragon.forceOrientation(270);
+		
+		FollowerLabel dragonBehavior = new FollowerLabel(() -> dragon.debugInfoBehavior(), dragon,
+				new PixelCoordinate(0, -25), Colors.white, true);
+		hud.add(dragonBehavior);
+
+		FollowerLabel dragonMoves = new FollowerLabel(() -> dragon.debugInfoMove(), dragon, new PixelCoordinate(0, 20),
+				Colors.white, true);
+		hud.add(dragonMoves);
 
 		// ATTENTION : On n'utilise PLUS model.add(dragon) ici !
 		// L'entité composée s'ajoute d'elle-même. Cela règle le bug de téléportation
@@ -476,6 +531,30 @@ public class GradiusMain implements Runnable {
 			logger.info("Boss Dragon généré (20 kills atteints) à X=" + spawnX);
 
 		return dragon;
+	}
+
+	private static Boss spawnBoss(Model model, Game game, Hud hud, Ship ship) {
+		Boss boss = new Boss();
+		
+		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps de se préparer
+		int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
+		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
+
+		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,
+				new PixelCoordinate(0, -25), Colors.white, true);
+		hud.add(bossBehavior);
+
+		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
+				Colors.white, true);
+		hud.add(bossMoves);
+		HealthBar healthBarBoss = new HealthBar(boss, Anchor.BOTTOM_CENTER, new PixelCoordinate(0, -50), 666, 16,
+				Colors.white, Colors.red, Colors.black, HealthBarStyle.RECT, false);
+		hud.add(healthBarBoss);
+
+		if (LOGGING)
+			logger.info("Boss final généré (Score >= 67) à X=" + spawnX);
+
+		return boss;
 	}
 
 	// =========================================================================

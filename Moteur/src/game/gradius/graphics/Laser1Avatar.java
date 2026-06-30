@@ -11,7 +11,7 @@ public class Laser1Avatar extends AnimationAvatar {
 			new SpriteSheetCuttingDimension(126, 121, 10, 4), new SpriteSheetCuttingDimension(137, 121, 10, 4) };
 
 	public Laser1Avatar(Entity entity) {
-		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1);
+		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET), CUTS, 1, 1, DEFAULT_ZORDER);
 	}
 
 }

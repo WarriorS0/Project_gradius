@@ -1,4 +1,4 @@
-package game.gradius.graphics;
+package game.gradius.entity;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -10,8 +10,12 @@ import engine.move.Model;
 import engine.move.Model.TickSystem;
 import engine.move.ViewPort;
 import game.Game;
+import game.gradius.graphics.TerrainKind;
+import game.gradius.graphics.TileAvatar;
 
 public class TerrainGenerator implements TickSystem {
+	
+	private final static Game GAME = Game.game();
 
 	public enum Mode {
 		ALL_AT_ONCE, CONTINUOUS
@@ -87,10 +91,9 @@ public class TerrainGenerator implements TickSystem {
 		// Terrain ignores terrain for collisions.
 		Category.setInteraction(Category.Obstacle, Category.Obstacle, false);
 
-		if (MODE == Mode.CONTINUOUS) {
-			Game game = Game.game();
-			fillWholeRow(game.width_cm, game.height_cm, true);
-			fillWholeRow(game.width_cm, game.height_cm, false);
+		if (MODE == Mode.ALL_AT_ONCE) {
+			fillWholeRow(GAME.width_cm, GAME.height_cm, true);
+			fillWholeRow(GAME.width_cm, GAME.height_cm, false);
 			return;
 		}
 
@@ -125,14 +128,13 @@ public class TerrainGenerator implements TickSystem {
 			return;
 		}
 
-		Game game = Game.game();
-		double worldH = game.height_cm;
+		double worldH = GAME.height_cm;
 
 		// The view port origin is wrapped into [0, worldW). To drive absolute
 		// cursors we track how far the camera has travelled; on a torus the rail
 		// origin wraps, so we follow the rightmost visible absolute X by keeping
 		// the cursor ahead of the wrapped origin within one period.
-		double vpLeftAbs = alignAhead(vp.originX(), topCursorAbs, game.width_cm);
+		double vpLeftAbs = alignAhead(vp.originX(), topCursorAbs, GAME.width_cm);
 		double vpRightAbs = vpLeftAbs + vp.width_cm();
 
 		extendRow(topTiles, true, vpRightAbs, worldH);
@@ -191,7 +193,7 @@ public class TerrainGenerator implements TickSystem {
 		double centerY = topRow ? h / 2.0 : worldH - h / 2.0;
 
 		Tile tile = new Tile(kind, topRow);
-		tile.place(Game.game().isu.new Coord(centerX, centerY));
+		tile.place(GAME.isu.new Coord(centerX, centerY));
 		model.add(tile);
 		view.add(new TileAvatar(tile));
 	}
@@ -199,14 +201,14 @@ public class TerrainGenerator implements TickSystem {
 	/** Spawn for CONTINUOUS: place at wrapped X but track absolute span. */
 	private Live spawnTileAbs(TerrainKind kind, double leftAbs, double worldH, boolean topRow) {
 		double h = kind.height_cm();
-		double worldW = Game.game().width_cm;
+		double worldW = GAME.width_cm;
 
 		double centerXAbs = leftAbs + kind.width_cm / 2.0;
 		double centerXWrapped = ((centerXAbs % worldW) + worldW) % worldW;
 		double centerY = topRow ? h / 2.0 : worldH - h / 2.0;
 
 		Tile tile = new Tile(kind, topRow);
-		tile.place(Game.game().isu.new Coord(centerXWrapped, centerY));
+		tile.place(GAME.isu.new Coord(centerXWrapped, centerY));
 		model.add(tile);
 		TileAvatar avatar = new TileAvatar(tile);
 		view.add(avatar);

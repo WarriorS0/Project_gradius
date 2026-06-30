@@ -75,12 +75,6 @@ public class ShipStunt extends CompositeGALStunt {
 		ship.tickPower(elapsed_s);
 		updateSpeedPower(ship);
 
-		if (ship.deathAnimationPlaying()) {
-			entity.setLinearSpeed(game.isu.new Vector(0.0, 0.0));
-			entity.setAngularSpeed(0.0);
-			ship.tickDeathAnimation(elapsed_s);
-			return;
-		}
 		if (ship.dashAnimationPlaying()) {
 			ship.tickDashAnimation(elapsed_s);
 			return;

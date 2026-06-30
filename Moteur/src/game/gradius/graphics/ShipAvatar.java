@@ -4,7 +4,6 @@ import engine.graphics.avatars.AnimationAvatar;
 import engine.graphics.avatars.SpriteSheet;
 import engine.graphics.avatars.SpriteSheet.SpriteSheetCuttingDimension;
 import game.gradius.entity.Ship;
-import oop.graphics.Graphics;
 
 public class ShipAvatar extends AnimationAvatar {
 	private static final String SPRITE_SHEET_PATH = "src/game/gradius/graphics/vic_viper.png";
@@ -14,7 +13,29 @@ public class ShipAvatar extends AnimationAvatar {
 		DASH(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(53, 13, 34, 18),
 				new SpriteSheetCuttingDimension(18, 13, 34, 18), new SpriteSheetCuttingDimension(158, 13, 34, 18),
 				new SpriteSheetCuttingDimension(123, 13, 34, 18) }),
+		// on rend l'anim de mort artificiellement plus longue. Grâce aux optimisations
+		// faites dans SpriteSheet on ne redécoupe pas la même image 400 fois, c'est
+		// donc actuellemnt très rapide et pas problématique de faire comme ça.
+		// Certe c'est un peu du bricolage, mais j'avais pas envie de refactoriser
+		// AnimationAvatar à nouveau juste pour autoriser un certain nombre de répétion
+		// d'une animation avant la mort au lieu d'une seule fois alors que je peux
+		// juste faire ça.
 		DEAD(new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
+				new SpriteSheetCuttingDimension(161, 91, 18, 14), new SpriteSheetCuttingDimension(143, 91, 16, 14),
 				new SpriteSheetCuttingDimension(161, 91, 18, 14) });
 
 		SpriteSheetCuttingDimension[] cuts;
@@ -28,25 +49,33 @@ public class ShipAvatar extends AnimationAvatar {
 	private State state;
 
 	public ShipAvatar(Ship ship) {
-		super(ship, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), State.LIVE.cuts, 1, 1);
+		super(ship, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), State.LIVE.cuts, 1, 1, ZORDER_PLAYER);
 		this.ship = ship;
 		this.state = State.LIVE;
 	}
 
 	@Override
-	public void paint(Graphics g) {
+	public void updateAnimation(double delta_t) {
 		boolean dashing = this.ship.dashAnimationPlaying();
-		boolean dying = this.ship.deathAnimationPlaying();
-		if (dashing && this.state != State.DASH) {
-			this.setCuts(State.DASH.cuts);
-			this.state = State.DASH;
-		} else if (dying && this.state != State.DEAD) {
-			this.setCuts(State.DEAD.cuts);
-			this.state = State.DEAD;
-		} else if (!dashing && !dying && this.state != State.LIVE) {
-			this.setCuts(State.LIVE.cuts);
-			this.state = State.LIVE;
+		if (this.ship.dead()) {
+			if (this.state != State.DEAD) {
+				this.state = State.DEAD;
+				this.setCuts(State.DEAD.cuts);
+				this.setPlayOnce(true);
+				this.multY = 2;
+			}
+
+		} else {
+			if (dashing && this.state != State.DASH) {
+				this.setCuts(State.DASH.cuts);
+				this.setPlayOnce(false);
+				this.state = State.DASH;
+			} else if (!dashing && this.state != State.LIVE) {
+				this.setCuts(State.LIVE.cuts);
+				this.setPlayOnce(false);
+				this.state = State.LIVE;
+			}
 		}
-		super.paint(g);
+		super.updateAnimation(delta_t);
 	}
 }

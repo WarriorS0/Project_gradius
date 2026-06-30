@@ -8,29 +8,22 @@ import engine.gal.aut.AST2Aut;
 import engine.gal.aut.Automaton;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
-import engine.graphics.avatars.Avatar;
-import engine.move.Model;
+import engine.move.FollowerStunt.MovementState;
 import gal.ast.AST;
 import gal.parser.Parser;
-import game.Game;
 import game.gradius.graphics.DragonBodyAvatar;
 import game.gradius.graphics.DragonHeadAvatar;
-import game.gradius.stunt.FollowerStunt;
-import game.gradius.stunt.FollowerStunt.MovementState;
-import game.gradius.stunt.LeaderStunt;
+import game.gradius.stunt.DragonBodyStunt;
+import game.gradius.stunt.DragonHeadStunt;
 
 public class Dragon extends Entity {
 
 	private DragonPart[] dragon_parts;
 	private int dragon_parts_index;
 	private final static int TICK_DELAY;
-	private static final Game game;
-	private final static Model model;
 
 	static {
 		TICK_DELAY = 30;
-		game = Game.game();
-		model = game.model;
 	}
 
 	private class DragonBot extends GALBot {
@@ -85,38 +78,47 @@ public class Dragon extends Entity {
 		dragon_parts_index = 0;
 		dragon_parts = new DragonPart[nb_segments + 1];
 		DragonHead head = new DragonHead();
-		model.add(head);
+		MODEL.add(head);
 		GALBot dragonBot = new DragonBot(head);
 		dragonBot.healthPercent(30);
 		head.bot(dragonBot);
 		dragon_parts[dragon_parts_index++] = head;
 
-		LeaderStunt headStunt = new LeaderStunt(model, head);
-		model.add(head, headStunt);
+		DragonHeadStunt headStunt = new DragonHeadStunt(MODEL, head);
+		MODEL.add(head, headStunt);
 		headStunt.setMaxLinearSpeed(30);
 		headStunt.setMaxAngularSpeed(45);
 
 		DragonHeadAvatar headAvatar = new DragonHeadAvatar(head);
-		game.view.add(headAvatar);
-		headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
+		VIEW.add(headAvatar);
+		// headAvatar.set_z_order(Avatar.MAX_ZORDER - 1);
+		// z_order now set in constructor of DragonPartAvatar
 		LinkedList<MovementState> leaderHistory = headStunt.getHistory();
 		Entity previousPart = head;
 		for (int i = 0; i < nb_segments; i++) {
 			DragonBody body = new DragonBody();
-			FollowerStunt bodyStunt = new FollowerStunt(model, body, previousPart, leaderHistory, TICK_DELAY);
-			model.add(body, bodyStunt);
+			DragonBodyStunt bodyStunt = new DragonBodyStunt(MODEL, body, previousPart, leaderHistory, TICK_DELAY);
+			MODEL.add(body, bodyStunt);
 			DragonBodyAvatar bodyAvatar = new DragonBodyAvatar(body);
-			game.view.add(bodyAvatar);
-			bodyAvatar.set_z_order(Avatar.MAX_ZORDER - i - 2);
+			VIEW.add(bodyAvatar);
+			bodyAvatar.set_z_order(Math.max(headAvatar.z_order() - i - 1, 0));
 			dragon_parts[dragon_parts_index++] = body;
 			previousPart = body;
 			leaderHistory = bodyStunt.getMyHistory();
 		}
-		place(isu.new Coord(0, 0));
+		place(ISU.new Coord(0, 0));
 	}
 
 	public DragonPart getHead() {
 		return dragon_parts[0];
+	}
+
+	public int partCount() {
+		return dragon_parts.length; //count all, even the head
+	}
+
+	public int bodyCount() {
+		return dragon_parts.length - 1; // index 0 is the head
 	}
 
 	@Override

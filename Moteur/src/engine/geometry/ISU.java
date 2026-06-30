@@ -38,6 +38,10 @@ public class ISU {
 	public double euclideanY(double originY, double y) {
 		return yAxis.euclideanFrom(originY, y);
 	}
+	
+	public ISU.Dimension mkDimension(ISU.Dimension d, double mult){
+		return new ISU.Dimension(d.x_cm*mult, d.y_cm*mult);
+	}
 
 	// == DIMENSION (cm) ==
 

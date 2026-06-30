@@ -24,7 +24,7 @@ public class Hit extends GALAction {
 		
 		int currentLife = e.bot().life();
 		int newLife = Math.max(0, currentLife - damage);
-		e.bot().healthPercent(newLife);
+		e.bot().sethealth(newLife);
 
 		return true;
 	}

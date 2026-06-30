@@ -3,7 +3,6 @@ package game.gradius.entity;
 import engine.entity.Entity;
 import engine.gal.arguments.Category;
 import engine.shape.Rect;
-import game.Game;
 
 public class Cannon extends Entity {
 
@@ -15,13 +14,13 @@ public class Cannon extends Entity {
 
 		this.slot = slot;
 
-		double cell = Game.game().cmPerCell;
+		double cell = CM_PER_CELL;
 
-		setSize(isu.new Dimension(0.9 * cell, 0.30 * cell));
-		setStep(isu.new Dimension(cell, cell));
-		category(Category.Team);
+		setSize(ISU.new Dimension(0.9 * cell, 0.30 * cell));
+		setStep(ISU.new Dimension(cell, cell));
+		category(Category.Void);
 
-		place(grid.new Position(5, grid.height() / 2));
+		place(GRID.new Position(5, GRID.height() / 2));
 	}
 
 	public CannonSlot slot() {
@@ -41,16 +40,7 @@ public class Cannon extends Entity {
 	}
 
 	public void placeRelativeTo(Entity anchor) {
-		if (anchor == null || anchor.center() == null) {
-			throw new IllegalArgumentException("anchor must be placed before placing cannon");
-		}
-
-		double cell = Game.game().cmPerCell;
-
-		double dx = 0.65 * cell;
-		double dy = slot.isTop() ? -2 * cell : 2 * cell;
-
-		place(isu.new Coord(anchor.center().x() + dx, anchor.center().y() + dy));
+		this.placeRelativeTo(anchor, 0.65 * CM_PER_CELL, slot.isTop() ? -2 * CM_PER_CELL : 2 * CM_PER_CELL);
 	}
 
 	@Override

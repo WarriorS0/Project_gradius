@@ -83,7 +83,7 @@ public class Bot {
 	/**
 	 * @return the last action performed by the bot, or null if none yet
 	 */
-	public engine.gal.actions.iGALAction lastAction() {
+	public iGALAction lastAction() {
 		return lastAction;
 	}
 
@@ -92,7 +92,7 @@ public class Bot {
 	 *
 	 * @param action the action just executed
 	 */
-	public void lastAction(engine.gal.actions.iGALAction action) {
+	public void lastAction(iGALAction action) {
 		this.lastAction = action;
 	}
 
@@ -108,6 +108,14 @@ public class Bot {
 		}
 
 		this.life = healthPercent;
+	}
+	
+	public void sethealth(int health) {
+		if (health < 0) {
+			throw new IllegalArgumentException("health must be possitive !");
+		}
+
+		this.life = health;
 	}
 
 	public Entity impactor() {

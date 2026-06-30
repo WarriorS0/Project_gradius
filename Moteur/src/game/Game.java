@@ -8,7 +8,17 @@ import engine.move.ViewPort;
 
 import java.io.PrintStream;
 
+//Ne pas oublier d'ajouter l'option "-cp bin -Djava.util.logging.config.file=jul.properties" aux paramètres de lancement
+
 public class Game {
+
+	public static boolean debugMode = false;
+
+	public static void toggleDebugMode() {
+		debugMode = !debugMode;
+	}
+
+	public static int score = 0;
 
 	// CONSTANT
 
@@ -109,4 +119,5 @@ public class Game {
 		ps.printf("\n width in cm = %f \n height in cm = %f\n width in cell = %d \n height in cell = %d", this.width_cm,
 				this.height_cm, this.width_ncell, this.height_ncell);
 	}
+
 }

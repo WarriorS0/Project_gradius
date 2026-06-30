@@ -4,7 +4,6 @@ import engine.entity.Entity;
 import engine.gal.PowerReceiver;
 import engine.gal.arguments.Category;
 import engine.shape.Rect;
-import game.Game;
 import oop.utils.SoundPlayer;
 
 import java.io.File;
@@ -31,12 +30,8 @@ public class Ship extends Entity implements PowerReceiver {
 	private static final double POWER_DURATION_S = 5.0;
 	private double powerRemainingS;
 
-	private static final double DEATH_ANIMATION_DURATION_S = 0.6;
 	private static final double DASH_ANIMATION_DURATION_S = 0.3;
 
-	private boolean deathAnimationPlaying;
-	private double deathAnimationElapsedS;
-	
 	public boolean dashAnimationPlaying;
 	private double dashAnimationElapsedS;
 
@@ -67,13 +62,13 @@ public class Ship extends Entity implements PowerReceiver {
 	public Ship() {
 		super("Ship");
 
-		double cell = Game.game().cmPerCell;
+		double cell = CM_PER_CELL;
 
-		setSize(isu.new Dimension(4.0 * cell, 2.0 * cell));
-		setStep(isu.new Dimension(cell, cell));
+		setSize(ISU.new Dimension(4.0 * cell, 2.0 * cell));
+		setStep(ISU.new Dimension(cell, cell));
 		category(Category.Team);
 
-		place(grid.new Position(5, grid.height() / 2));
+		place(GRID.new Position(5, GRID.height() / 2));
 		Music.play(1);
 	}
 
@@ -81,7 +76,7 @@ public class Ship extends Entity implements PowerReceiver {
 	protected void setBounding() {
 		clearBounding();
 
-		addBounding(new Rect(center(), size(), orientation()));
+		addBounding(new Rect(center(), ISU.mkDimension(size(), 0.6), orientation()));
 	}
 
 	public void attachCannon(Cannon cannon) {
@@ -125,34 +120,37 @@ public class Ship extends Entity implements PowerReceiver {
 	@Override
 	public void kill() {
 		if (Music != null) {
-			// 1. On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas
+			// On baisse le volume à fond d'abord (pendant que Music.m_player n'est pas
 			// encore null)
 			Music.volume(-80F);
 
-			// 2. Ensuite, on demande l'arrêt du thread
+			// Ensuite, on demande l'arrêt du thread
 			Music.stop();
 		}
 
-		// 3. On lance le son de défaite et l'animation
+		// On lance le son de défaite et l'animation
 		if (GameOver != null) {
 			GameOver.play(1);
 		}
 
-		startDeathAnimation();
-	}
+		clearPower();
 
-	public boolean deathAnimationPlaying() {
-		return deathAnimationPlaying;
-	}
+		setLinearSpeed(ISU.new Vector(0.0, 0.0));
+		setAngularSpeed(0.0);
 
-	public double deathAnimationProgress() {
-		if (!deathAnimationPlaying) {
-			return 0.0;
+		retract();
+		
+		category(Category.Void);
+
+		for (Cannon cannon : cannons) {
+			if (!cannon.dead()) {
+				cannon.kill();
+			}
 		}
-
-		return Math.min(1.0, deathAnimationElapsedS / DEATH_ANIMATION_DURATION_S);
+		jetengine.kill();
+		super.kill();
 	}
-	
+
 	public boolean dashAnimationPlaying() {
 		return dashAnimationPlaying;
 	}
@@ -165,62 +163,21 @@ public class Ship extends Entity implements PowerReceiver {
 		return Math.min(1.0, dashAnimationElapsedS / DASH_ANIMATION_DURATION_S);
 	}
 
-	public void startDeathAnimation() {
-		if (dead() || deathAnimationPlaying) {
-			return;
-		}
-
-		clearPower();
-
-		deathAnimationPlaying = true;
-		deathAnimationElapsedS = 0.0;
-
-		setLinearSpeed(isu.new Vector(0.0, 0.0));
-		setAngularSpeed(0.0);
-
-		retract();
-		clearBounding();
-		category(Category.Void);
-
-		for (Cannon cannon : cannons) {
-			if (!cannon.dead()) {
-				cannon.kill();
-			}
-		}
-		jetengine.kill();
-	}
-	
 	public void startDashAnimation() {
-
 
 		dashAnimationPlaying = true;
 		dashAnimationElapsedS = 0.0;
 
-		
-
-		
 		category(Category.Void);
 
-	}
-
-	public void tickDeathAnimation(double elapsed_s) {
-		if (!deathAnimationPlaying) {
-			return;
-		}
-
-		deathAnimationElapsedS += elapsed_s;
-
-		if (deathAnimationElapsedS >= DEATH_ANIMATION_DURATION_S) {
-			finishDeathAnimation();
-		}
 	}
 
 	private void finishDashAnimation() {
 		dashAnimationPlaying = false;
 		category(Category.Team);
-		
+
 	}
-	
+
 	public void tickDashAnimation(double elapsed_s) {
 		if (!dashAnimationPlaying) {
 			return;
@@ -231,11 +188,6 @@ public class Ship extends Entity implements PowerReceiver {
 		if (dashAnimationElapsedS >= DASH_ANIMATION_DURATION_S) {
 			finishDashAnimation();
 		}
-	}
-
-	private void finishDeathAnimation() {
-		deathAnimationPlaying = false;
-		super.kill();
 	}
 
 	// MOVEMENT

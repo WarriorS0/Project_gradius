@@ -2,6 +2,7 @@ package game.gradius.graphics;
 
 import engine.graphics.avatars.SpriteAvatar;
 import engine.graphics.avatars.SpriteSheet;
+import game.gradius.entity.Tile;
 import oop.graphics.Graphics;
 
 public class TileAvatar extends SpriteAvatar {
@@ -11,9 +12,8 @@ public class TileAvatar extends SpriteAvatar {
 	private final Tile tile;
 
 	public TileAvatar(Tile tile) {
-		super(tile, SpriteSheet.getSpriteSheet(SPRITESHEET_PATH), tile.kind().cut, 1, 1);
+		super(tile, SpriteSheet.getSpriteSheet(SPRITESHEET_PATH), tile.kind().cut, 1, 1, MAX_ZORDER);
 		this.tile = tile;
-		this.set_z_order(MAX_ZORDER);
 	}
 
 	@Override

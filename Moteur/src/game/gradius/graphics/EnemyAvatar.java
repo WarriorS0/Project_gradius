@@ -11,17 +11,19 @@ public class EnemyAvatar extends AnimationAvatar {
 	private static final SpriteSheetCuttingDimension[] CUTS = new SpriteSheetCuttingDimension[] {
 			new SpriteSheetCuttingDimension(8, 21, 15, 15), new SpriteSheetCuttingDimension(24, 21, 15, 15),
 			new SpriteSheetCuttingDimension(41, 21, 15, 15) };
-	private static final SpriteSheetCuttingDimension[] DEATH_CUTS = (new SpriteSheetCuttingDimension[] { new SpriteSheetCuttingDimension(143, 91, 16, 14),
-			new SpriteSheetCuttingDimension(161, 91, 18, 14) });
+	private static final SpriteSheetCuttingDimension[] DEATH_CUTS = (new SpriteSheetCuttingDimension[] {
+			new SpriteSheetCuttingDimension(143, 91, 16, 14), new SpriteSheetCuttingDimension(161, 91, 18, 14),
+			new SpriteSheetCuttingDimension(161, 91, 18, 14) }); // 2ème frame dédoublé pour la faire durer plus
+																	// longtemps. SpriteSheet est optimisé donc donner
+																	// deux fois la même image n'est pas couteux, au
+																	// contraire.
 
 	private boolean deathAnimationStarted;
-	
+
 	public EnemyAvatar(Entity entity) {
-		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS, 1, 1);
-		this.deathAnimationStarted=false;
+		super(entity, SpriteSheet.getSpriteSheet(SPRITE_SHEET_PATH), CUTS, 1, 1, DEFAULT_ZORDER);
+		this.deathAnimationStarted = false;
 	}
-	
-	
 
 	@Override
 	public void updateAnimation(double delta_t) {

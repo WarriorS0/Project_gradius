@@ -1,4 +1,4 @@
-package game.gradius.stunt;
+package engine.move;
 
 import java.util.List;
 import java.util.logging.Logger;
@@ -6,8 +6,6 @@ import java.util.logging.Logger;
 import engine.entity.Entity;
 import engine.geometry.ISU.Vector;
 import engine.logs.LoggerManager;
-import engine.move.Model;
-import engine.move.Stunt;
 import game.Game;
 
 public class BasicStunt extends Stunt {
