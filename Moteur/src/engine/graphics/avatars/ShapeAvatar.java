@@ -18,7 +18,7 @@ public class ShapeAvatar extends Avatar {
 	public static boolean drawShapes = false;
 
 	protected ShapeAvatar(Entity entity, int multX, int multY, int z_order) {
-		super(entity, multX, multY, z_order);
+		super(entity, multX, multY, z_order,true);
 		this.colorHitbox = DEFAULT_BOX_COLOR;
 		this.colorShape = DEFAULT_SHAPE_COLOR; // default Color
 	}

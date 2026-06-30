@@ -19,7 +19,7 @@ import game.gradius.stunt.MandibuleStunt;
 
 public class Boss extends Entity {
 	private static final double OPEN_AMOUNT_FOR_GOOD_CLOSE = 3;
-	public static final int LIFE_AMOUNT = 25;
+	public static final int LIFE_AMOUNT = 250;
 
 	private double base_speed;
 

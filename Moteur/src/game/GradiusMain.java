@@ -76,9 +76,9 @@ public class GradiusMain implements Runnable {
 	private static final double ENEMY_SPAWN_MARGIN_Y;
 	private static final int MAX_DRAGON_SEGMENTS;
 	private static final int MIN_DRAGON_SEGMENTS;
-	private static final long DRAGON_COOLDOWN_MS;
-	private static final long MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
-	private static final long MIN_SCORE_BEFORE_BOSS;
+	private static final int DRAGON_COOLDOWN_MS;
+	private static final int MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
+	private static final int MIN_SCORE_BEFORE_BOSS;
 
 	// ── Profiling paint ──────────────────────────────────────────────────────
 	private static final int NB_PAINT_SAMPLES;
@@ -126,7 +126,7 @@ public class GradiusMain implements Runnable {
 		MIN_DRAGON_SEGMENTS = 2;
 		DRAGON_COOLDOWN_MS = 45000; // ~45 s entre dragons
 		MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON = 32;
-		MIN_SCORE_BEFORE_BOSS = 1;
+		MIN_SCORE_BEFORE_BOSS = 67;
 
 		PLAYER_MAX_SPEED = 80.0;
 
@@ -296,7 +296,8 @@ public class GradiusMain implements Runnable {
 			private long lastDragonTime = System.currentTimeMillis();
 			private boolean firstDragonDone = false;
 
-			private boolean bossSpawned = false; // Le boss spawn une seule fois
+			private int bossSpawnCount = 0; // Compteur de boss apparus
+			private long lastBossDeathTime = 0; // Temps de la mort du boss précédent
 			private Boss currentBoss = null; // boss vivant courant
 
 			@Override
@@ -328,6 +329,17 @@ public class GradiusMain implements Runnable {
 					nextEnemyDelay = 800 + (long) (Math.random() * 1700);
 				}
 
+				// Statut du boss
+				boolean bossAlive = currentBoss != null && currentBoss.alive();
+
+				// Mort du Boss
+				if (currentBoss != null && currentBoss.dead()) {
+					Game.score += Boss.LIFE_AMOUNT;
+					lastBossDeathTime = now; // On enregistre le timestamp de la mort
+					currentBoss = null;
+					bossAlive = false;
+				}
+
 				// Spawn du Dragon
 				boolean dragonAlive = currentDragon != null && currentDragon.getHead() != null
 						&& currentDragon.getHead().alive();
@@ -338,17 +350,14 @@ public class GradiusMain implements Runnable {
 					currentDragon = null;
 				}
 
+				boolean isFirstBossActive = (bossSpawnCount == 1) && bossAlive;
+
 				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
 				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
-				if (!dragonAlive && (firstReady || cooldownReady)) {
-					currentDragon = spawnDragon(model, game, ship);
-					FollowerLabel dragonDebugBehavior = new FollowerLabel(
-							() -> currentDragon.getHead().debugInfoBehavior(), currentDragon.getHead(),
-							new PixelCoordinate(0, -25), Colors.white, true);
-					hud.add(dragonDebugBehavior);
-					FollowerLabel dragonDebugMoves = new FollowerLabel(() -> currentDragon.getHead().debugInfoMove(),
-							currentDragon.getHead(), new PixelCoordinate(0, 20), Colors.white, true);
-					hud.add(dragonDebugMoves);
+				
+				// Pour le premier boss, on évite d'avoir le dragon en meêm temps
+				if (!dragonAlive && !isFirstBossActive && (firstReady || cooldownReady)) {
+					currentDragon = spawnDragon(model, game, hud, ship);
 					firstDragonDone = true;
 				}
 
@@ -359,15 +368,18 @@ public class GradiusMain implements Runnable {
 				}
 
 				// Spawn du Boss
-				if (!bossSpawned && Game.score >= MIN_SCORE_BEFORE_BOSS) {
-					currentBoss = spawnBoss(model, game, hud, ship);
-					bossSpawned = true;
-				}
+				int requiredScore = MIN_SCORE_BEFORE_BOSS * (bossSpawnCount + 1);
+				boolean bossCooldownReady = (bossSpawnCount == 0) || (now - lastBossDeathTime >= 60000); // 1 minute (60 000 ms)
 
-				// Mort du Boss
-				if (currentBoss != null && currentBoss.dead()) {
-					Game.score += Boss.LIFE_AMOUNT;
-					currentBoss = null;
+				if (!bossAlive && Game.score >= requiredScore && bossCooldownReady) {
+					currentBoss = spawnBoss(model, game, hud, ship);
+					bossSpawnCount++;
+					bossAlive = true;
+
+					if (bossSpawnCount == 1 && dragonAlive) {
+						currentDragon.kill();
+						dragonAlive = false;
+					}
 				}
 			}
 		};
@@ -488,7 +500,7 @@ public class GradiusMain implements Runnable {
 		view.add(new PowerAvatar(power));
 	}
 
-	private static Dragon spawnDragon(Model model, Game game, Ship ship) {
+	private static Dragon spawnDragon(Model model, Game game, Hud hud, Ship ship) {
 		Dragon dragon = new Dragon(RANDOM.nextInt(MAX_DRAGON_SEGMENTS + 1 - MIN_DRAGON_SEGMENTS) + MIN_DRAGON_SEGMENTS);
 
 		// On le fait apparaître à 80 cases devant le joueur pour qu'il ait largement le
@@ -498,6 +510,14 @@ public class GradiusMain implements Runnable {
 		// Placé sous la ligne de sol (WORLD_H_CELLS - 4)
 		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
 		dragon.forceOrientation(270);
+		
+		FollowerLabel dragonBehavior = new FollowerLabel(() -> dragon.debugInfoBehavior(), dragon,
+				new PixelCoordinate(0, -25), Colors.white, true);
+		hud.add(dragonBehavior);
+
+		FollowerLabel dragonMoves = new FollowerLabel(() -> dragon.debugInfoMove(), dragon, new PixelCoordinate(0, 20),
+				Colors.white, true);
+		hud.add(dragonMoves);
 
 		// ATTENTION : On n'utilise PLUS model.add(dragon) ici !
 		// L'entité composée s'ajoute d'elle-même. Cela règle le bug de téléportation
@@ -510,11 +530,9 @@ public class GradiusMain implements Runnable {
 
 	private static Boss spawnBoss(Model model, Game game, Hud hud, Ship ship) {
 		Boss boss = new Boss();
-
-		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps
-		// de se préparer
-		int spawnX = (ship.position().x() + (int) ((model.viewPort().width_cm() / game.cmPerCell) * 1.5))
-				% WORLD_W_CELLS;
+		
+		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps de se préparer
+		int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
 		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
 
 		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,
