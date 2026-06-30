@@ -5,26 +5,31 @@ import java.util.function.Supplier;
 import engine.entity.Entity;
 import engine.geometry.ISU;
 import engine.graphics.View;
+import engine.move.Model;
 import game.Game;
 import oop.graphics.Color;
 import oop.graphics.Graphics;
 
 public class FollowerLabel extends Label implements IFollower {
 
+	protected static final boolean showFollowerLabelEvenOutsideOfViewport = true;
+
 	protected static final double CM_PER_CELL;
+	protected static final double PX_PER_CM;
 	protected static final View VIEW;
+	protected static final Model MODEL;
 	protected static final ISU ISU;
 	static {
 		Game game = Game.game();
 		CM_PER_CELL = game.cmPerCell;
+		PX_PER_CM = game.pixelPerCm;
 		VIEW = game.view;
+		MODEL = game.model;
 		ISU = game.isu;
 	}
 
 	protected Entity target;
 	protected boolean mustBeDeleted;
-	protected PixelCoordinate lastPos;
-	protected boolean isDebug;
 
 	public FollowerLabel(String text, Entity target, PixelCoordinate offset, Color color, boolean isDebug) {
 		this(() -> text, target, offset, color, isDebug);
@@ -41,12 +46,7 @@ public class FollowerLabel extends Label implements IFollower {
 				centeredText, isDebug);
 		this.target = target;
 		this.offset = offset;
-		this.lastPos = new PixelCoordinate(0, 0);
 		this.mustBeDeleted = false;
-	}
-
-	public static ISU.Coord center(ISU.Coord c) {
-		return ISU.new Coord(c.x() + CM_PER_CELL / 2.0, c.y() + CM_PER_CELL / 2.0);
 	}
 
 	@Override
@@ -58,25 +58,17 @@ public class FollowerLabel extends Label implements IFollower {
 			return;
 		}
 
-		// On vise le centre de l'entité (entities are placed by their top-left
-		// corner, so add half a cell to reach the middle).
-		ISU.Coord eCenter = target.center();
-		ISU.Coord center = center(eCenter);
+		ISU.Coord center = target.center();
 
 		PixelCoordinate screen = VIEW.worldToScreen(center);
+		boolean onScreen = screen!=null;
 
-		if (screen == null) {
-			if (LOGGING && INFO)
-				logger.info("Label visibility set to false because screen is null.");
-			// on check quand même si on doit l'afficher si c'est un label de debug
-			this.setVisibility(false);
-		} else {
-			lastPos = screen;
+		if (onScreen) {
+			this.position = IHudElement.getNewPositionFromCurrentPositionAndOffset(screen, offset);
 		}
 
-		this.position = IHudElement.getNewPositionFromCurrentPositionAndOffset(lastPos, offset);
-
-		super.update(canvasWidth, canvasHeigh);// on check si on doit l'afficher si c'est un label de debug
+		boolean wanted = isDebug() ? Game.debugMode : true;
+		setVisibility(wanted && (onScreen));
 	}
 
 	@Override

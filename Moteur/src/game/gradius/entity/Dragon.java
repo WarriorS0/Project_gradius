@@ -108,6 +108,12 @@ public class Dragon extends Entity {
 		}
 		place(ISU.new Coord(0, 0));
 	}
+	
+	@Override
+	public ISU.Coord center() {
+	    DragonPart head = getHead();
+	    return (head != null) ? head.center() : super.center();
+	}
 
 	public DragonPart getHead() {
 		return dragon_parts[0];
