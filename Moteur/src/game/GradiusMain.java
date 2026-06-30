@@ -198,6 +198,7 @@ public class GradiusMain implements Runnable {
 		model.add(ship);
 		model.add(topCannon);
 		model.add(bottomCannon);
+		
 
 		GALBot shipBot = new GALBot(ship);
 		ship.bot(shipBot);
@@ -542,7 +543,7 @@ public class GradiusMain implements Runnable {
 		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
 				Colors.white, true);
 		hud.add(bossMoves);
-		HealthBar healthBarBoss = new HealthBar(boss, Anchor.BOTTOM_CENTER, new PixelCoordinate(0, -50), 666,
+		HealthBar healthBarBoss = new HealthBar(boss, Anchor.BOTTOM_CENTER, new PixelCoordinate(0, -50), 666, 16,
 				Colors.white, Colors.red, Colors.black, HealthBarStyle.RECT, false);
 		hud.add(healthBarBoss);
 

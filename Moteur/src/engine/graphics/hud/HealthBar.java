@@ -5,7 +5,7 @@ import oop.graphics.Color;
 import oop.graphics.Graphics;
 
 public class HealthBar extends FollowerLabel implements IHealthBar, IAnchored {
-
+private final static int SMALL_BOTTOM_MARGIN = 3;
 	/**
 	 * enum private car on détermine localement le type directement grâce au
 	 * constructeur utilisé
@@ -37,8 +37,14 @@ public class HealthBar extends FollowerLabel implements IHealthBar, IAnchored {
 				colorPrimary, colorSecondary, style, true);
 	}
 
-	public HealthBar(Entity entity, PixelCoordinate position, PixelCoordinate offset, int length,
-			Color colorText, Color colorPrimary, Color colorSecondary, HealthBarStyle style, boolean drawText) {
+	public HealthBar(Entity entity, Anchor anchor, PixelCoordinate offset, int length, int height, Color colorText,
+			Color colorPrimary, Color colorSecondary, HealthBarStyle style, boolean b) {
+		this(length, height, true, new PixelCoordinate(0, 0), offset, entity, anchor, HealthBarType.ANCHORED, colorText,
+				colorPrimary, colorSecondary, style, true);
+	}
+
+	public HealthBar(Entity entity, PixelCoordinate position, PixelCoordinate offset, int length, Color colorText,
+			Color colorPrimary, Color colorSecondary, HealthBarStyle style, boolean drawText) {
 		this(length, true, position, offset, entity, null, HealthBarType.ABSOLUTE, colorText, colorPrimary,
 				colorSecondary, style, false);
 	}
@@ -52,12 +58,13 @@ public class HealthBar extends FollowerLabel implements IHealthBar, IAnchored {
 		// initialized yet at this stade of the execution
 	}
 
-	public HealthBar(int length, boolean visible, PixelCoordinate position, PixelCoordinate offset,
-			Entity entity, Anchor anchor, HealthBarType type, Color colorText, Color colorPrimary, Color colorSecondary,
+	public HealthBar(int length, boolean visible, PixelCoordinate position, PixelCoordinate offset, Entity entity,
+			Anchor anchor, HealthBarType type, Color colorText, Color colorPrimary, Color colorSecondary,
 			HealthBarStyle style, boolean drawText) {
-		this(length,length/entity.bot().life(),visible,position,offset,entity,anchor,type,colorText,colorPrimary,colorSecondary,style,drawText);
+		this(length, length / entity.bot().life(), visible, position, offset, entity, anchor, type, colorText,
+				colorPrimary, colorSecondary, style, drawText);
 	}
-	
+
 	public HealthBar(int length, int height, boolean visible, PixelCoordinate position, PixelCoordinate offset,
 			Entity entity, Anchor anchor, HealthBarType type, Color colorText, Color colorPrimary, Color colorSecondary,
 			HealthBarStyle style, boolean drawText) {
@@ -85,17 +92,17 @@ public class HealthBar extends FollowerLabel implements IHealthBar, IAnchored {
 			for (int i = 0; i < totalhp; i++) {
 				if (hp > i) {
 					g.setColor(colorPrimary);
-					g.fillOval(position.x + (i * widthOfOneHp) - length / 2, position.y - height, widthOfOneHp, height);
+					g.fillOval(position.x + (i * widthOfOneHp) - length / 2, position.y - height+SMALL_BOTTOM_MARGIN, widthOfOneHp, height);
 				} else {
 					g.setColor(colorSecondary);
-					g.drawOval(position.x + i * widthOfOneHp - length / 2, position.y - height, widthOfOneHp, height);
+					g.drawOval(position.x + i * widthOfOneHp - length / 2, position.y - height+SMALL_BOTTOM_MARGIN, widthOfOneHp, height);
 				}
 			}
 		} else if (style == HealthBarStyle.RECT) {
 			g.setColor(colorSecondary);
-			g.fillRect(position.x - (length / 2), position.y - height, length, height);
+			g.fillRect(position.x - (length / 2), position.y - height+SMALL_BOTTOM_MARGIN, length, height);
 			g.setColor(colorPrimary);
-			g.fillRect(position.x - (length / 2), position.y - height,
+			g.fillRect(position.x - (length / 2), position.y - height+SMALL_BOTTOM_MARGIN,
 					length - ((this.totalhp - this.hp) * widthOfOneHp), height);
 		}
 
