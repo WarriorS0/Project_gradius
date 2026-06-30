@@ -6,6 +6,7 @@ import oop.graphics.Graphics.Colors;
 
 public interface IHudElement {
 	public final static Color DEFAULT_COLOR = Colors.white;
+	
 
 	/**
 	 * Draws the element in screen space.
