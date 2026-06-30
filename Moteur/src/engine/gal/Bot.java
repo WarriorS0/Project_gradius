@@ -109,6 +109,14 @@ public class Bot {
 
 		this.life = healthPercent;
 	}
+	
+	public void sethealth(int health) {
+		if (health < 0) {
+			throw new IllegalArgumentException("health must be possitive !");
+		}
+
+		this.life = health;
+	}
 
 	public Entity impactor() {
 		return impactor;

@@ -19,6 +19,7 @@ import game.gradius.stunt.MandibuleStunt;
 
 public class Boss extends Entity {
 	private static final double OPEN_AMOUNT_FOR_GOOD_CLOSE = 3;
+	private static final int LIFE_AMOUNT = 250;
 
 	private double base_speed;
 
@@ -42,13 +43,20 @@ public class Boss extends Entity {
 
 		this.openAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE;
 		this.minOpenAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE; // fully closed
-		this.maxOpenAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE; // pas la valeur définitive de maxOpenAmount, celle-ci est vraiment
-													// set dans le setBounding
+		this.maxOpenAmount = OPEN_AMOUNT_FOR_GOOD_CLOSE; // pas la valeur définitive de maxOpenAmount, celle-ci est
+															// vraiment
+		// set dans le setBounding
 
 		// boss.openMandibules();
 		MODEL.add(mandibuleTop);
 		MODEL.add(mandibuleBottom);
 		MODEL.add(this);
+
+		// The bot MUST exist before the GAL stunts are constructed !
+		GALBot bossBot = new GALBot(this);
+		bossBot.sethealth(LIFE_AMOUNT);
+		this.bot(bossBot);
+
 		BasicStunt sm1 = new MandibuleStunt(MODEL, mandibuleTop);
 		BasicStunt sm2 = new MandibuleStunt(MODEL, mandibuleBottom);
 		sm1.setLinearSpeed(ISU.new Vector(base_speed, 0));
@@ -57,8 +65,6 @@ public class Boss extends Entity {
 		BossStunt bossStunt = new BossStunt(MODEL, this);
 		bossStunt.setBaseLinearSpeed(base_speed, 0);
 
-		GALBot bossBot = new GALBot(this);
-		this.bot(bossBot);
 		Automaton bossAutomaton = loadAutomaton("src/game/gradius/gal/boss.gal", "Boss");
 		bossBot.set(bossAutomaton);
 
@@ -176,11 +182,23 @@ public class Boss extends Entity {
 		return "Fighting".equals(bot().state().mode().toString());
 	}
 
+	/**
+	 * @return true si le boss est dans sa phase "Charge", false sinon
+	 */
+	public boolean isCharging() {
+		if (bot() == null || bot().state() == null) {
+			return false;
+		}
+		return "Charging".equals(bot().state().mode().toString());
+	}
+
 	/** À quel vitesse les mandibules s'ouvrent ou se ferment */
 	private static final double OPEN_SPEED_PER_S = 12.0;
 
 	public void updateMandibules(double elapsed_s) {
-		double target = isAttacking() ? maxOpenAmount : minOpenAmount;
+		// Mandibules sont ouvertes durant les phases d'attaques (Fighting and
+		// Charging), elles sont fermés dans les phases de défense (Blocking)
+		double target = (isAttacking() || isCharging()) ? maxOpenAmount : minOpenAmount;
 		double step = OPEN_SPEED_PER_S * elapsed_s;
 
 		if (openAmount < target) {

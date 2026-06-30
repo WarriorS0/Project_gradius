@@ -25,8 +25,10 @@ import oop.graphics.Graphics.Colors;
 public class View implements TickSystem {
 
 	private static final Game GAME;
+	private static final int NB_CELL_MARGIN_CULLING; 
 	static {
 		GAME = Game.game();
+		NB_CELL_MARGIN_CULLING=2;
 	}
 
 	private final List<List<Avatar>> buckets;
@@ -575,10 +577,10 @@ public class View implements TickSystem {
 
 			// View port rectangle in cell indices. A margin of one cell avoids popping
 			// for entities straddling the edge.
-			int minX = (int) Math.floor(originX / cmPerCell) - 1;
-			int maxX = (int) Math.floor((originX + rw) / cmPerCell) + 1;
-			int minY = (int) Math.floor(originY / cmPerCell) - 1;
-			int maxY = (int) Math.floor((originY + rh) / cmPerCell) + 1;
+			int minX = (int) Math.floor(originX / cmPerCell) - NB_CELL_MARGIN_CULLING;
+			int maxX = (int) Math.floor((originX + rw) / cmPerCell) + NB_CELL_MARGIN_CULLING;
+			int minY = (int) Math.floor(originY / cmPerCell) - NB_CELL_MARGIN_CULLING;
+			int maxY = (int) Math.floor((originY + rh) / cmPerCell) + NB_CELL_MARGIN_CULLING;
 
 			int gw = grid.width();
 			int gh = grid.height();
