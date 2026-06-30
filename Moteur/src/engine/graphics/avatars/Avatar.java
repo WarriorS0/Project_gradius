@@ -25,8 +25,12 @@ public abstract class Avatar {
 
 	protected Entity entity;
 	private int z_order;
+	/**
+	 * unused
+	 */
+	protected boolean shouldCull;
 
-	protected int multX, multY;
+	protected double multX, multY;
 
 	public int z_order() {
 		return z_order;
@@ -48,11 +52,12 @@ public abstract class Avatar {
 			GAME.view.onZOrderChanged(this, old);
 	}
 
-	protected Avatar(Entity entity, int multX, int multY, int z_order) {
+	protected Avatar(Entity entity, int multX, int multY, int z_order, boolean shouldCull) {
 		this.entity = entity;
 		this.z_order = z_order;
 		this.multX = multX;
 		this.multY = multY;
+		this.shouldCull = shouldCull;
 	}
 
 	public Entity entity() {

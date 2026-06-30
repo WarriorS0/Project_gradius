@@ -8,14 +8,16 @@ import engine.move.ViewPort;
 
 import java.io.PrintStream;
 
+//Ne pas oublier d'ajouter l'option "-cp bin -Djava.util.logging.config.file=jul.properties" aux paramètres de lancement
+
 public class Game {
-	
+
 	public static boolean debugMode = false;
 
 	public static void toggleDebugMode() {
-		debugMode=!debugMode;
+		debugMode = !debugMode;
 	}
-	
+
 	public static int score = 0;
 
 	// CONSTANT

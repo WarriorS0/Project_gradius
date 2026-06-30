@@ -36,7 +36,6 @@ public class ShapeAvatar extends Avatar {
 		// no animation
 	}
 
-
 	public void paintHitbox(Graphics g) {
 
 		if (drawShapes) {
@@ -50,8 +49,8 @@ public class ShapeAvatar extends Avatar {
 
 		ISU.Dimension size = entity.size();
 
-		int width = Math.max(1, this.cmToPixel(size.x())) * this.multX;
-		int height = Math.max(1, this.cmToPixel(size.y())) * this.multY;
+		int width = (int) (Math.max(1, this.cmToPixel(size.x())) * this.multX);
+		int height = (int) (Math.max(1, this.cmToPixel(size.y())) * this.multY);
 
 		int xTopLeft = xCenter - width / 2;
 		int yTopLeft = yCenter - height / 2;
@@ -66,7 +65,7 @@ public class ShapeAvatar extends Avatar {
 				(int) Math.round(yCenter + r * Math.sin(a)));
 
 	}
-	
+
 	protected void drawHitboxShapes(Graphics g) {
 		g.setColor(colorShape);
 

@@ -28,7 +28,7 @@ public class View implements TickSystem {
 	private static final int NB_CELL_MARGIN_CULLING; 
 	static {
 		GAME = Game.game();
-		NB_CELL_MARGIN_CULLING=2;
+		NB_CELL_MARGIN_CULLING=1;
 	}
 
 	private final List<List<Avatar>> buckets;

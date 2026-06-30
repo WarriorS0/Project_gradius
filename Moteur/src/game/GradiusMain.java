@@ -241,9 +241,7 @@ public class GradiusMain implements Runnable {
 
 		AnchoredLabel labelScore = new AnchoredLabel(() -> String.format("Score %d", Game.score), Anchor.TOP_CENTER,
 				new PixelCoordinate(0, 12), Colors.white, true, false);
-		System.out.println("BEFORE: " + labelScore.position);
 		labelScore.update(WIDTH, HEIGHT);
-		System.out.println("AFTER: " + labelScore.position);
 		hud.add(labelScore);
 
 		Label labelHelp = new Label(() -> "TAB: debug | V: viewport | P: pause | M: mute/unmute laser sounds",
@@ -515,7 +513,7 @@ public class GradiusMain implements Runnable {
 
 		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps
 		// de se préparer
-		int spawnX = (ship.position().x() + (int) ((model.viewPort().width_cm() / game.cmPerCell) * 1.4))
+		int spawnX = (ship.position().x() + (int) ((model.viewPort().width_cm() / game.cmPerCell) * 1.5))
 				% WORLD_W_CELLS;
 		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
 

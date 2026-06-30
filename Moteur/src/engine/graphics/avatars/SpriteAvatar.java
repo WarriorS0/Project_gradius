@@ -46,8 +46,8 @@ public abstract class SpriteAvatar extends RessourceAvatar {
 		ISU.Coord coord = entity().center();
 		ISU.Dimension size = entity().size();
 
-		int width = Math.max(1, this.cmToPixel(size.x())) * multX;
-		int height = Math.max(1, this.cmToPixel(size.y())) * multY;
+		int width = (int)(Math.max(1, this.cmToPixel(size.x())) * multX);
+		int height = (int)(Math.max(1, this.cmToPixel(size.y())) * multY);
 
 		int xCenter = this.cmToPixel(coord.x());
 		int yCenter = this.cmToPixel(coord.y());
@@ -74,9 +74,9 @@ public abstract class SpriteAvatar extends RessourceAvatar {
 		// Draw the sprite
 		ISU.Coord coord = entity().center();
 		ISU.Dimension size = entity().size();
- 
-		int width = Math.max(1, this.cmToPixel(size.x())) * multX;
-		int height = Math.max(1, this.cmToPixel(size.y())) * multY;
+
+		int width = (int)(Math.max(1, this.cmToPixel(size.x())) * multX);
+		int height = (int)(Math.max(1, this.cmToPixel(size.y())) * multY);
  
 		int xCenter = this.cmToPixel(coord.x());
 		int yCenter = this.cmToPixel(coord.y());

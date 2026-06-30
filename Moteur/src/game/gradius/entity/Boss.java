@@ -36,7 +36,10 @@ public class Boss extends Entity {
 		setStep(ISU.new Dimension(CM_PER_CELL, CM_PER_CELL));
 		category(Category.Adversary);
 
-		place(GRID.new Position(5, GRID.height() / 2));
+		//placement temporaire pour éviter d'avoir des valeurs à null
+		place(GRID.new Position(0, GRID.height() / 2));
+		
+		
 
 		mandibuleTop = new Mandibule(this, true);
 		mandibuleBottom = new Mandibule(this, false);
