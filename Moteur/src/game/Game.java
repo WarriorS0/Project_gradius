@@ -1,5 +1,6 @@
 package game;
 
+import engine.entity.Entity;
 import engine.geometry.Grid;
 import engine.geometry.ISU;
 import engine.graphics.View;
@@ -70,6 +71,8 @@ public class Game {
 		model.setViewPort(vp);
 		this.view = new View(vp);
 
+		Entity.bindToGame(this);
+
 	}
 
 	public Game(double w_cm, double h_cm) {
@@ -102,6 +105,10 @@ public class Game {
 		vp.rail(10, 0);
 		model.setViewPort(vp);
 		this.view = new View(vp);
+
+		// Rebind entity world references to THIS game so entities created next
+		// deploy into this fresh grid/model (and not a previously built game).
+		engine.entity.Entity.bindToGame(this);
 	}
 
 	// GETTER

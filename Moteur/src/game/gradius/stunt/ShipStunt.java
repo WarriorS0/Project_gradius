@@ -37,7 +37,7 @@ public class ShipStunt extends CompositeGALStunt {
 		LOGGING = logger.getLevel() != Level.OFF;
 		// CONSTANTS
 		NORMAL_SPEED_CM_PER_S = 20.0;
-		BOOSTED_SPEED_CM_PER_S = 80.0;
+		BOOSTED_SPEED_CM_PER_S = 60.0;
 		DASH_SPEED_CM_PER_S = 80.0;
 		DASH_DURATION_MS = 150.0;
 		DASH_COOLDOWN_S = 0.7;

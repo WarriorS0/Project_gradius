@@ -19,25 +19,24 @@ import engine.gal.Bot;
 
 public abstract class Entity {
 
-	protected static final Game GAME;
-	protected static final Model MODEL;
-	protected static final Grid GRID;
-	protected static final ISU ISU;
-	protected static final View VIEW;
-	protected static final double CM_PER_CELL;
+	protected static Game GAME;
+	protected static Model MODEL;
+	protected static Grid GRID;
+	protected static ISU ISU;
+	protected static View VIEW;
+	protected static double CM_PER_CELL;
 
-	static {
-		GAME = Game.game();
-
-		if (GAME == null) {
+	public static void bindToGame(Game game) {
+		if (game == null) {
 			throw new IllegalStateException("No current Game instance");
 		}
 
-		MODEL = GAME.model;
-		GRID = GAME.grid;
-		ISU = GAME.isu;
-		CM_PER_CELL = GAME.cmPerCell;
-		VIEW = GAME.view;
+		GAME = game;
+		MODEL = game.model;
+		GRID = game.grid;
+		ISU = game.isu;
+		CM_PER_CELL = game.cmPerCell;
+		VIEW = game.view;
 	}
 
 	// =========================

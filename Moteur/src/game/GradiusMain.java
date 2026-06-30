@@ -72,11 +72,17 @@ public class GradiusMain implements Runnable {
 	private static final int WORLD_H_CELLS;
 
 	// ── Spawn configuration ──────────────────────────────────────────────────
-	private static final int ENEMY_SPAWN_MAX_AHEAD;
+	private static final int POWER_COOLDOWN_MS;
+	private static final int DIST_MIN_TOO_FAR;
+	private static final int DIST_MAX_TOO_FAR;
+	private static final int LIMIT_ALIVE_ENEMY;
+	private static final int MIN_ENEMY_DELAY;
+	private static final int MAX_ENEMY_DELAY;
 	private static final double ENEMY_SPAWN_MARGIN_Y;
 	private static final int MAX_DRAGON_SEGMENTS;
 	private static final int MIN_DRAGON_SEGMENTS;
 	private static final int DRAGON_COOLDOWN_MS;
+	private static final int BOSS_COOLDOWN_MS;
 	private static final int MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
 	private static final int MIN_SCORE_BEFORE_BOSS;
 
@@ -120,11 +126,17 @@ public class GradiusMain implements Runnable {
 		WORLD_W_CELLS = 256;
 		WORLD_H_CELLS = 32;
 
-		ENEMY_SPAWN_MAX_AHEAD = 90;
+		POWER_COOLDOWN_MS = 15000;
+		DIST_MIN_TOO_FAR = 32;
+		DIST_MAX_TOO_FAR = 128;
+		LIMIT_ALIVE_ENEMY = 8;
 		ENEMY_SPAWN_MARGIN_Y = 0.20;
+		MIN_ENEMY_DELAY = 800;
+		MAX_ENEMY_DELAY = 1700;
 		MAX_DRAGON_SEGMENTS = 8;
 		MIN_DRAGON_SEGMENTS = 2;
 		DRAGON_COOLDOWN_MS = 45000; // ~45 s entre dragons
+		BOSS_COOLDOWN_MS = 60000; // ~1min
 		MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON = 32;
 		MIN_SCORE_BEFORE_BOSS = 67;
 
@@ -198,7 +210,6 @@ public class GradiusMain implements Runnable {
 		model.add(ship);
 		model.add(topCannon);
 		model.add(bottomCannon);
-		
 
 		GALBot shipBot = new GALBot(ship);
 		ship.bot(shipBot);
@@ -301,6 +312,8 @@ public class GradiusMain implements Runnable {
 			private long lastBossDeathTime = 0; // Temps de la mort du boss précédent
 			private Boss currentBoss = null; // boss vivant courant
 
+			private Power currentPower = null; // one power at a time or it's annoying
+
 			@Override
 			public void tick(double elapsed_ms) {
 				super.tick(elapsed_ms);
@@ -308,9 +321,9 @@ public class GradiusMain implements Runnable {
 
 				int aliveEnemies = 0;
 				for (Entity e : model.entities) {
-					if (e instanceof Enemy && e.alive()) {
+					if ((e instanceof Enemy || e instanceof Power) && e.alive()) {
 						int distBehind = (ship.position().x() - e.position().x() + WORLD_W_CELLS) % WORLD_W_CELLS;
-						if (distBehind > 32 && distBehind < 128) {
+						if (distBehind > DIST_MIN_TOO_FAR && distBehind < DIST_MAX_TOO_FAR) {
 							e.kill();
 						} else {
 							aliveEnemies++;
@@ -320,14 +333,14 @@ public class GradiusMain implements Runnable {
 
 				// Spawn d'ennemis espacé et organique
 				if (now - lastEnemySpawnTime > nextEnemyDelay) {
-					if (aliveEnemies < 8) {
+					if (aliveEnemies < LIMIT_ALIVE_ENEMY) {
 						spawnOneEnemy(model, game, view, ship);
 						totalEnemiesSpawned++;
 					}
 					lastEnemySpawnTime = now;
 
 					// Le prochain ennemi apparaîtra dans un délai aléatoire entre 0.8s et 2.5s
-					nextEnemyDelay = 800 + (long) (Math.random() * 1700);
+					nextEnemyDelay = MIN_ENEMY_DELAY + (long) (Math.random() * MAX_ENEMY_DELAY);
 				}
 
 				// Statut du boss
@@ -355,22 +368,28 @@ public class GradiusMain implements Runnable {
 
 				boolean firstReady = !firstDragonDone && totalEnemiesSpawned >= MIN_ENNEMIES_SPAWNED_BEFORE_DRAGON;
 				boolean cooldownReady = firstDragonDone && (now - lastDragonTime > DRAGON_COOLDOWN_MS);
-				
-				// Pour le premier boss, on évite d'avoir le dragon en meêm temps
+
+				// Pour le premier boss, on évite d'avoir le dragon en même temps
 				if (!dragonAlive && !isFirstBossActive && (firstReady || cooldownReady)) {
 					currentDragon = spawnDragon(model, game, hud, ship);
 					firstDragonDone = true;
 				}
 
-				// Spawn occasionnel de bonus Power (toutes les 15 secondes)
-				if (now - lastPowerSpawnTime > 15000) {
-					spawnPower(model, game, view, ship);
+				// Spawn occasionnel de bonus Power (toutes les 20 secondes)
+				if (currentPower == null && now - lastPowerSpawnTime > POWER_COOLDOWN_MS) {
+					// 1 power à la fois, on les tue ailleurs
+					// if(currentPower!=null) currentPower.kill();
+					currentPower = spawnPower(model, game, view, ship);
 					lastPowerSpawnTime = now;
 				}
 
 				// Spawn du Boss
 				int requiredScore = MIN_SCORE_BEFORE_BOSS * (bossSpawnCount + 1);
-				boolean bossCooldownReady = (bossSpawnCount == 0) || (now - lastBossDeathTime >= 60000); // 1 minute (60 000 ms)
+				boolean bossCooldownReady = (bossSpawnCount == 0) || (now - lastBossDeathTime >= BOSS_COOLDOWN_MS); // 1
+																													// minute
+																													// (60
+																													// 000
+																													// ms)
 
 				if (!bossAlive && Game.score >= requiredScore && bossCooldownReady) {
 					currentBoss = spawnBoss(model, game, hud, ship);
@@ -468,13 +487,13 @@ public class GradiusMain implements Runnable {
 	// Helpers de spawn
 	// =========================================================================
 
-	private static void spawnOneEnemy(Model model, Game game, View view, Ship ship) {
+	private static Enemy spawnOneEnemy(Model model, Game game, View view, Ship ship) {
 		Enemy enemy = new Enemy();
 		Random rng = new Random();
 
-		// Variation sur l'axe X (entre 70 et 90 cases devant) pour que les ennemis ne
-		// soient pas alignés
-		int spawnX = (ship.position().x() + 70 + rng.nextInt(21)) % WORLD_W_CELLS;
+		// Variation sur l'axe X pour que les ennemis ne soient pas alignés
+		int spawnX = (ship.position().x() + (int) (model.viewPort().width_cm() / game.cmPerCell) + (rng.nextInt(17)+9))
+				% WORLD_W_CELLS;
 
 		int minY = (int) Math.ceil(WORLD_H_CELLS * ENEMY_SPAWN_MARGIN_Y);
 		int maxY = (int) Math.floor(WORLD_H_CELLS * (1.0 - ENEMY_SPAWN_MARGIN_Y));
@@ -489,13 +508,15 @@ public class GradiusMain implements Runnable {
 		stunt.setLinearSpeed(game.isu.new Vector(vx, vy));
 
 		view.add(new EnemyAvatar(enemy));
+		return enemy;
 	}
 
-	private static void spawnPower(Model model, Game game, View view, Ship ship) {
+	private static Power spawnPower(Model model, Game game, View view, Ship ship) {
 		Power power = new Power();
 		Random rng = new Random();
 
-		int spawnX = (ship.position().x() + ENEMY_SPAWN_MAX_AHEAD) % WORLD_W_CELLS;
+		int spawnX = (ship.position().x() + (int) (model.viewPort().width_cm() / game.cmPerCell) + (rng.nextInt(13)+7))
+				% WORLD_W_CELLS;
 		int minY = (int) Math.ceil(WORLD_H_CELLS * ENEMY_SPAWN_MARGIN_Y);
 		int maxY = (int) Math.floor(WORLD_H_CELLS * (1.0 - ENEMY_SPAWN_MARGIN_Y));
 		int ey = minY + rng.nextInt(maxY - minY + 1);
@@ -503,6 +524,7 @@ public class GradiusMain implements Runnable {
 		power.place(game.grid.new Position(spawnX, ey));
 		model.add(power);
 		view.add(new PowerAvatar(power));
+		return power;
 	}
 
 	private static Dragon spawnDragon(Model model, Game game, Hud hud, Ship ship) {
@@ -515,7 +537,7 @@ public class GradiusMain implements Runnable {
 		// Placé sous la ligne de sol (WORLD_H_CELLS - 4)
 		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
 		dragon.forceOrientation(270);
-		
+
 		FollowerLabel dragonBehavior = new FollowerLabel(() -> dragon.debugInfoBehavior(), dragon,
 				new PixelCoordinate(0, -25), Colors.white, true);
 		hud.add(dragonBehavior);
@@ -535,8 +557,9 @@ public class GradiusMain implements Runnable {
 
 	private static Boss spawnBoss(Model model, Game game, Hud hud, Ship ship) {
 		Boss boss = new Boss();
-		
-		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps de se préparer
+
+		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps
+		// de se préparer
 		int spawnX = (ship.position().x() + 80) % WORLD_W_CELLS;
 		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
 
