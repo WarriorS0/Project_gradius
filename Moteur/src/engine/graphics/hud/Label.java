@@ -96,6 +96,13 @@ public class Label implements ILabel {
 		return visible;
 	}
 
+	/**
+	 * @return whether this label is a debug label (shown only in debug mode)
+	 */
+	public boolean isDebug() {
+		return isDebug;
+	}
+
 	@Override
 	public void setVisibility(boolean shown) {
 		this.visible = shown;

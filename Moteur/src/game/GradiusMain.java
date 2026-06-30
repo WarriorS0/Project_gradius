@@ -538,11 +538,11 @@ public class GradiusMain implements Runnable {
 		dragon.place(game.grid.new Position(spawnX, WORLD_H_CELLS - 4));
 		dragon.forceOrientation(270);
 
-		FollowerLabel dragonBehavior = new FollowerLabel(() -> dragon.debugInfoBehavior(), dragon,
+		FollowerLabel dragonBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(), dragon.getHead(),
 				new PixelCoordinate(0, -25), Colors.white, true);
 		hud.add(dragonBehavior);
 
-		FollowerLabel dragonMoves = new FollowerLabel(() -> dragon.debugInfoMove(), dragon, new PixelCoordinate(0, 20),
+		FollowerLabel dragonMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(), new PixelCoordinate(0, 20),
 				Colors.white, true);
 		hud.add(dragonMoves);
 
@@ -564,10 +564,10 @@ public class GradiusMain implements Runnable {
 		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
 
 		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,
-				new PixelCoordinate(0, -25), Colors.white, true);
+				new PixelCoordinate(-300, -25), Colors.white, true);
 		hud.add(bossBehavior);
 
-		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
+		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(-300, 20),
 				Colors.white, true);
 		hud.add(bossMoves);
 		HealthBar healthBarBoss = new HealthBar(boss, Anchor.BOTTOM_CENTER, new PixelCoordinate(0, -50), 666, 16,

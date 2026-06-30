@@ -25,10 +25,10 @@ import oop.graphics.Graphics.Colors;
 public class View implements TickSystem {
 
 	private static final Game GAME;
-	private static final int NB_CELL_MARGIN_CULLING; 
+	private static final int NB_CELL_MARGIN_CULLING;
 	static {
 		GAME = Game.game();
-		NB_CELL_MARGIN_CULLING=1;
+		NB_CELL_MARGIN_CULLING = 1;
 	}
 
 	private final List<List<Avatar>> buckets;
@@ -58,7 +58,7 @@ public class View implements TickSystem {
 	public boolean isDebugViewPort() {
 		return debugViewPort;
 	}
-	
+
 	private boolean cullingEnabled = true;
 	private boolean cullingInDebugMode = false;
 
@@ -77,7 +77,6 @@ public class View implements TickSystem {
 	public boolean isCullingInDebugMode() {
 		return cullingInDebugMode;
 	}
-	
 
 	/**
 	 * Couleur du rectangle du viewport
@@ -365,18 +364,9 @@ public class View implements TickSystem {
 	}
 
 	/**
-	 * Projette une coordonnée du monde (en cm) en pixels d'écran, en utilisant la
-	 * même étendue que celle de la scène actuellement rendue (la fenêtre
-	 * d'affichage réelle ou la carte entière dans la vue d'ensemble de débogage).
-	 * Sur un axe torique, le point est déplié autour de l'origine du rendu
-	 * uniquement lorsque l'étendue correspond à une sous-fenêtre du monde ; lorsque
-	 * l'axe entier est affiché, la coordonnée brute se trouve déjà dans la plage
-	 * valide et ne doit pas être dépliée.
-	 *
-	 * @param worldPoint une coordonnée dans le monde, en cm (ne doit pas être
-	 *                   nulle)
-	 * @return la position à l'écran en pixels, ou null si le point se trouve en
-	 *         dehors de l'étendue rendue (l'appelant doit alors ignorer le dessin)
+	 * Projette une coordonnée du monde (en cm) en pixels d'écran
+	 * 
+	 * @return PixelCoordinate (pixels d'écran)
 	 */
 	public PixelCoordinate worldToScreen(ISU.Coord worldPoint) {
 		Objects.requireNonNull(worldPoint, "world point cannot be null");
@@ -397,10 +387,12 @@ public class View implements TickSystem {
 
 		double wx = subWindowX ? game.isu.euclideanX(originX, worldPoint.x()) : worldPoint.x();
 		double wy = subWindowY ? game.isu.euclideanY(originY, worldPoint.y()) : worldPoint.y();
+		
+		final double MARGIN = game.pixelPerCm*game.cmPerCell;
 
 		// Outside the rendered extent: not visible on the canvas. Returning null
 		// lets callers hide rather than draw in the black band.
-		if (wx < originX || wx > originX + rw || wy < originY || wy > originY + rh) {
+		if (wx < originX-MARGIN || wx > originX + rw + MARGIN || wy < originY - MARGIN || wy > originY + rh + MARGIN) {
 			return null;
 		}
 
@@ -558,8 +550,9 @@ public class View implements TickSystem {
 			for (Avatar a : byEntity.values()) {
 				visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
 			}
-			
-			// On ajoute également les avatars dont l'entité est morte mais dont l'animation continue
+
+			// On ajoute également les avatars dont l'entité est morte mais dont l'animation
+			// continue
 			for (Avatar a : dyingAvatars) {
 				visibleAvatarsBuckets.get(clampZ(a.z_order())).add(a);
 			}
