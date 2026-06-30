@@ -8,11 +8,11 @@ import engine.gal.arguments.Category;
 import engine.gal.arguments.Direction;
 import engine.move.Model;
 import engine.move.ViewPort;
-import game.gradius.entity.Boss;
-import game.gradius.entity.Enemy;
 import game.gradius.entity.Mandibule;
 import game.gradius.entity.Ship;
-import game.gradius.graphics.EnemyAvatar;
+import game.gradius.entity.Boss;
+import game.gradius.entity.BossProjectile;
+import game.gradius.graphics.BossProjectileAvatar;
 
 public class BossStunt extends CompositeGALStunt {
 
@@ -23,11 +23,11 @@ public class BossStunt extends CompositeGALStunt {
 	private boolean hasArrived;
 
 	/** Minimum delay between two thrown enemies, in ms. */
-	private static final double THROW_COOLDOWN_MS = 1000.0; // 1s by default
+	private static final double THROW_COOLDOWN_MS = 500.0; // 1s by default
 	private double lastThrowTime;
 
 	/** Speed (cm/s) of the enemies the boss throws. */
-	private static final double THROWN_ENEMY_SPEED = 48.0;
+	private static final double THROWN_ENEMY_SPEED = 67.0;
 
 	// Charge attack state (driven from Java, triggered by the GAL "Charging" mode).
 	private static final double CHARGE_FORWARD_SPEED = 60.0; // cm/s lunging at the player
@@ -114,9 +114,11 @@ public class BossStunt extends CompositeGALStunt {
 	}
 
 	private void throwEnemyAt(Ship ship) {
-		Enemy enemy = new Enemy();
+		if(ship==null) return;
+		BossProjectile enemy = new BossProjectile();
 		enemy.place(game.isu.new Coord(boss.center().x(), boss.center().y()));
 		model.add(enemy);
+		model.cullOffScreen(enemy);
 
 		// Vise le vaisseau (mais les projectiles ne le suivent pas)
 		double dx = ship.center().x() - boss.center().x();
@@ -133,7 +135,7 @@ public class BossStunt extends CompositeGALStunt {
 		EnemyStunt stunt = new EnemyStunt(model, enemy);
 		stunt.setLinearSpeed(game.isu.new Vector(vx, vy));
 
-		game.view.add(new EnemyAvatar(enemy));
+		game.view.add(new BossProjectileAvatar(enemy));
 	}
 
 	private Ship findShip() {

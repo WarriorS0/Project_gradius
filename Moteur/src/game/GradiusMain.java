@@ -423,6 +423,10 @@ public class GradiusMain implements Runnable {
 		km.bind(VirtualKeyCodes.VK_TAB, toggleDebug);
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
 		km.bind(VirtualKeyCodes.VK_M, () -> ShipStunt.toggleLaserSound());
+		km.bind(VirtualKeyCodes.VK_NUMPAD0, () -> spawnPower(model, game, view, ship));
+		km.bind(VirtualKeyCodes.VK_NUMPAD1, () -> spawnOneEnemy(model, game, view, ship));
+		km.bind(VirtualKeyCodes.VK_NUMPAD2, () -> spawnDragon(model, game, hud, ship));
+		km.bind(VirtualKeyCodes.VK_NUMPAD3, () -> spawnBoss(model, game, hud, ship));
 		km.bind(VirtualKeyCodes.VK_K, () -> {
 			if (currentDragon != null)
 				currentDragon.kill();

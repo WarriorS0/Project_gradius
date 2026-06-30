@@ -10,7 +10,7 @@ Boss(Starting) {
 
 * (Charging)
 | Struck(Projectile) ? Hit(1) :(ChargeLifeCheck)
-| Timer ? Protect(6000) :(Blocking)
+| Timer ? Protect(3000) :(Blocking)
 | True ? :(Charging)
 
 * (LifeCheck)

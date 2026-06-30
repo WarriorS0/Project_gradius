@@ -18,7 +18,7 @@ public class Cannon extends Entity {
 
 		setSize(ISU.new Dimension(0.9 * cell, 0.30 * cell));
 		setStep(ISU.new Dimension(cell, cell));
-		category(Category.Team);
+		category(Category.Void);
 
 		place(GRID.new Position(5, GRID.height() / 2));
 	}

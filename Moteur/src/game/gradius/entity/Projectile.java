@@ -9,7 +9,7 @@ import engine.shape.Rect;
 public class Projectile extends Entity {
 
 	public enum Type {
-		LASER, BLUE_ORB
+		LASER, BLUE_ORB, BOSS_ORB
 	}
 
 	private static final double ORB_MIN_DIAMETER_IN_CELL = 0.7;
