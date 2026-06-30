@@ -19,7 +19,7 @@ import game.gradius.stunt.MandibuleStunt;
 
 public class Boss extends Entity {
 	private static final double OPEN_AMOUNT_FOR_GOOD_CLOSE = 3;
-	private static final int LIFE_AMOUNT = 250;
+	public static final int LIFE_AMOUNT = 25;
 
 	private double base_speed;
 
@@ -198,7 +198,7 @@ public class Boss extends Entity {
 	public void updateMandibules(double elapsed_s) {
 		// Mandibules sont ouvertes durant les phases d'attaques (Fighting and
 		// Charging), elles sont fermés dans les phases de défense (Blocking)
-		double target = (isAttacking() || isCharging()) ? maxOpenAmount : minOpenAmount;
+		double target = (isAttacking()) ? maxOpenAmount : minOpenAmount;
 		double step = OPEN_SPEED_PER_S * elapsed_s;
 
 		if (openAmount < target) {

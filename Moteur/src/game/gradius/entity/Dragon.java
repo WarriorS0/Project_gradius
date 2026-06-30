@@ -113,6 +113,14 @@ public class Dragon extends Entity {
 		return dragon_parts[0];
 	}
 
+	public int partCount() {
+		return dragon_parts.length; //count all, even the head
+	}
+
+	public int bodyCount() {
+		return dragon_parts.length - 1; // index 0 is the head
+	}
+
 	@Override
 	public void place(ISU.Coord center) {
 		super.place(center);

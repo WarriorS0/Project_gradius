@@ -298,7 +298,7 @@ public class GradiusMain implements Runnable {
 			private boolean firstDragonDone = false;
 
 			private boolean bossSpawned = false; // Le boss spawn une seule fois
-
+			private Boss currentBoss = null; // boss vivant courant
 			@Override
 			public void tick(double elapsed_ms) {
 				super.tick(elapsed_ms);
@@ -332,10 +332,9 @@ public class GradiusMain implements Runnable {
 				boolean dragonAlive = currentDragon != null && currentDragon.getHead() != null
 						&& currentDragon.getHead().alive();
 
-				// Le timer du prochain dragon démarre à la MORT du précédent, pas à son
-				// spawn : on détecte la transition vivant -> mort et on note l'instant.
 				if (!dragonAlive && currentDragon != null) {
-					lastDragonTime = now; // mort constatée : le cooldown part d'ici
+					Game.score += currentDragon.partCount();
+					lastDragonTime = now;
 					currentDragon = null;
 				}
 
@@ -361,8 +360,14 @@ public class GradiusMain implements Runnable {
 
 				// Spawn du Boss
 				if (!bossSpawned && Game.score >= MIN_SCORE_BEFORE_BOSS) {
-					spawnBoss(model, game, hud, ship);
+					currentBoss=spawnBoss(model, game, hud, ship);
 					bossSpawned = true;
+				}
+				
+				//Mort du Boss
+				if (currentBoss != null  && currentBoss.dead()) {
+					Game.score += Boss.LIFE_AMOUNT;
+					currentBoss = null;
 				}
 			}
 		};
@@ -508,7 +513,8 @@ public class GradiusMain implements Runnable {
 
 		// On le fait apparaître à 80 cases devant le joueur pour lui laisser le temps
 		// de se préparer
-		int spawnX = (ship.position().x() + (int)((model.viewPort().width_cm()/game.cmPerCell)*1.4)) % WORLD_W_CELLS;
+		int spawnX = (ship.position().x() + (int) ((model.viewPort().width_cm() / game.cmPerCell) * 1.4))
+				% WORLD_W_CELLS;
 		boss.place(game.grid.new Position(spawnX, game.grid.height() / 2));
 
 		FollowerLabel bossBehavior = new FollowerLabel(() -> boss.debugInfoBehavior(), boss,

@@ -250,24 +250,19 @@ public class MainPaintTest implements Runnable {
 		Hud hud = new Hud();
 		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white,
 				Colors.blue);
-		health.setVisibility(true);
 		hud.add(health);
 
 		FollowerLabel flShipDebugBehavior = new FollowerLabel(() -> ship.debugInfoBehavior(), ship,
 				new PixelCoordinate(0, -25), Colors.white,true);
-		flShipDebugBehavior.setVisibility(false);
 		hud.add(flShipDebugBehavior);
 		FollowerLabel flShipDebugMoves = new FollowerLabel(() -> ship.debugInfoMove(), ship, new PixelCoordinate(0, 20),
 				Colors.white,true);
-		flShipDebugMoves.setVisibility(false);
 		hud.add(flShipDebugMoves);
 		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
 				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white,true);
-		dragonDebugBehavior.setVisibility(false);
 		hud.add(dragonDebugBehavior);
 		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
 				new PixelCoordinate(0, 20), Colors.white,true);
-		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
 
 		Label labelDebug = new Label(
@@ -279,26 +274,22 @@ public class MainPaintTest implements Runnable {
 						fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(),
 						fpsC.getFormattedMaxFps(), fpsC.NB_LAST_FPS_SAVED),
 				new PixelCoordinate(12, 24), Colors.white, false,true);
-		labelFPS.setVisibility(false);
 		hud.add(labelFPS);
 		Label labelPaintTime = new Label(
 				() -> String.format(" PaintTime: %sms { min: %s ; avg: %s ; max: %s (from the last %d paints) }",
 						dfTime.format(paintingTime), dfTime.format(minTime), dfTime.format(avgTime),
 						dfTime.format(maxTime), NB_LAST_TIME_PAINT_SAVED),
 				new PixelCoordinate(12, 36), Colors.white, false,true);
-		labelPaintTime.setVisibility(false);
 		hud.add(labelPaintTime);
 		Label labelTickTime = new Label(
 				() -> String.format(" TickTime:  %sms { min: %s ; avg: %s ; max: %s (from the last %d ticks) }",
 						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
 						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
 				new PixelCoordinate(12, 48), Colors.white, false,true);
-		labelTickTime.setVisibility(false);
 		hud.add(labelTickTime);
 
 		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
 				new PixelCoordinate(0, 0), Colors.white, true, false);
-		labelPause.setVisibility(false);
 		hud.add(labelPause);
 
 		view.setHUD(hud);

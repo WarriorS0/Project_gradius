@@ -35,7 +35,6 @@ public class TestDemoDragon implements Runnable {
 	private static final boolean FPS_LOGGING = true;
 	public static final int WIDTH = 1920;
 	public static final int HEIGHT = 1080;
-	private boolean showDebugValues = false;
 
 	public static void main(String[] args) throws Exception {
 		Runnable r = new TestDemoDragon();
@@ -67,11 +66,9 @@ public class TestDemoDragon implements Runnable {
 
 		FollowerLabel dragonDebugBehavior = new FollowerLabel(() -> dragon.getHead().debugInfoBehavior(),
 				dragon.getHead(), new PixelCoordinate(0, -25), Colors.white, true);
-		dragonDebugBehavior.setVisibility(false);
 		hud.add(dragonDebugBehavior);
 		FollowerLabel dragonDebugMoves = new FollowerLabel(() -> dragon.getHead().debugInfoMove(), dragon.getHead(),
 				new PixelCoordinate(0, 20), Colors.white, true);
-		dragonDebugMoves.setVisibility(false);
 		hud.add(dragonDebugMoves);
 
 		Label labelDebug = new Label(
@@ -85,26 +82,22 @@ public class TestDemoDragon implements Runnable {
 						fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(),
 						fpsC.getFormattedMaxFps(), fpsC.NB_LAST_FPS_SAVED),
 				new PixelCoordinate(12, 24), Colors.white, false, true);
-		labelFPS.setVisibility(false);
 		hud.add(labelFPS);
 		Label labelPaintTime = new Label(
 				() -> String.format(" FPS %s { min: %s; avg: %s ; max: %s (from the last %ds) } ",
 						fpsC.getFormattedFps(), fpsC.getFormattedMinFps(), fpsC.getFormattedAvgFps(),
 						fpsC.getFormattedMaxFps(), fpsC.NB_LAST_FPS_SAVED),
 				new PixelCoordinate(12, 24), Colors.white, false, true);
-		labelPaintTime.setVisibility(false);
 		hud.add(labelPaintTime);
 		Label labelTickTime = new Label(
 				() -> String.format(" TickTime:  %sms { min: %s ; avg: %s ; max: %s (from the last %d ticks) }",
 						model.getFormattedTickTime(), model.getFormattedMinTickTime(), model.getFormattedAvgTickTime(),
 						model.getFormattedMaxTickTime(), model.NB_LAST_TICK_TIME_SAVED),
 				new PixelCoordinate(12, 48), Colors.white, false, true);
-		labelTickTime.setVisibility(false);
 		hud.add(labelTickTime);
 
 		AnchoredLabel labelPause = new AnchoredLabel(() -> "|| GAME IS PAUSED !", Anchor.CENTER,
 				new PixelCoordinate(0, 0), Colors.white, true, false);
-		labelPause.setVisibility(false);
 		hud.add(labelPause);
 
 		view.setHUD(hud);
@@ -136,13 +129,8 @@ public class TestDemoDragon implements Runnable {
 
 		KeyManager km = new KeyManager();
 		km.bind(VirtualKeyCodes.VK_TAB, () -> {
-			showDebugValues = !showDebugValues;
-			labelFPS.setVisibility(showDebugValues);
-			labelPaintTime.setVisibility(showDebugValues);
-			labelTickTime.setVisibility(showDebugValues);
-			dragonDebugBehavior.setVisibility(showDebugValues);
-			dragonDebugMoves.setVisibility(showDebugValues);
-			AnimationAvatar.showHitboxes = showDebugValues;
+			Game.toggleDebugMode();
+			AnimationAvatar.showHitboxes = Game.debugMode;
 		});
 		km.bind(VirtualKeyCodes.VK_V, () -> view.toggleDebugViewPort());
 		km.bind(VirtualKeyCodes.VK_K, () -> dragon.kill());
