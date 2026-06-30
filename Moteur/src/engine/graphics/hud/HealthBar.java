@@ -6,69 +6,109 @@ import oop.graphics.Graphics;
 
 public class HealthBar extends FollowerLabel implements IHealthBar, IAnchored {
 
-	private enum TYPE {
+	/**
+	 * enum private car on détermine localement le type directement grâce au
+	 * constructeur utilisé
+	 * 
+	 */
+	private enum HealthBarType {
 		ABSOLUTE, ANCHORED, FOLLOWING
 	}
 
+	public enum HealthBarStyle {
+		CIRCLES, RECT
+	}
+
 	private int hp, totalhp;
-	private int sizeOfOneHp;
+	private int length, height;
+	int widthOfOneHp;
 
 	private final Anchor anchor;
-	private final TYPE type;
+	private final HealthBarType type;
+	private final HealthBarStyle style;
 
-	public Color colorPts;
+	public Color colorPrimary;
+	public Color colorSecondary;
 	public boolean drawText;
 
-	public HealthBar(Entity entity, Anchor anchor, PixelCoordinate offset, int sizeOfOneHp, Color colorText,
-			Color colorPts) {
-		this(sizeOfOneHp, true, new PixelCoordinate(0, 0), offset, entity, anchor, TYPE.ANCHORED, colorText, colorPts,
-				true);
+	public HealthBar(Entity entity, Anchor anchor, PixelCoordinate offset, int length, Color colorText,
+			Color colorPrimary, Color colorSecondary, HealthBarStyle style, boolean drawText) {
+		this(length, true, new PixelCoordinate(0, 0), offset, entity, anchor, HealthBarType.ANCHORED, colorText,
+				colorPrimary, colorSecondary, style, true);
 	}
 
-	public HealthBar(Entity entity, PixelCoordinate position, PixelCoordinate offset, int sizeOfOneHp, Color colorText,
-			Color colorPts) {
-		this(sizeOfOneHp, true, position, offset, entity, null, TYPE.ABSOLUTE, colorText, colorPts, false);
+	public HealthBar(Entity entity, PixelCoordinate position, PixelCoordinate offset, int length,
+			Color colorText, Color colorPrimary, Color colorSecondary, HealthBarStyle style, boolean drawText) {
+		this(length, true, position, offset, entity, null, HealthBarType.ABSOLUTE, colorText, colorPrimary,
+				colorSecondary, style, false);
 	}
 
-	public HealthBar(Entity entity, PixelCoordinate offset, int sizeOfOneHp, Color colorText, Color colorPts) {
-		this(sizeOfOneHp, true, new PixelCoordinate(0, 0), offset, entity, null, TYPE.FOLLOWING, colorText, colorPts,
-				false); // we use new PixelCoordinate(0,0) here instead of
-						// FollowerLabel.view.worldToScreen(entity.center()) because view isn't
-						// initialized yet at this stade of the execution
+	public HealthBar(Entity entity, PixelCoordinate offset, int length, Color colorText, Color colorPrimary,
+			Color colorSecondary, HealthBarStyle style, boolean drawText) {
+		this(length, true, new PixelCoordinate(0, 0), offset, entity, null, HealthBarType.FOLLOWING, colorText,
+				colorPrimary, colorSecondary, style, false);
+		// we use new PixelCoordinate(0,0) here instead of
+		// FollowerLabel.view.worldToScreen(entity.center()) because view isn't
+		// initialized yet at this stade of the execution
 	}
 
-	public HealthBar(int sizeOfOneHp, boolean visible, PixelCoordinate position, PixelCoordinate offset, Entity entity,
-			Anchor anchor, TYPE type, Color colorText, Color colorPts, boolean drawText) {
-		super("", entity, offset, colorText,false);
+	public HealthBar(int length, boolean visible, PixelCoordinate position, PixelCoordinate offset,
+			Entity entity, Anchor anchor, HealthBarType type, Color colorText, Color colorPrimary, Color colorSecondary,
+			HealthBarStyle style, boolean drawText) {
+		this(length,length/entity.bot().life(),visible,position,offset,entity,anchor,type,colorText,colorPrimary,colorSecondary,style,drawText);
+	}
+	
+	public HealthBar(int length, int height, boolean visible, PixelCoordinate position, PixelCoordinate offset,
+			Entity entity, Anchor anchor, HealthBarType type, Color colorText, Color colorPrimary, Color colorSecondary,
+			HealthBarStyle style, boolean drawText) {
+		super(() -> "", entity, offset, visible, Label.DEFAULT_FONT_NAME, height, Label.DEFAULT_FONT_STYLE, colorText,
+				true, false);
+		// we let the text supplier empty here, because text will be initialized after.
 		this.position = position;
 		this.anchor = anchor;
 		this.type = type;
-		this.sizeOfOneHp = sizeOfOneHp;
-		this.colorPts = colorPts;
+		this.style = style;
+		this.length = length;
+		this.height = height;
+		this.colorPrimary = colorPrimary;
+		this.colorSecondary = colorSecondary;
 		this.drawText = drawText;
 		this.totalhp = target.bot().life();
 		this.hp = this.totalhp;
 		this.set(() -> this.toString());
+		this.widthOfOneHp = length / totalhp;
 	}
 
 	@Override
 	public void draw(Graphics g) {
-		g.setColor(colorPts);
-		for (int i = 0; i < totalhp; i++) {
-			if (hp > i) {
-				g.fillOval(position.x + (i * sizeOfOneHp) - (totalhp * sizeOfOneHp) / 2, position.y - sizeOfOneHp / 2,
-						sizeOfOneHp, sizeOfOneHp);
-			} else {
-				g.drawOval(position.x + i * sizeOfOneHp - (totalhp * sizeOfOneHp) / 2, position.y - sizeOfOneHp / 2,
-						sizeOfOneHp, sizeOfOneHp);
+		if (style == HealthBarStyle.CIRCLES) {
+			for (int i = 0; i < totalhp; i++) {
+				if (hp > i) {
+					g.setColor(colorPrimary);
+					g.fillOval(position.x + (i * widthOfOneHp) - length / 2, position.y - height, widthOfOneHp, height);
+				} else {
+					g.setColor(colorSecondary);
+					g.drawOval(position.x + i * widthOfOneHp - length / 2, position.y - height, widthOfOneHp, height);
+				}
 			}
+		} else if (style == HealthBarStyle.RECT) {
+			g.setColor(colorSecondary);
+			g.fillRect(position.x - (length / 2), position.y - height, length, height);
+			g.setColor(colorPrimary);
+			g.fillRect(position.x - (length / 2), position.y - height,
+					length - ((this.totalhp - this.hp) * widthOfOneHp), height);
 		}
+
 		if (drawText)
 			super.draw(g);
 	}
 
 	@Override
 	public void update(int canvasWidth, int canvasHeigh) {
+		if (target == null || target.dead()) {
+			this.mustBeDeleted = true;
+			return;
+		}
 		hp = target.bot().life(); // we don't put the bot in a local var because bot can be switch around mid game
 		switch (this.type) {
 		case ANCHORED: {

@@ -26,6 +26,7 @@ import engine.graphics.hud.Anchor;
 import engine.graphics.hud.AnchoredLabel;
 import engine.graphics.hud.FollowerLabel;
 import engine.graphics.hud.HealthBar;
+import engine.graphics.hud.HealthBar.HealthBarStyle;
 import engine.graphics.hud.Hud;
 import engine.graphics.hud.Label;
 import engine.graphics.hud.PixelCoordinate;
@@ -225,8 +226,8 @@ public class GradiusMain implements Runnable {
 		FpsManager fpsC = new FpsManager(task, FPS, FPS_LOGGING);
 		Hud hud = new Hud();
 
-		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 16, Colors.white,
-				Colors.blue);
+		HealthBar health = new HealthBar(ship, Anchor.BOTTOM_RIGHT, new PixelCoordinate(-50, -50), 51, Colors.white,
+				Colors.blue, Colors.black, HealthBarStyle.CIRCLES, false);
 		health.setVisibility(true);
 		hud.add(health);
 
@@ -299,6 +300,7 @@ public class GradiusMain implements Runnable {
 
 			private boolean bossSpawned = false; // Le boss spawn une seule fois
 			private Boss currentBoss = null; // boss vivant courant
+
 			@Override
 			public void tick(double elapsed_ms) {
 				super.tick(elapsed_ms);
@@ -360,12 +362,12 @@ public class GradiusMain implements Runnable {
 
 				// Spawn du Boss
 				if (!bossSpawned && Game.score >= MIN_SCORE_BEFORE_BOSS) {
-					currentBoss=spawnBoss(model, game, hud, ship);
+					currentBoss = spawnBoss(model, game, hud, ship);
 					bossSpawned = true;
 				}
-				
-				//Mort du Boss
-				if (currentBoss != null  && currentBoss.dead()) {
+
+				// Mort du Boss
+				if (currentBoss != null && currentBoss.dead()) {
 					Game.score += Boss.LIFE_AMOUNT;
 					currentBoss = null;
 				}
@@ -524,6 +526,9 @@ public class GradiusMain implements Runnable {
 		FollowerLabel bossMoves = new FollowerLabel(() -> boss.debugInfoMove(), boss, new PixelCoordinate(0, 20),
 				Colors.white, true);
 		hud.add(bossMoves);
+		HealthBar healthBarBoss = new HealthBar(boss, Anchor.BOTTOM_CENTER, new PixelCoordinate(0, -50), 666,
+				Colors.white, Colors.red, Colors.black, HealthBarStyle.RECT, false);
+		hud.add(healthBarBoss);
 
 		if (LOGGING)
 			logger.info("Boss final généré (Score >= 67) à X=" + spawnX);
