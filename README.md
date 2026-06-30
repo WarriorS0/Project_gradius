@@ -15,17 +15,17 @@
 Le jeu peut aussi être lancé sans Eclipse, directement depuis le dossier Moteur.
 
 ## Avec le fichier .jar
-- Dans le dossier Moteur : `java -jar gradius.jar` 
+- Dans le dossier Moteur : `java -jar Gradius.jar` 
 
 ## Avec le lanceur exécutable
 
-Un lanceur nommé Gradius est également fourni :
+Un lanceur nommé GradiusGame est également fourni dans le dossier Moteur :
 
-- `./Gradius`
+- `./GradiusGame`
 
 Si le lanceur n’a pas encore les droits d’exécution, il faut d’abord lui donner les droits :
 
-- `chmod +x Gradius`
+- `chmod +x GradiusGame`
 
 ## Lancer les tests
 
