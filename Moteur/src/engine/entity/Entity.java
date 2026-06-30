@@ -58,7 +58,7 @@ public abstract class Entity {
 	private boolean boundingNeedToBeRebuild = true;
 	private final Set<Cell> occupied;
 
-	//optimizations d'Entity
+	// optimizations d'Entity
 	private Set<Long> cellFootprint;
 	private Set<Long> scratchFootprint;
 
@@ -427,7 +427,9 @@ public abstract class Entity {
 	public String debugInfoBehavior() {
 		StringBuilder sb = new StringBuilder();
 		if (this.bot != null && bot.state() != null) {
-			sb.append("State:");
+			sb.append("Hp:");
+			sb.append(this.bot.life());
+			sb.append(" | State:");
 			sb.append(this.bot.state().mode());
 			sb.append(" | Action:");
 			sb.append(this.bot.lastAction() != null ? this.bot.lastAction().toString() : "none");
