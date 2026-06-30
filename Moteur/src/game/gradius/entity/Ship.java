@@ -264,4 +264,8 @@ public class Ship extends Entity implements PowerReceiver {
 		return currentPower != PowerType.NONE;
 	}
 
+	public boolean isInvincible() {
+		return this.bot().state().mode().toString().equals("Invincible");
+	}
+
 }
